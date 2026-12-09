@@ -18,8 +18,8 @@ This document is the **living roadmap** for reviving the Unity prototype, stabil
 | **0.1.0** | **Milestone 1** — **Unity 6** upgrade on the legacy `Lexting_Unity/` tree + Quest 2 build; typing behavior matches the last known-good prototype (“as I left it”). Enables **`com.unity.pipeline`** (Cursor Unity MCP) on the monolith. |
 | **0.2.0** | **Milestone 2** — Lexting ships as **one Unity package** (runtime, embedded SimpleJSON/Surge/UniRx, default dictionary, reference scenes/prefabs). **One-way extract** from monolith; Quest QA uses a **greenfield host** (new project, not in open repo)—never reintegrate the package into `Lexting_Unity/`. Delete monolith when stable. |
 | **0.3.0** | **Milestone 3** — Refreshed XR UPM stack; **OpenXR-first** Quest path documented and implemented; legacy Oculus Integration retired or quarantined (engine already on **Unity 6** from M1). |
-| **0.4.0** | **Milestone 4** — Meta Start submission quality (**beta**): in-app **`TutorialManager`** onboarding operational, stable **`tutorial_demo.apk`**, known limitations documented; **3-minute submission video** = **product demo** (widget / core typing), separate from in-app tutorial UI. |
-| **0.5.0** | **Milestone 5 — Lexting Setup Wizard** — Editor **Lexting** menu command that configures the active scene for third-party integrators (auto rig bind + Lexting bootstrap where possible; validation errors/warnings when not). **Final milestone** in this roadmap. |
+| **0.4.0** | **Milestone 4** — Meta Start submission quality (**beta**): in-app **`TutorialManager`** onboarding operational, stable **`tutorial_demo.apk`**, known limitations documented (in-app flow only—not the judges’ product demo video; see **M5**). |
+| **0.5.0** | **Milestone 5 — Lexting Setup Wizard** — Editor **Lexting** menu command for integrators; **plus** **`3-minute Meta Start product demo video`** (re-submit / re-edit **~2021 widget** footage for current rules—**not** the in-app tutorial capture). **Final milestone** in this roadmap. |
 
 **Version policy:** Each milestone bumps **`Lexting_Unity_Plugin/package.json`** to its target **0.x** line. **`1.0.0` is not a milestone target**—Meta Start and this roadmap stay **beta** until a later **stable / GA** release (post-roadmap). Patch releases (`0.1.x` … `0.5.x`) are expected during each milestone for Quest-side iteration.
 
@@ -278,14 +278,9 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 **M4 exit met (2026-11-07):** **`0.4.0`** shipped — 22-step **`TutorialManager`**, SKIP, checkmark polish, hover letter fix, speed-test menu hidden; greenfield Quest smoke signed off for Meta Start submission build.
 
 **Target version:** `0.4.0` (**beta** — Meta Start submission; not `1.0.0`)  
-**Goal:** Competition-ready **`tutorial_demo.apk`**: **`TutorialManager`** reliably onboards new users on Quest. **Primary engineering focus is the in-app tutorial coroutine/UI** — **not** re-recording the Meta Start **3-minute product demo video** (see below). **Authoritative design (22 steps, indices 0–21, copy, validation):** [`in_app_tutorial.md`](in_app_tutorial.md).
+**Goal:** Competition-ready **`tutorial_demo.apk`**: **`TutorialManager`** reliably onboards new users on Quest. **Authoritative design (22 steps, indices 0–21, copy, validation):** [`in_app_tutorial.md`](in_app_tutorial.md).
 
-**Two different “tutorials”:**
-
-| Artifact | Purpose |
-|----------|---------|
-| **In-app `TutorialManager`** | **22-step** onboarding (indices **0–21**) per [`in_app_tutorial.md`](in_app_tutorial.md): ready pose, grabs, typing + rotations, FOX, Back-Word, Word Mode, finalization, **SKIP** → wrap-up. **M4 P0** = device sign-off + submission packaging. |
-| **~3-minute Meta Start video** | **Marketing / judges demo** of **core widget behavior** (dual-volume typing, word mode, etc.) — **not** a capture of the in-app onboarding slides. Existing **~2021 footage** may be **re-submitted or lightly re-edited** for 2026 rules; **not** tied to fixing `TutorialManager`. |
+**Scope note:** The **~3-minute Meta Start product demo video** (widget / core typing—not in-app onboarding) is **Milestone 5** work; M4 exit was **`0.4.0`** + in-app tutorial only.
 
 **Polish mode starts:** **2026-11-15**  
 **Submission deadline:** **2026-11-19**
@@ -297,7 +292,7 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 | # | Decision |
 |---|----------|
 | 1 | **`TutorialManager` is P0** — **22 steps (0–21)** per [`in_app_tutorial.md`](in_app_tutorial.md): ready pose, grab demos, typing **`t`/`th`/`the`/`fox`**, rotation poses, Back-Word, Word Mode **`the`/`tantalize`**, finalization, wrap-up. **Device QA** is the remaining gate (not re-building the page count). Timed read-ahead pages (e.g. step 9 intro, step 13, step 21) stay **by design**. |
-| 2 | **Meta Start video** — **product demo** (~2021 capture); submit/re-edit for 2026 rules if needed. **Not** the in-app onboarding sequence. |
+| 2 | **Meta Start video** — **deferred to M5** (was listed under M4 scope); see Milestone 5 **product demo video** tasks. |
 | 3 | **Exit path** — **22-step** device smoke → UX polish → **full Quest smoke** → ship **`0.4.0`**. Primary triggers = **grab/rotation/output** per [`in_app_tutorial.md`](in_app_tutorial.md) (not pop-gun pages). |
 | 4 | **Skip** — **skip only** (no restart): **stop pending tutorial coroutines**, **dismiss overlay**, fire same completion path as finish so **typing / post-tutorial menu** can proceed. |
 | 5 | **Don’t show again** — **`PlayerPrefs`** (or equivalent) OK for `0.4.0`; may revisit persistence later. |
@@ -345,14 +340,13 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 - [x] **Full build smoke** — after tutorial fixes: dual-volume typing, word mode, hotkeys, output receivers, load **`main_01_twozone`** on greenfield host; no P0 regressions vs M3 **`0.3.0`** baseline.
 - [x] **Build label** — **`0.4.0`** UPM + repo-root **`Releases/tutorial_demo.apk`** (refresh APK on host after `tools/build_quest.ps1`); **`Releases/README.md`** + GitHub Release **`v0.4.0`**.
 - [x] **Known issues** — one-page list (lighting, dictionary, PC keyboard / passthrough out of scope, tutorial edge cases deferred, etc.).
-- [~] **3-minute product demo video (submission)** — **~2021 widget demo** for Meta Start rules; URL / re-edit tracked outside repo (**not** a gate for **`0.4.0`** package line).
 
 ### Skeletal workstreams (priority order)
 
 1. ~~**M4 tutorial + Meta Start delivery**~~ — **exited `0.4.0` (2026-11-07)**.
 2. **M5 Setup Wizard** — see Milestone 5 below (active).
 
-**Exit criterion:** First-time user can **complete or skip** the in-app tutorial on Quest 2, then use dual-volume typing in **`main_01_twozone`**; speed-test menu hidden; **`0.4.0`** published; Meta Start submission assets ready by **11/19** without core typing refactors unless a P0 crash appears.
+**Exit criterion (met):** First-time user can **complete or skip** the in-app tutorial on Quest 2, then use dual-volume typing in **`main_01_twozone`**; speed-test menu hidden; **`0.4.0`** published.
 
 ### Tutorial smoke checklist (device — fill in during M4)
 
@@ -401,7 +395,9 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 **Target version:** `0.5.0`  
 **Goal:** Third-party devs open **their** scene, run one **Lexting** menu command, and get a working Lexting stack without hand-wiring XR anchors or hunting prefabs. When automation cannot succeed, the tool reports **actionable validation errors and warnings** (Console + optional dialog / report window)—not silent failure.
 
-**Suggested window:** **After Milestone 4** (post–Meta Start); not on the **11/19** critical path unless schedule allows a thin MVP.
+**Parallel track (marketing):** **`3-minute Meta Start product demo video`** — **~2021** dual-volume / word-mode capture; **re-submit or lightly re-edit** for current Meta Start rules and refresh README / submission link when the final URL is set. **Not** a recording of the in-app **`TutorialManager`** slides (see [`in_app_tutorial.md`](in_app_tutorial.md) vs product demo).
+
+**Suggested window:** **After Milestone 4** (post–Meta Start **`0.4.0`**).
 
 **Prerequisite:** Milestone 2 plugin layout (Runtime + **Editor** asmdef), Milestone 3 **`OpenXRHandInput`** + **`OPEN_XR`** reference scene.
 
@@ -492,6 +488,7 @@ Validation output should name **GameObject paths**, **component types**, and **f
 - [ ] **Runtime widget bootstrap** creates widget **hidden/disabled** per manager setting; **show / hide / dismiss** API documented (replace gesture-only summon for integrators).
 - [ ] **`setup_wizard.md` + Getting Started:** integrators **enable one `ZoneFieldOutputReceiver` / `ZoneTextOutputReceiver` at a time** via component **`enabled`** (or GameObject active)—manual focus routing; explain broadcast behavior when multiple receivers stay enabled.
 - [ ] **Passthrough / PC typing (NGO):** Netcode stack replaces MLAPI **`LextingNetworkManager`**; passthrough send path wired from output manager / word assembly; monolith retained until port validated (see **Quest passthrough → PC text** above).
+- [ ] **3-minute product demo video (Meta Start)** — finalize **widget / core typing** submission clip (~2021 asset or re-edit); update root **README** “tutorial video” / Meta Start link when URL is known (**independent of Setup Wizard code**).
 
 ### Skeletal workstreams
 
@@ -502,6 +499,7 @@ Validation output should name **GameObject paths**, **component types**, and **f
 5. **Validation UI** — Console + modal or **`EditorWindow`** report; copy-to-clipboard for support.
 6. **Docs & README** — wizard-first narrative + widget lifecycle + receiver enable/disable pattern (**Getting Started** update **only when M5 ships**).
 7. **Passthrough networking (NGO)** — Netcode host/client + keystroke relay for **`QUEST_*_PASSTHROUGH`**; reference scene wiring; align with or supersede README UDP Streaming Service alpha.
+8. **Meta Start product demo video** — ~3 min **widget** demo (not in-app tutorial); submission metadata + README link.
 
 ### Stretch goal (same milestone, not required for `0.5.0` exit)
 
@@ -586,6 +584,7 @@ Work below is **out of scope** for Milestones 1–5 (`0.1.0`–`0.5.0` beta). **
 | 2026-11-04 | M4 canvas vs hands | M3 scene **local Z ≈ 13.56** does **not** yield **12 m** at runtime; **~3–5 m** at start until **`_isMoving`** (look away) runs **`ZoneTextingDemoCanvas`** world snap — explains **farther reset** vs start and possibly **missing demo hands**. |
 | 2026-11-03 | M5 widget & output lifecycle | Hidden/disabled widget bootstrap (scene load vs first receiver **`OnEnable`**) toggle on **`LextingInputModuleManager`**; show/hide API; integrators **manually enable/disable** output receivers per focus—no **`InputField`** auto-focus in SDK. README Getting Started updated when M5 ships. |
 | 2026-11-03 | M5 passthrough / Netcode | Replace MLAPI **`LextingNetworkManager`** stack with **Unity Netcode for GameObjects** for **`QUEST_*_PASSTHROUGH`** PC typing; **migrate archived PC server** into delivery; keep **`Lexting_Unity`** monolith until NGO port references old **`Streaming/MLAPI/`**; removing scene **`LextingNetworkManager`** is safe (no active code refs). |
+| 2026-11-07 | M4 exit / M5 video | **`0.4.0`** shipped with in-app tutorial only; **3-minute Meta Start product demo video** moved from M4 definition of done to **M5** (parallel marketing track with Setup Wizard). |
 | | | |
 
 ---

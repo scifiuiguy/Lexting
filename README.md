@@ -713,6 +713,8 @@ For PC-side reception, install the Streaming Service on a PC on the same network
 
 Rotation changes swap which character or command appears on each **node**. The relaxed pose shows the eight most frequently used characters in the alphabet. The pronated and supinated positions show less frequent characters. Turning palm slightly forward causes the rear bottom two letters to toggle to X and Z, which completes the alphabet.
 
+![Lexting left-hand wrist rotation cycle — relax, pronate, forward overflow, supinate](images/wrist-cycle.gif)
+
 **Finalization Mode** takes over wrist functionality at the end of a Word Mode gesture because it assumes the desired letters have all been chosen already, thus it's time to use the wrists to specify conjugation. You can do so with combinations of palm state shared between the two hands:
 
 ![Lexting matrix palm control — dual-hand typing volumes](images/wrist_functions.png)
@@ -730,7 +732,7 @@ Rotation changes swap which character or command appears on each **node**. The r
 | State | Description |
 |-------|-----------------------------------------------|
 | `Neutral` | Open hand / not grabbing |
-| `Activate` | Grab Gesture (all four inline finger close against the palm) |
+| `Activate` | Grab Gesture (all four inline fingers close against the palm) |
 | `Drag` | Grab / Hold / Move from one node to another |
 
 </details>
