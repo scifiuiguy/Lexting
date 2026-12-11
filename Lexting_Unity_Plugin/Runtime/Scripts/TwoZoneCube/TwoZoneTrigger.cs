@@ -413,6 +413,10 @@ namespace SpatialGestureText.TwoZoneCube
                         Lexting.assembler.AddLetter(_right, _currentHighlightedLetter);
                     else if (TwoZoneGrabState.compSingleReady(_right))                     // if it is, the hand just returned to start...
                         Lexting.assembler.SubtractLetter(_right);
+                    else if (Lexting.assembler.isWordAssemblyActive
+                        && TwoZoneGrabState.firstReady(!_right)
+                        && TwoZoneGrabState.secondReady(!_right))
+                        Lexting.assembler.AddLetter(_right, _currentHighlightedLetter);
                 }
                 else Lexting.assembler.AddLetter(_right, _currentHighlightedLetter);
 

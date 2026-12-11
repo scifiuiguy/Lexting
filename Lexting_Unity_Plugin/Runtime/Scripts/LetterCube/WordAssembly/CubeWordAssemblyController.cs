@@ -41,6 +41,7 @@ namespace SpatialGestureText.LetterCube
         private int _i, _j, _k;
 
         private string _previousComp = "";
+        private string _previousCompLiteral = "";
 
         /// <summary>
         /// a cached reference of the word provided by the word list controller during final submission
@@ -176,6 +177,8 @@ namespace SpatialGestureText.LetterCube
         /// </summary>
         public void HandleFourLetterSubmission(bool right)
         {
+            // Cube label uses grab comp; list may be stale from flip-path dictionary (e.g. look → loog/loogie).
+            RebuildWordListFromGrabComp();
             isWordScrollActive = true;
             LextingWordListController.Instance.ShowList(true);
             _leadingController.ToggleCharDisplay(false);
@@ -317,39 +320,44 @@ namespace SpatialGestureText.LetterCube
             //Debug.Log("current word length is " + currentWord.Length + " and isWordAssemblyActive is " + isWordAssemblyActive);
             if (!isWordAssemblyActive) return;
 
-            if (TwoZoneGrabState.comp.Length >= 2)
+            if (TwoZoneGrabState.compLiteral.Length >= 2)
             {
-                if (RefreshWordList(TwoZoneGrabState.comp))
-                {
-                    string debugOutput = "";
-                    foreach (JSONNode wordNode in tempWordList)
-                        debugOutput += wordNode["default"].Value + ", ";
-                    //Debug.Log("ConstructWordList - got word list: " + debugOutput);
-                    //Debug.Log("ConstructWordList - first match for first four letters " + currentWord + " was found: " + tempWordList[0]["default"].Value);
+                if (TryRefreshWordListForGrabComp(applyTranspositionCorrection: true, mutateGrabOnTranspose: false, out _))
                     Lexting.finalizer.UpdateWordList(tempWordList);
-                }
-                else
-                {
-                    //Debug.Log("ConstructWordList - found no words starting with " + currentWord);
-                    //string altWord = (TwoZoneGrabState.comp.Length >= 4)
-                    //    ? TwoZoneGrabState.comp.Substring(0, currentWord.Length - 2) + currentWord.Substring(TwoZoneGrabState.comp.Length - 1, 1) + TwoZoneGrabState.comp.Substring(TwoZoneGrabState.comp.Length - 2, 1)
-                    //    : TwoZoneGrabState.comp;
-                    TwoZoneGrabState.FlipSeconds();
-                    if (TwoZoneGrabState.comp.Length >= 4 && RefreshWordList(TwoZoneGrabState.comp))
-                    {
-                        // user error confirmed - flip the 3rd and 4th digits in the display
-                        Lexting.printer.ReplaceOutput(2, TwoZoneGrabState.comp.Substring(2, 2), TwoZoneGrabState.comp);
-
-                        //string debugOutput = "";
-                        //foreach (JSONNode wordNode in tempWordList)
-                        //    debugOutput += wordNode["default"].Value + ", ";
-                        //Debug.Log("ConstructWordList - got alt word list: " + debugOutput);
-                        Lexting.finalizer.UpdateWordList(tempWordList);
-                    }
-                    else TwoZoneGrabState.FlipSeconds();
-                    //else Debug.Log("ConstructWordList - found no matches for currentWord:" + currentWord);
-                }
             }
+        }
+
+        /// <summary>
+        /// Dictionary filter for current grab comp; optional swap of 3rd/4th when only the transposed form matches
+        /// (e.g. loko → look). When the true comp is in the dictionary (look), the first search succeeds and no flip runs.
+        /// </summary>
+        private bool TryRefreshWordListForGrabComp(
+            bool applyTranspositionCorrection,
+            bool mutateGrabOnTranspose,
+            out bool transpositionCorrected)
+        {
+            transpositionCorrected = false;
+            var exact = TwoZoneGrabState.compLiteral;
+            if (exact.Length < 2)
+                return false;
+
+            if (RefreshWordList(exact))
+                return true;
+
+            if (!applyTranspositionCorrection || exact.Length < 4)
+                return false;
+
+            var altComp = TwoZoneGrabState.compWithFlippedSeconds;
+            if (string.IsNullOrEmpty(altComp)
+                || string.Equals(exact, altComp, StringComparison.OrdinalIgnoreCase)
+                || !RefreshWordList(altComp))
+                return false;
+
+            // During live drag, do not swap grab seconds (hands stay on K/O); swap only at finalization entry.
+            if (mutateGrabOnTranspose)
+                TwoZoneGrabState.FlipSeconds();
+            transpositionCorrected = true;
+            return true;
         }
 
         /// <summary>
@@ -365,22 +373,58 @@ namespace SpatialGestureText.LetterCube
             if (word.Length == 2)
                 LextingDictionary.GetTwoLetterWords(ref tempWordList, word, limit);
 
-            if (word.Length <= 3)
+            // 2-letter comps (e.g. th) must still drill the 3-letter dictionary (the); 4-letter comps must not.
+            if (word.Length == 2 || word.Length == 3)
                 LextingDictionary.DrillDownGet(ref tempWordList, word, LextingDictionary.threeLetterDictionary, limit);
 
-            LextingDictionary.DrillDownGet(ref tempWordList, word, LextingDictionary.longerWordDictionary, limit);
+            if (word.Length >= 4)
+                LextingDictionary.DrillDownGet(ref tempWordList, word, LextingDictionary.longerWordDictionary, limit);
+            else
+                LextingDictionary.DrillDownGet(ref tempWordList, word, LextingDictionary.longerWordDictionary, limit);
 
+            FilterWordListToCompPrefix(word);
             return tempWordList.Count > 0;
+        }
+
+        /// <summary>
+        /// Drill-down buckets can over-collect; keep only lemmas that actually start with the user's comp prefix.
+        /// </summary>
+        private void FilterWordListToCompPrefix(string comp)
+        {
+            if (comp.Length < 2)
+                return;
+
+            var prefix = comp.ToLowerInvariant();
+            for (var i = tempWordList.Count - 1; i >= 0; i--)
+            {
+                var lemma = tempWordList[i]["default"]?.Value;
+                if (string.IsNullOrEmpty(lemma) || !lemma.ToLowerInvariant().StartsWith(prefix))
+                    tempWordList.RemoveAt(i);
+            }
         }
 
         /// <summary>Rebuild finalizer choices from current grab comp (tutorial / stale-list recovery).</summary>
         public void RebuildWordListFromGrabComp()
         {
-            var comp = TwoZoneGrabState.comp ?? "";
-            if (comp.Length < 2)
+            if (TryRefreshWordListForGrabComp(applyTranspositionCorrection: true, mutateGrabOnTranspose: true, out _))
+            {
+                Lexting.finalizer.UpdateWordList(tempWordList);
                 return;
-            if (!RefreshWordList(comp))
+            }
+
+            var comp = TwoZoneGrabState.compLiteral;
+            if (string.IsNullOrEmpty(comp) || comp.Length < 2)
                 return;
+
+            UpdateFinalizerWithSyntheticWord(comp);
+        }
+
+        private void UpdateFinalizerWithSyntheticWord(string word)
+        {
+            tempWordList.Clear();
+            var node = new JSONObject();
+            node["default"] = word;
+            tempWordList.Add(node);
             Lexting.finalizer.UpdateWordList(tempWordList);
         }
 
@@ -401,8 +445,17 @@ namespace SpatialGestureText.LetterCube
             _addLetter = () => {
 
                 _previousComp = TwoZoneGrabState.comp;
+                _previousCompLiteral = TwoZoneGrabState.compLiteral;
                 if (TwoZoneGrabState.returned(right, newLetter))
-                    TwoZoneGrabState.SetCurrent(right, false, "");
+                {
+                    // Same cell as start counts as second letter when the other hand already has its second (LOKO left O).
+                    if (isWordAssemblyActive
+                        && TwoZoneGrabState.firstReady(!right)
+                        && TwoZoneGrabState.secondReady(!right))
+                        TwoZoneGrabState.SetCurrent(right, false, newLetter);
+                    else
+                        TwoZoneGrabState.SetCurrent(right, false, "");
+                }
                 else {
                     if (TwoZoneGrabState.compSingleReady(right))
                         TwoZoneGrabState.currentReloaded = true;
@@ -420,6 +473,7 @@ namespace SpatialGestureText.LetterCube
         public void SubtractLetter(bool right)
         {
             _previousComp = TwoZoneGrabState.comp;
+            _previousCompLiteral = TwoZoneGrabState.compLiteral;
             if (!string.IsNullOrEmpty(TwoZoneGrabState.second(right)))
                 TwoZoneGrabState.ReturnSecond(right);
             RefreshInProgressWordOutput(right);
@@ -433,7 +487,10 @@ namespace SpatialGestureText.LetterCube
         {
             ConstructWordList();
             // 3 use cases: 1) a 2-hand unique comp is ready, or 2) a hand returned to its start, or 3) a 1-hand comp is ready,  
-            if (TwoZoneGrabState.compReady && !TwoZoneGrabState.comp.Equals(_previousComp) && !isWordScrollActive)
+            if (!isWordScrollActive
+                && (TwoZoneGrabState.compReady || TwoZoneGrabState.compLiteral.Length >= 4)
+                && (!TwoZoneGrabState.comp.Equals(_previousComp)
+                    || !TwoZoneGrabState.compLiteral.Equals(_previousCompLiteral)))
                 RefreshTwoHandComp();  // use case 1
             else if (TwoZoneGrabState.returnedThisFrame && !TwoZoneGrabState.compSingleReadySolo(right))
                 RefreshHandReturnToStart();     // use case 2
@@ -480,9 +537,17 @@ namespace SpatialGestureText.LetterCube
 
         private void RefreshTwoHandComp()
         {
-            //LogOutputReceiver.Instance.Log($"Assembler RefreshTwoHandComp about to change " +
-            //        $"{_previousComp} to {TwoZoneGrabState.comp}");
-            Lexting.printer.ReplaceOutput(_previousComp.Length, TwoZoneGrabState.comp, _previousComp);
+            var next = AssemblyDisplayComp(TwoZoneGrabState.compLiteral, TwoZoneGrabState.comp);
+            var prev = AssemblyDisplayComp(_previousCompLiteral, _previousComp);
+            Lexting.printer.ReplaceOutput(prev.Length, next, prev);
+        }
+
+        /// <summary>Prefer literal comp when it carries a repeated start letter dropped from <see cref="TwoZoneGrabState.comp"/>.</summary>
+        private static string AssemblyDisplayComp(string literal, string honorReturnComp)
+        {
+            if (!string.IsNullOrEmpty(literal) && literal.Length > (honorReturnComp?.Length ?? 0))
+                return literal;
+            return string.IsNullOrEmpty(honorReturnComp) ? literal : honorReturnComp;
         }
 
         private static bool IsSingleLetterTutorialTyping()

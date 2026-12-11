@@ -34,12 +34,42 @@ namespace SpatialGestureText.TwoZoneCube
 		/// no dictionary result. In cases where inverting 3rd & 4th creates another viable word,
 		/// user self-corrects by practicing both variations.
 		/// </summary>
-		public static string comp =>
-			(string.IsNullOrEmpty(first(false)) || string.IsNullOrEmpty(first(true))) ? "" :
-				((grabData.firstPair == GrabbedFirst.right) ? first(true) + first(false) : first(false) + first(true))
-				+ (grabData.secondPair == GrabbedFirst.right
-						? (!returned(true) ? second(true) : "") + (!returned(false) ? second(false) : "")
-						: (!returned(false) ? second(false) : "") + (!returned(true) ? second(true) : ""));
+		public static string comp => BuildComp(grabData.secondRight ?? "", grabData.secondLeft ?? "", honorReturnToStart: true);
+
+		/// <summary>
+		/// Four-letter comp for dictionary search — includes second letters even when they match that hand's start
+		/// (e.g. left start O and second O for LOKO / LOOK).
+		/// </summary>
+		public static string compLiteral =>
+			BuildComp(grabData.secondRight ?? "", grabData.secondLeft ?? "", honorReturnToStart: false);
+
+		/// <summary>
+		/// Same ordering rules as <see cref="compLiteral"/>, but with each hand's second letter swapped
+		/// (dictionary transposition probe only — does not mutate <see cref="grabData"/>).
+		/// </summary>
+		public static string compWithFlippedSeconds =>
+			BuildComp(grabData.secondLeft ?? "", grabData.secondRight ?? "", honorReturnToStart: false);
+
+		private static string BuildComp(string secondRight, string secondLeft, bool honorReturnToStart)
+		{
+			if (string.IsNullOrEmpty(first(false)) || string.IsNullOrEmpty(first(true)))
+				return "";
+
+			var prefix = (grabData.firstPair == GrabbedFirst.right)
+				? first(true) + first(false)
+				: first(false) + first(true);
+
+			var retRight = honorReturnToStart
+				&& !string.IsNullOrEmpty(secondRight) && string.Equals(secondRight, first(true));
+			var retLeft = honorReturnToStart
+				&& !string.IsNullOrEmpty(secondLeft) && string.Equals(secondLeft, first(false));
+
+			var suffix = (grabData.secondPair == GrabbedFirst.right)
+				? (!retRight ? secondRight : "") + (!retLeft ? secondLeft : "")
+				: (!retLeft ? secondLeft : "") + (!retRight ? secondRight : "");
+
+			return prefix + suffix;
+		}
 
 		/// <summary>
 		/// A composite of up to two letters grabbed by one dragging hand
@@ -128,11 +158,13 @@ namespace SpatialGestureText.TwoZoneCube
 		private static string temp;
 		public static void FlipSeconds()
 		{
-			if (grabData.firstPair == GrabbedFirst.none || grabData.secondPair == GrabbedFirst.none) return;
-			
+			if (string.IsNullOrEmpty(grabData.secondRight) && string.IsNullOrEmpty(grabData.secondLeft))
+				return;
+
 			temp = grabData.secondLeft;
 			grabData.secondLeft = grabData.secondRight;
-			grabData.secondRight = temp;			
+			grabData.secondRight = temp;
+			OnGrabStateChanged?.I();
 		}
 	}
 }

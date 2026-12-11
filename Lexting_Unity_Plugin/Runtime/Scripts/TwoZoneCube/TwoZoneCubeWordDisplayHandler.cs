@@ -30,7 +30,13 @@ namespace SpatialGestureText.TwoZoneCube
 
 			this.Subscribe(TwoZoneGrabState.OnGrabStateChanged, () => {
 				if (!Lexting.finalizer.isSpatialListActive)
-					currentWordDisplay.text = TwoZoneGrabState.comp;
+				{
+					var literal = TwoZoneGrabState.compLiteral;
+					var honor = TwoZoneGrabState.comp;
+					currentWordDisplay.text =
+						!string.IsNullOrEmpty(literal) && literal.Length > (honor?.Length ?? 0)
+							? literal : honor;
+				}
 			});
 			this.Subscribe(Lexting.printer.OnBackWord, (numberOfCharsRemoved) =>currentWordDisplay.text = "");
 

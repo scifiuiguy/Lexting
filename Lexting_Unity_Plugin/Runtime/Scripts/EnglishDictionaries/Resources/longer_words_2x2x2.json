@@ -29409,6 +29409,17 @@
       "adv": null
     },
     {
+      "default": "look",
+      "verbSingular": "look",
+      "verbPlural": "looks",
+      "verbParticiple": "looking",
+      "verbPast": "looked",
+      "nounSingular": "look",
+      "nounPlural": "looks",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "loom",
       "verbSingular": "loom",
       "verbPlural": "looms",
