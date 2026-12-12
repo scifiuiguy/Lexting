@@ -76,6 +76,7 @@ namespace SpatialGestureText.LetterCube
 
             TwoZoneGrabState.Clear();
             LextingDictionary.InitializeEnglishWordDatabase();
+            LextingMacroDictionary.Initialize();
             RegisterAllEventsAndActions();
 
             //LextingDictionary.UnitTest_PageableRecordGetters();
@@ -208,9 +209,15 @@ namespace SpatialGestureText.LetterCube
                     || string.IsNullOrEmpty(Lexting.finalizer.currentWord.text)
                     || DidReleaseBothSimultaneously()) && Lexting.finalizer.wordList.Count > 0)
             {
-                var word = TwoZoneWordListController.Instance.GetDefaultFirstWord();
-                Lexting.printer.SubtractWord(false);
-                Lexting.printer.AppendOutputs(word, true);
+                if (Lexting.finalizer.isMacroFinalization)
+                    Lexting.finalizer.PushLiveFinalizationPreviewForAssembler(
+                        TwoZoneWordListController.Instance.GetDefaultFirstWord());
+                else
+                {
+                    var word = TwoZoneWordListController.Instance.GetDefaultFirstWord();
+                    Lexting.printer.SubtractWord(false);
+                    Lexting.printer.AppendOutputs(word, true);
+                }
             }
         }
 
@@ -223,19 +230,35 @@ namespace SpatialGestureText.LetterCube
             if (Lexting.finalizer.isSpatialListActive
                     && Lexting.finalizer.currentWordObject.wordNode != null)
             {
-                Lexting.printer.SubtractWord(false);
-                if (final)
+                if (Lexting.finalizer.isMacroFinalization)
                 {
                     _finalWord = TwoZoneWordListController.Instance.GetConjugatedPunctuatedWord(final);
-                    Lexting.printer.AppendOutputs(_finalWord, true);
-
-                    if (Lexting.inputManager.isDesktop)
+                    if (final)
                     {
-                        Lexting.printer.RefreshCapsState(ref _finalWord);
-                        //LextingStreamClient._.Instance.AppendServerRpc(_finalWord);
+                        Lexting.finalizer.CommitMacroFinalizationToPrinter(_finalWord);
+                        if (Lexting.inputManager.isDesktop)
+                            Lexting.printer.RefreshCapsState(ref _finalWord);
                     }
+                    else
+                        Lexting.finalizer.PushLiveFinalizationPreviewForAssembler(_finalWord);
                 }
-                else Lexting.printer.AppendOutputs(TwoZoneWordListController.Instance.GetConjugatedPunctuatedWord(final), true);
+                else
+                {
+                    Lexting.printer.SubtractWord(false);
+                    if (final)
+                    {
+                        _finalWord = TwoZoneWordListController.Instance.GetConjugatedPunctuatedWord(final);
+                        Lexting.printer.AppendOutputs(_finalWord, true);
+
+                        if (Lexting.inputManager.isDesktop)
+                        {
+                            Lexting.printer.RefreshCapsState(ref _finalWord);
+                            //LextingStreamClient._.Instance.AppendServerRpc(_finalWord);
+                        }
+                    }
+                    else
+                        Lexting.printer.AppendOutputs(TwoZoneWordListController.Instance.GetConjugatedPunctuatedWord(final), true);
+                }
             }
         }
 
@@ -415,6 +438,12 @@ namespace SpatialGestureText.LetterCube
             var comp = TwoZoneGrabState.compLiteral;
             if (string.IsNullOrEmpty(comp) || comp.Length < 2)
                 return;
+
+            if (LextingMacroDictionary.TryGetTrigger(comp, out var macroTrigger))
+            {
+                Lexting.finalizer.UpdateMacroWordList(macroTrigger);
+                return;
+            }
 
             UpdateFinalizerWithSyntheticWord(comp);
         }

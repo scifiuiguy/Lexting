@@ -1,5 +1,6 @@
 using SimpleJSON;
 using SpatialGestureText.Data;
+using SpatialGestureText.EnglishDictionaries;
 using SpatialGestureText.Input;
 using SpatialGestureText.Interfaces;
 using SpatialGestureText.LetterCube;
@@ -44,6 +45,9 @@ namespace SpatialGestureText.TwoZoneCube
         public WordMetaData currentWordObject { get; set; }
 
         public bool isSpatialListActive { get; set; }
+
+        /// <summary>True when finalizing a macro_groups.json trigger (groups left, +/- right).</summary>
+        public bool isMacroFinalization { get; private set; }
 
         public bool SPATIALLISTACTIVETESTER;
 
@@ -113,8 +117,14 @@ namespace SpatialGestureText.TwoZoneCube
         private GameObject _punctuationUI;
 
         private Text[] _wordListUILabels;
+        private Text[] _punctuationUILabels;
 
         private string[] _punctuation = new string[] { "? ", "! ", " ", "", ". ", ", ", ": ", "; ", "\" " };
+
+        private JSONNode _macroTrigger;
+        private bool _macroDefaultsActive;
+        private int _macroSelectedGroupIndex;
+        private bool _macroUsePlus = true;
 
         /// <summary>
         /// DEPRECATED - no longer any need to cycle to more than 8 filtered word results...
@@ -161,6 +171,7 @@ namespace SpatialGestureText.TwoZoneCube
             _wordListUI = transform.GetChild(0).gameObject;
             _wordListUILabels = _wordListUI.transform.GetComponentsInChildren<Text>();
             _punctuationUI = transform.GetChild(1).gameObject;
+            _punctuationUILabels = _punctuationUI.GetComponentsInChildren<Text>();
 
             RegisterAllEventsAndActions();
         }
@@ -184,7 +195,7 @@ namespace SpatialGestureText.TwoZoneCube
                         
 
                         if (current == HandGestureState.Neutral && previous == HandGestureState.Insert 
-                            && _cycleTriggerConditions(right))
+                            && _cycleTriggerConditions(right) && !isMacroFinalization)
                             CycleWord();
 
                     }
@@ -193,7 +204,11 @@ namespace SpatialGestureText.TwoZoneCube
                 {
                     /// determine whether to use the default word or to conjugate
                     if (isSpatialListActive)
+                    {
+                        if (isMacroFinalization && _macroDefaultsActive)
+                            _macroDefaultsActive = false;
                         _hasConjugationChangedDuringThisFinalization = true;
+                    }
                 }
             );
 
@@ -201,8 +216,9 @@ namespace SpatialGestureText.TwoZoneCube
                 .Subscribe(state => {
                     if (isSpatialListActive && currentWordObject.wordNode != null)
                     {
-                        Lexting.printer.SubtractWord(false);
-                        Lexting.printer.AppendOutputs(GetConjugatedPunctuatedWord(), true);
+                        if (isMacroFinalization && _macroDefaultsActive)
+                            _macroDefaultsActive = false;
+                        PushLiveFinalizationPreview();
                     }
                 });
 
@@ -230,12 +246,27 @@ namespace SpatialGestureText.TwoZoneCube
                 {
                     currentWordObject = wordList[0];
                     currentWord = currentWordObject.label;
-                    currentPunctuation = " ";
+                    currentPunctuation = isMacroFinalization ? "" : " ";
                     _punctuationHoverBaselineIndex = -1;
-                    var defaultWord = GetDefaultFirstWord();
-                    Lexting.printer.SubtractWord(false);
-                    Lexting.printer.AppendOutputs(defaultWord, true);
-                    OnRefreshWord?.I(_fullyRefreshedWord);
+                    if (isMacroFinalization)
+                    {
+                        _macroDefaultsActive = true;
+                        _macroSelectedGroupIndex = 0;
+                        _macroUsePlus = true;
+                    }
+                    if (isMacroFinalization)
+                    {
+                        Lexting.printer.SubtractWord(false);
+                        Lexting.printer.ResetFinalizationPreviewTracking();
+                        PushLiveFinalizationPreview();
+                    }
+                    else
+                    {
+                        var defaultWord = GetDefaultFirstWord();
+                        Lexting.printer.SubtractWord(false);
+                        Lexting.printer.AppendOutputs(defaultWord, true);
+                        OnRefreshWord?.I(_fullyRefreshedWord);
+                    }
                 }
             }
             isSpatialListActive = on;
@@ -264,16 +295,27 @@ namespace SpatialGestureText.TwoZoneCube
                 index = index > wordList.Count - 1 ? 0 : index;
                 currentWordObject = wordList[index];
                 currentWord = currentWordObject.label;
+
+                if (isMacroFinalization)
+                {
+                    if (_macroDefaultsActive && index != 0)
+                        _macroDefaultsActive = false;
+                    var groupIndex = currentWordObject.wordNode["macroGroupIndex"].AsInt;
+                    if (groupIndex >= 0)
+                        _macroSelectedGroupIndex = groupIndex;
+                    else
+                        return;
+                }
+
                 Debug.Log($"SelectWord() - currentWord: {currentWord} currentWordObject: {currentWordObject.wordNode["default"]}");
             }
             catch (Exception e)
             {
                 Debug.Log(e.Message);
             }
-            Lexting.printer.SubtractWord(false);
-            Lexting.printer.AppendOutputs(
+            PushLiveFinalizationPreview(
                 (currentWord == null || string.IsNullOrEmpty(currentWord.text))
-                    ? GetDefaultFirstWord() : GetConjugatedPunctuatedWord(), true);
+                    ? GetDefaultFirstWord() : null);
         }
 
         /// <summary>
@@ -282,6 +324,16 @@ namespace SpatialGestureText.TwoZoneCube
         /// <param name="index">the 1D index of the freshly hovered zone in the right-hand matrix</param>
         public void SelectPunctuation(int index)
         {
+            if (isMacroFinalization)
+            {
+                if (_macroDefaultsActive && index != 0)
+                    _macroDefaultsActive = false;
+                _macroUsePlus = index % 2 == 0;
+                if (currentWordObject.wordNode != null)
+                    PushLiveFinalizationPreview();
+                return;
+            }
+
             // Default SPACE from GetPunctuation() until the user moves off the zone they happened to
             // be over when Finalization opened (avoids same-frame / carry-over hover replacing default).
             if (!_hasPunctuationChangedDuringThisFinalization)
@@ -313,10 +365,14 @@ namespace SpatialGestureText.TwoZoneCube
 
             if (wordList.Count == 0)
                 return "";
-            else {
-                _fullyRefreshedWord = wordList.Count > 0 ? wordList[0].wordNode["default"].Value : "";
+            if (isMacroFinalization)
+            {
+                _fullyRefreshedWord = GetMacroCommittedPhrase();
                 return _fullyRefreshedWord;
             }
+
+            _fullyRefreshedWord = wordList[0].wordNode["default"].Value;
+            return _fullyRefreshedWord;
         }
 
         public void UpdateListTransform(Transform newTransform)
@@ -340,6 +396,9 @@ namespace SpatialGestureText.TwoZoneCube
         {
             if (list == null || list.Count == 0)
                 Debug.Log("list is empty");
+            isMacroFinalization = false;
+            _macroTrigger = null;
+            RestorePunctuationZoneLabels();
             wordList.Clear();
             for (int i = 0; i < 8; i++)
             {
@@ -350,6 +409,66 @@ namespace SpatialGestureText.TwoZoneCube
                 }
                 else _wordListUILabels[i].text = "";
             }
+        }
+
+        public void UpdateMacroWordList(JSONNode trigger)
+        {
+            if (trigger == null)
+            {
+                Debug.LogWarning("UpdateMacroWordList called with null trigger.");
+                return;
+            }
+
+            isMacroFinalization = true;
+            _macroTrigger = trigger;
+            _macroDefaultsActive = true;
+            _macroSelectedGroupIndex = 0;
+            _macroUsePlus = true;
+
+            var nodes = new List<JSONNode>();
+            LextingMacroDictionary.BuildFinalizerWordNodes(trigger, nodes);
+            ApplyMacroModifierZoneLabels();
+
+            wordList.Clear();
+            for (var i = 0; i < 8; i++)
+            {
+                if (nodes.Count > i)
+                {
+                    _wordListUILabels[i].text = nodes[i]["default"];
+                    wordList.Add(new WordMetaData(_wordListUILabels[i], nodes[i]));
+                }
+                else
+                    _wordListUILabels[i].text = "";
+            }
+        }
+
+        /// <summary>
+        /// Updates live printer output during finalization (macro previews replace by exact length).
+        /// </summary>
+        /// <param name="textOverride">When set, used instead of <see cref="GetConjugatedPunctuatedWord"/>.</param>
+        private void PushLiveFinalizationPreview(string textOverride = null)
+        {
+            var text = textOverride ?? GetConjugatedPunctuatedWord();
+            if (isMacroFinalization)
+                Lexting.printer.ReplaceFinalizationPreview(text, true);
+            else
+            {
+                Lexting.printer.SubtractWord(false);
+                Lexting.printer.AppendOutputs(text, true);
+            }
+        }
+
+        /// <summary>Called from <see cref="CubeWordAssemblyController"/> during macro finalization refresh.</summary>
+        public void PushLiveFinalizationPreviewForAssembler(string text)
+        {
+            Lexting.printer.ReplaceFinalizationPreview(text, true);
+        }
+
+        /// <summary>Commit macro preview into output without leaving a tracked preview suffix.</summary>
+        public void CommitMacroFinalizationToPrinter(string finalText)
+        {
+            Lexting.printer.ReplaceFinalizationPreview(finalText, true);
+            Lexting.printer.EndFinalizationPreview();
         }
 
         #region Conjugation handlers
@@ -370,7 +489,7 @@ namespace SpatialGestureText.TwoZoneCube
         public string GetConjugatedPunctuatedWord(bool final)
         {
             _fullyRefreshedWord = Get();
-            if (final)
+            if (final && !isMacroFinalization)
             {
                 // conditional single caps if punctuation calls for a new sentence to begin
                 if (currentPunctuation.Contains(".") || currentPunctuation.Contains(",") ||
@@ -398,6 +517,9 @@ namespace SpatialGestureText.TwoZoneCube
         {
             try
             {
+                if (isMacroFinalization)
+                    return GetMacroCommittedPhrase();
+
                 // If user hasn't changed wrist orientation since finalizaiton mode began,
                 // they want the default word.
                 if (!_hasConjugationChangedDuringThisFinalization)
@@ -504,10 +626,45 @@ namespace SpatialGestureText.TwoZoneCube
         /// <summary>
         /// Updates the index used to determine current word choice out of a given conjugation array.
         /// </summary>
+        private string GetMacroCommittedPhrase()
+        {
+            if (_macroTrigger == null)
+                return "";
+
+            var groupIndex = _macroDefaultsActive ? 0 : _macroSelectedGroupIndex;
+            var plus = _macroDefaultsActive ? true : _macroUsePlus;
+            var conjugation = (!_macroDefaultsActive && _hasConjugationChangedDuringThisFinalization)
+                ? Lexting.conjugator.conjugationState
+                : ConjugationState.firstSingularVerb;
+
+            return LextingMacroDictionary.GetPhrase(_macroTrigger, groupIndex, plus, conjugation);
+        }
+
+        private void ApplyMacroModifierZoneLabels()
+        {
+            if (_punctuationUILabels == null)
+                return;
+            for (var i = 0; i < _punctuationUILabels.Length && i < 8; i++)
+                _punctuationUILabels[i].text = (i % 2 == 0) ? "+" : "-";
+        }
+
+        private void RestorePunctuationZoneLabels()
+        {
+            if (_punctuationUILabels == null)
+                return;
+            for (var i = 0; i < _punctuationUILabels.Length && i < _punctuation.Length; i++)
+            {
+                var label = _punctuation[i].Trim();
+                _punctuationUILabels[i].text = label;
+            }
+        }
+
         private void CycleWord()
         {
             try
             {
+                if (isMacroFinalization)
+                    return;
                 if ((int)Lexting.conjugator.conjugationState <= 3)
                     IterateCycleIndex(ref verbCycleIndex, currentWordObject.wordNode["verbSingular"]?.Count ?? 0);
                 else if ((int)Lexting.conjugator.conjugationState <= 5 ||
@@ -538,6 +695,12 @@ namespace SpatialGestureText.TwoZoneCube
             verbCycleIndex = 0;
             nounCycleIndex = 0;
             adjCycleIndex = 0;
+            if (isMacroFinalization)
+                Lexting.printer.EndFinalizationPreview();
+            isMacroFinalization = false;
+            _macroTrigger = null;
+            _macroDefaultsActive = false;
+            RestorePunctuationZoneLabels();
             ClearListAndDisplay();
         }
 

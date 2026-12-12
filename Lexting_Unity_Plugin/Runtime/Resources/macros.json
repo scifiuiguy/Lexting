@@ -1,4 +1,5 @@
 {
+  "_deprecated": "Not loaded at runtime. Author macro triggers in macro_groups.json instead.",
   "macros": [
 
     /* Subject Pronouns */

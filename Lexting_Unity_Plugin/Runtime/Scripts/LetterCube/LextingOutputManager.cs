@@ -60,6 +60,12 @@ namespace SpatialGestureText.LetterCube
         /// </summary>
         private float _timeSinceLastBackWord = 0;
         private float _backWordMinRepeatInterval = 0.2f;
+
+        /// <summary>
+        /// Macro (and other multi-space) finalization previews must be replaced by exact length;
+        /// <see cref="SubtractWord"/> only strips back to the last space and breaks phrases like "I can ".
+        /// </summary>
+        private int _finalizationPreviewLength;
         #endregion private vars
         #region public vars
 
@@ -499,8 +505,55 @@ namespace SpatialGestureText.LetterCube
                 CurrentOutputValue = CurrentOutputValue.Substring(0, CurrentOutputValue.LastIndexOfAny(new char[] { ' ', '\n' }) + 1);
             }
 
+            _finalizationPreviewLength = 0;
+
             if (withRefresh)
                 UpdateOutputsWithoutServerRefresh(CurrentOutputValue);
+        }
+
+        public void ResetFinalizationPreviewTracking()
+        {
+            _finalizationPreviewLength = 0;
+        }
+
+        /// <summary>
+        /// Swap the in-progress finalization string without growing the buffer (macro phrases with internal spaces).
+        /// </summary>
+        public void ReplaceFinalizationPreview(string newPreview, bool first)
+        {
+            if (_finalizationPreviewLength > 0 && !string.IsNullOrEmpty(CurrentOutputValue))
+            {
+                var remove = Mathf.Min(_finalizationPreviewLength, CurrentOutputValue.Length);
+                CurrentOutputValue = CurrentOutputValue.Substring(0, CurrentOutputValue.Length - remove);
+                if (isSendingKeysToWindows && remove > 0)
+                {
+                    for (var i = 0; i < remove; i++)
+                        windowsKeySim.Keyboard.KeyPress(VirtualKeyCode.BACK);
+                }
+            }
+
+            if (string.IsNullOrEmpty(newPreview))
+            {
+                _finalizationPreviewLength = 0;
+                UpdateAllReceivers();
+                return;
+            }
+
+            var addon = newPreview;
+            if (first || capsState == CapsState.CapsAll)
+                RefreshCapsState(ref addon);
+
+            CurrentOutputValue += addon;
+            _finalizationPreviewLength = addon.Length;
+            UpdateAllReceivers();
+
+            if (isSendingKeysToWindows && !string.IsNullOrEmpty(addon))
+                windowsKeySim.Keyboard.TextEntry(addon);
+        }
+
+        public void EndFinalizationPreview()
+        {
+            _finalizationPreviewLength = 0;
         }
 
         public void Delete()

@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "conjugationSlotOrder": [
+    "verbSingular",
+    "verbPlural",
+    "verbParticiple",
+    "verbPast",
+    "nounSingular",
+    "nounPlural",
+    "possessiveNoun",
+    "adj",
+    "adv"
+  ],
+  "macroTriggers": [
+    {
+      "trigger": "ii",
+      "groups": [
+        {
+          "label": "I Present",
+          "plus": {
+            "verbSingular": "I ",
+            "verbPlural": "I ",
+            "verbParticiple": "I ",
+            "verbPast": "I ",
+            "nounSingular": "I ",
+            "nounPlural": "I am ",
+            "possessiveNoun": "I'm ",
+            "adj": "I do ",
+            "adv": "I do "
+          },
+          "minus": {
+            "verbSingular": "I ",
+            "verbPlural": "I ",
+            "verbParticiple": "I ",
+            "verbPast": "I ",
+            "nounSingular": "I ",
+            "nounPlural": "I am not ",
+            "possessiveNoun": "I'm not ",
+            "adj": "I do not ",
+            "adv": "I don't "
+          }
+        },
+        {
+          "label": "I Past",
+          "plus": {
+            "verbSingular": "I was ",
+            "verbPlural": "I was ",
+            "verbParticiple": "I was ",
+            "verbPast": "I was ",
+            "nounSingular": "I was ",
+            "nounPlural": "I did ",
+            "possessiveNoun": "I did ",
+            "adj": "I was going to ",
+            "adv": "I was going to "
+          },
+          "minus": {
+            "verbSingular": "I was not ",
+            "verbPlural": "I was not ",
+            "verbParticiple": "I was not ",
+            "verbPast": "I wasn't ",
+            "nounSingular": "I wasn't ",
+            "nounPlural": "I did not ",
+            "possessiveNoun": "I didn't ",
+            "adj": "I was not going to ",
+            "adv": "I wasn't going to "
+          }
+        },
+        {
+          "label": "I Future",
+          "plus": {
+            "verbSingular": "I can ",
+            "verbPlural": "I can ",
+            "verbParticiple": "I can ",
+            "verbPast": "I could ",
+            "nounSingular": "I could ",
+            "nounPlural": "I will ",
+            "possessiveNoun": "I will ",
+            "adj": "I would ",
+            "adv": "I would "
+          },
+          "minus": {
+            "verbSingular": "I can not ",
+            "verbPlural": "I cannot ",
+            "verbParticiple": "I can't ",
+            "verbPast": "I could not ",
+            "nounSingular": "I couldn't ",
+            "nounPlural": "I will not ",
+            "possessiveNoun": "I won't ",
+            "adj": "I would not ",
+            "adv": "I wouldn't "
+          }
+        },
+        {
+          "label": "I Prog. Future",
+          "plus": {
+            "verbSingular": "I am going to ",
+            "verbPlural": "I'm going to ",
+            "verbParticiple": "I'm going to ",
+            "verbPast": "I'm going to ",
+            "nounSingular": "I'm going to ",
+            "nounPlural": "I'm going to ",
+            "possessiveNoun": "I'm going to ",
+            "adj": "I'm going to ",
+            "adv": "I'm going to "
+          },
+          "minus": {
+            "verbSingular": "I am not going to ",
+            "verbPlural": "I'm not going to ",
+            "verbParticiple": "I'm not going to ",
+            "verbPast": "I'm not going to ",
+            "nounSingular": "I'm not going to ",
+            "nounPlural": "I'm not going to ",
+            "possessiveNoun": "I'm not going to ",
+            "adj": "I'm not going to ",
+            "adv": "I'm not going to "
+          }
+        }
+      ]
+    },
+    {
+      "trigger": "yy",
+      "groups": [
+        {
+          "label": "You Present",
+          "plus": {
+            "verbSingular": "You ",
+            "verbPlural": "You ",
+            "verbParticiple": "You ",
+            "verbPast": "You ",
+            "nounSingular": "You ",
+            "nounPlural": "You are ",
+            "possessiveNoun": "You're ",
+            "adj": "You do ",
+            "adv": "You do "
+          },
+          "minus": {
+            "verbSingular": "You ",
+            "verbPlural": "You ",
+            "verbParticiple": "You ",
+            "verbPast": "You ",
+            "nounSingular": "You ",
+            "nounPlural": "You are not ",
+            "possessiveNoun": "You're not ",
+            "adj": "You do not ",
+            "adv": "You don't "
+          }
+        },
+        {
+          "label": "You Past",
+          "plus": {
+            "verbSingular": "You were ",
+            "verbPlural": "You were ",
+            "verbParticiple": "You were ",
+            "verbPast": "You were ",
+            "nounSingular": "You were ",
+            "nounPlural": "You did ",
+            "possessiveNoun": "You did ",
+            "adj": "You were going to ",
+            "adv": "You were going to "
+          },
+          "minus": {
+            "verbSingular": "You were not ",
+            "verbPlural": "You were not ",
+            "verbParticiple": "You were not ",
+            "verbPast": "You weren't ",
+            "nounSingular": "You weren't ",
+            "nounPlural": "You did not ",
+            "possessiveNoun": "You didn't ",
+            "adj": "You were not going to ",
+            "adv": "You weren't going to "
+          }
+        },
+        {
+          "label": "You Future",
+          "plus": {
+            "verbSingular": "You can ",
+            "verbPlural": "You can ",
+            "verbParticiple": "You can ",
+            "verbPast": "You could ",
+            "nounSingular": "You could ",
+            "nounPlural": "You will ",
+            "possessiveNoun": "You will ",
+            "adj": "You would ",
+            "adv": "You would "
+          },
+          "minus": {
+            "verbSingular": "You can not ",
+            "verbPlural": "You cannot ",
+            "verbParticiple": "You can't ",
+            "verbPast": "You could not ",
+            "nounSingular": "You couldn't ",
+            "nounPlural": "You will not ",
+            "possessiveNoun": "You won't ",
+            "adj": "You would not ",
+            "adv": "You wouldn't "
+          }
+        },
+        {
+          "label": "You Prog. Future",
+          "plus": {
+            "verbSingular": "You are going to ",
+            "verbPlural": "You're going to ",
+            "verbParticiple": "You're going to ",
+            "verbPast": "You're going to ",
+            "nounSingular": "You're going to ",
+            "nounPlural": "You're going to ",
+            "possessiveNoun": "You're going to ",
+            "adj": "You're going to ",
+            "adv": "You're going to "
+          },
+          "minus": {
+            "verbSingular": "You are not going to ",
+            "verbPlural": "You're not going to ",
+            "verbParticiple": "You're not going to ",
+            "verbPast": "You're not going to ",
+            "nounSingular": "You're not going to ",
+            "nounPlural": "You're not going to ",
+            "possessiveNoun": "You're not going to ",
+            "adj": "You're not going to ",
+            "adv": "You're not going to "
+          }
+        }
+      ]
+    },
+    {
+      "trigger": "hh",
+      "groups": [
+        {
+          "label": "He Present",
+          "plus": {
+            "verbSingular": "He ",
+            "verbPlural": "He ",
+            "verbParticiple": "He ",
+            "verbPast": "He ",
+            "nounSingular": "He ",
+            "nounPlural": "He is ",
+            "possessiveNoun": "He's ",
+            "adj": "He does ",
+            "adv": "He does "
+          },
+          "minus": {
+            "verbSingular": "He ",
+            "verbPlural": "He ",
+            "verbParticiple": "He ",
+            "verbPast": "He ",
+            "nounSingular": "He ",
+            "nounPlural": "He is not ",
+            "possessiveNoun": "He's not ",
+            "adj": "He does not ",
+            "adv": "He doesn't "
+          }
+        },
+        {
+          "label": "He Past",
+          "plus": {
+            "verbSingular": "He was ",
+            "verbPlural": "He was ",
+            "verbParticiple": "He was ",
+            "verbPast": "He was ",
+            "nounSingular": "He was ",
+            "nounPlural": "He did ",
+            "possessiveNoun": "He did ",
+            "adj": "He was going to ",
+            "adv": "He was going to "
+          },
+          "minus": {
+            "verbSingular": "He was not ",
+            "verbPlural": "He was not ",
+            "verbParticiple": "He was not ",
+            "verbPast": "He wasn't ",
+            "nounSingular": "He wasn't ",
+            "nounPlural": "He did not ",
+            "possessiveNoun": "He didn't ",
+            "adj": "He was not going to ",
+            "adv": "He wasn't going to "
+          }
+        },
+        {
+          "label": "He Future",
+          "plus": {
+            "verbSingular": "He can ",
+            "verbPlural": "He can ",
+            "verbParticiple": "He can ",
+            "verbPast": "He could ",
+            "nounSingular": "He could ",
+            "nounPlural": "He will ",
+            "possessiveNoun": "He will ",
+            "adj": "He would ",
+            "adv": "He would "
+          },
+          "minus": {
+            "verbSingular": "He can not ",
+            "verbPlural": "He cannot ",
+            "verbParticiple": "He can't ",
+            "verbPast": "He could not ",
+            "nounSingular": "He couldn't ",
+            "nounPlural": "He will not ",
+            "possessiveNoun": "He won't ",
+            "adj": "He would not ",
+            "adv": "He wouldn't "
+          }
+        },
+        {
+          "label": "He Prog. Future",
+          "plus": {
+            "verbSingular": "He is going to ",
+            "verbPlural": "He's going to ",
+            "verbParticiple": "He's going to ",
+            "verbPast": "He's going to ",
+            "nounSingular": "He's going to ",
+            "nounPlural": "He's going to ",
+            "possessiveNoun": "He's going to ",
+            "adj": "He's going to ",
+            "adv": "He's going to "
+          },
+          "minus": {
+            "verbSingular": "He is not going to ",
+            "verbPlural": "He's not going to ",
+            "verbParticiple": "He's not going to ",
+            "verbPast": "He's not going to ",
+            "nounSingular": "He's not going to ",
+            "nounPlural": "He's not going to ",
+            "possessiveNoun": "He's not going to ",
+            "adj": "He's not going to ",
+            "adv": "He's not going to "
+          }
+        }
+      ]
+    },
+    {
+      "trigger": "ss",
+      "groups": [
+        {
+          "label": "She Present",
+          "plus": {
+            "verbSingular": "She ",
+            "verbPlural": "She ",
+            "verbParticiple": "She ",
+            "verbPast": "She ",
+            "nounSingular": "She ",
+            "nounPlural": "She is ",
+            "possessiveNoun": "She's ",
+            "adj": "She does ",
+            "adv": "She does "
+          },
+          "minus": {
+            "verbSingular": "She ",
+            "verbPlural": "She ",
+            "verbParticiple": "She ",
+            "verbPast": "She ",
+            "nounSingular": "She ",
+            "nounPlural": "She is not ",
+            "possessiveNoun": "She's not ",
+            "adj": "She does not ",
+            "adv": "She doesn't "
+          }
+        },
+        {
+          "label": "She Past",
+          "plus": {
+            "verbSingular": "She was ",
+            "verbPlural": "She was ",
+            "verbParticiple": "She was ",
+            "verbPast": "She was ",
+            "nounSingular": "She was ",
+            "nounPlural": "She did ",
+            "possessiveNoun": "She did ",
+            "adj": "She was going to ",
+            "adv": "She was going to "
+          },
+          "minus": {
+            "verbSingular": "She was not ",
+            "verbPlural": "She was not ",
+            "verbParticiple": "She was not ",
+            "verbPast": "She wasn't ",
+            "nounSingular": "She wasn't ",
+            "nounPlural": "She did not ",
+            "possessiveNoun": "She didn't ",
+            "adj": "She was not going to ",
+            "adv": "She wasn't going to "
+          }
+        },
+        {
+          "label": "She Future",
+          "plus": {
+            "verbSingular": "She can ",
+            "verbPlural": "She can ",
+            "verbParticiple": "She can ",
+            "verbPast": "She could ",
+            "nounSingular": "She could ",
+            "nounPlural": "She will ",
+            "possessiveNoun": "She will ",
+            "adj": "She would ",
+            "adv": "She would "
+          },
+          "minus": {
+            "verbSingular": "She can not ",
+            "verbPlural": "She cannot ",
+            "verbParticiple": "She can't ",
+            "verbPast": "She could not ",
+            "nounSingular": "She couldn't ",
+            "nounPlural": "She will not ",
+            "possessiveNoun": "She won't ",
+            "adj": "She would not ",
+            "adv": "She wouldn't "
+          }
+        },
+        {
+          "label": "She Prog. Future",
+          "plus": {
+            "verbSingular": "She is going to ",
+            "verbPlural": "She's going to ",
+            "verbParticiple": "She's going to ",
+            "verbPast": "She's going to ",
+            "nounSingular": "She's going to ",
+            "nounPlural": "She's going to ",
+            "possessiveNoun": "She's going to ",
+            "adj": "She's going to ",
+            "adv": "She's going to "
+          },
+          "minus": {
+            "verbSingular": "She is not going to ",
+            "verbPlural": "She's not going to ",
+            "verbParticiple": "She's not going to ",
+            "verbPast": "She's not going to ",
+            "nounSingular": "She's not going to ",
+            "nounPlural": "She's not going to ",
+            "possessiveNoun": "She's not going to ",
+            "adj": "She's not going to ",
+            "adv": "She's not going to "
+          }
+        }
+      ]
+    },
+    {
+      "trigger": "tt",
+      "groups": [
+        {
+          "label": "They Present",
+          "plus": {
+            "verbSingular": "They ",
+            "verbPlural": "They ",
+            "verbParticiple": "They ",
+            "verbPast": "They ",
+            "nounSingular": "They ",
+            "nounPlural": "They are ",
+            "possessiveNoun": "They're ",
+            "adj": "They do ",
+            "adv": "They do "
+          },
+          "minus": {
+            "verbSingular": "They ",
+            "verbPlural": "They ",
+            "verbParticiple": "They ",
+            "verbPast": "They ",
+            "nounSingular": "They ",
+            "nounPlural": "They are not ",
+            "possessiveNoun": "They're not ",
+            "adj": "They do not ",
+            "adv": "They don't "
+          }
+        },
+        {
+          "label": "They Past",
+          "plus": {
+            "verbSingular": "They were ",
+            "verbPlural": "They were ",
+            "verbParticiple": "They were ",
+            "verbPast": "They were ",
+            "nounSingular": "They were ",
+            "nounPlural": "They did ",
+            "possessiveNoun": "They did ",
+            "adj": "They were going to ",
+            "adv": "They were going to "
+          },
+          "minus": {
+            "verbSingular": "They were not ",
+            "verbPlural": "They were not ",
+            "verbParticiple": "They were not ",
+            "verbPast": "They weren't ",
+            "nounSingular": "They weren't ",
+            "nounPlural": "They did not ",
+            "possessiveNoun": "They didn't ",
+            "adj": "They were not going to ",
+            "adv": "They weren't going to "
+          }
+        },
+        {
+          "label": "They Future",
+          "plus": {
+            "verbSingular": "They can ",
+            "verbPlural": "They can ",
+            "verbParticiple": "They can ",
+            "verbPast": "They could ",
+            "nounSingular": "They could ",
+            "nounPlural": "They will ",
+            "possessiveNoun": "They will ",
+            "adj": "They would ",
+            "adv": "They would "
+          },
+          "minus": {
+            "verbSingular": "They can not ",
+            "verbPlural": "They cannot ",
+            "verbParticiple": "They can't ",
+            "verbPast": "They could not ",
+            "nounSingular": "They couldn't ",
+            "nounPlural": "They will not ",
+            "possessiveNoun": "They won't ",
+            "adj": "They would not ",
+            "adv": "They wouldn't "
+          }
+        },
+        {
+          "label": "They Prog. Future",
+          "plus": {
+            "verbSingular": "They are going to ",
+            "verbPlural": "They're going to ",
+            "verbParticiple": "They're going to ",
+            "verbPast": "They're going to ",
+            "nounSingular": "They're going to ",
+            "nounPlural": "They're going to ",
+            "possessiveNoun": "They're going to ",
+            "adj": "They're going to ",
+            "adv": "They're going to "
+          },
+          "minus": {
+            "verbSingular": "They are not going to ",
+            "verbPlural": "They're not going to ",
+            "verbParticiple": "They're not going to ",
+            "verbPast": "They're not going to ",
+            "nounSingular": "They're not going to ",
+            "nounPlural": "They're not going to ",
+            "possessiveNoun": "They're not going to ",
+            "adj": "They're not going to ",
+            "adv": "They're not going to "
+          }
+        }
+      ]
+    }
+  ]
+}

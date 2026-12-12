@@ -392,6 +392,13 @@ When Lexting graduates out of Beta, it will have a toggleable option to use Seco
 
 </details>
 
+<details>
+<summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Macros</span></summary>
+
+Grab-time macro finalization (e.g. **`ii`** with group/`+`/`−` tables) is implemented in the plugin via **`macro_groups.json`**; the hotkey **Macros & Emojis** menu remains stubbed. See [Macros (planned)](#typing-workflow) under Word Mode & Finalization for lookup order and UI layout.
+
+</details>
+
 </details> 
 </blockquote>
 
@@ -585,6 +592,41 @@ To lock in selection, the user releases one hand and holds the other, which acti
 | Center | `"` |
 
 * Hover a punctuation **node** with the right hand, then **release the remaining soft hold** to commit the conjugated, punctuated word.
+
+</details>
+
+<details>
+<summary><b>Macros (planned)</b></summary>
+
+**Status:** Grab-time macro finalization loads `Lexting_Unity_Plugin/Runtime/Resources/macro_groups.json` when dictionary lookup (including 3rd/4th swap) fails. Legacy `macros.json` is deprecated and not loaded. Authoring scratch space: [`docs/macros_groups_draft.json`](docs/macros_groups_draft.json).
+
+**When macros run:** After the user enters a **2-, 3-, or 4-letter** grab cluster in Word Mode, the assembler checks the **English dictionary** (including **3rd/4th letter swap** correction). If **no lemma** matches the cluster **and** no swap matches, lookup falls through to the **macro dictionary**—same grab flow, but a parallel lexicon tuned for shortcuts and phrases.
+
+**How macro records differ from word records:**
+
+* Each macro maps a **trigger** (the grabbed letter combo, e.g. `ii`) to **custom text per conjugation slot**, not dictionary lemmas.
+* Finalization **replaces word choice and punctuation** with two new dimensions:
+  * **Left volume (up to 8 slots):** **macro groups** for the selected trigger (not alphabetical roots).
+  * **Right volume (up to 8 slots):** **macro modifiers** (not standard punctuation nodes).
+* **Wrist orientation** still exposes **nine** conjugation poses (same table as [Conjugation](#conjugation)), but each pose selects a **macro variation** inside the hovered macro group—not noun/verb suffixes from the 10K-word JSON.
+
+**Left UI layout (macro groups):** Up to eight groups are shown for the trigger. The first four unique groups fill indices **0–3**. Indices **4–7** repeat those groups in order **2, 3, 0, 1** so each group appears on **two vertical levels** of the cube (e.g. index **0** aligns above index **6**, both showing the same group).
+
+**Right UI layout (modifiers):** **Even** indices show a **`+`** modifier; **odd** indices show a **`-`** modifier.
+
+**Example — trigger `ii` (dual grab, then release left to enter finalization):** The left volume lists four macro groups: **I Present**, **I Past**, **I Future**, and **I Prog. Future** (indices 0–3), then repeats them on indices 4–7 as **I Future**, **I Prog. Future**, **I Present**, **I Past**.
+
+For macro group **I Present**, with the left hand hovering that group, the nine wrist combos combine with the right-hand modifier as follows:
+
+| Wrist combo (1–9) | Right **`+`** | Right **`-`** |
+|-------------------|---------------|---------------|
+| 1 – 5 | `I ` | `I ` |
+| 6 | `I am ` | `I am not ` |
+| 7 | `I'm ` | `I'm not ` |
+| 8 | `I do ` | `I do not ` |
+| 9 | `I do ` | `I don't ` |
+
+The same pattern—macro group on the left, **`+` / `-`** on the right, nine wrist variations—is defined per group in the macro JSON. Other triggers (`im`, `id`, …) follow the same finalization shell with their own group/modifier tables.
 
 </details>
 
