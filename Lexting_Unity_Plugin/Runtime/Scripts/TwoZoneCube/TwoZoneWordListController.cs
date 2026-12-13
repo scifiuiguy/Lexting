@@ -357,21 +357,20 @@ namespace SpatialGestureText.TwoZoneCube
         }
 
         /// <summary>
-        /// Get the alphabetically first root (unconjugated) word from the current list of found words
+        /// List index 0 lemma for quick commit / initial preview (includes default trailing punctuation).
         /// </summary>
-        /// <returns></returns>
         public string GetDefaultFirstWord()
         {
-
             if (wordList.Count == 0)
                 return "";
+
             if (isMacroFinalization)
             {
                 _fullyRefreshedWord = GetMacroCommittedPhrase();
                 return _fullyRefreshedWord;
             }
 
-            _fullyRefreshedWord = wordList[0].wordNode["default"].Value;
+            _fullyRefreshedWord = wordList[0].wordNode["default"].Value + GetPunctuation();
             return _fullyRefreshedWord;
         }
 

@@ -600,7 +600,7 @@ To lock in selection, the user releases one hand and holds the other, which acti
 
 **Status:** Grab-time macro finalization loads `Lexting_Unity_Plugin/Runtime/Resources/macro_groups.json` when dictionary lookup (including 3rd/4th swap) fails. Legacy `macros.json` is deprecated and not loaded. Authoring scratch space: [`docs/macros_groups_draft.json`](docs/macros_groups_draft.json).
 
-**When macros run:** After the user enters a **2-, 3-, or 4-letter** grab cluster in Word Mode, the assembler checks the **English dictionary** (including **3rd/4th letter swap** correction). If **no lemma** matches the cluster **and** no swap matches, lookup falls through to the **macro dictionary**—same grab flow, but a parallel lexicon tuned for shortcuts and phrases.
+**When macros run:** After the user enters a **2-, 3-, or 4-letter** grab cluster in Word Mode, if the cluster is a **registered macro trigger** (e.g. `aa`, `ii`), macro finalization runs **instead of** the English dictionary. Otherwise the assembler checks the dictionary (including **3rd/4th letter swap** correction); if **no lemma** matches **and** no swap matches, lookup falls through to the macro dictionary.
 
 **How macro records differ from word records:**
 

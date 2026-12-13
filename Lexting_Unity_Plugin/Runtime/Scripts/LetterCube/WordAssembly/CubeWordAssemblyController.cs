@@ -61,8 +61,10 @@ namespace SpatialGestureText.LetterCube
         public bool isWordAssemblyActive;
         public bool isWordScrollActive;
 
-        // used to detect simultaneous release of both hands during word submission
+        // used to detect quick double-release during word submission (commit list index 0)
         public float timeSinceListDisplayBegan;
+
+        private const float QuickFinalizationCommitWindowSeconds = 0.2f;
 
         public SpatialGestureEvent OnWordAssemblyBecameInactive = new SpatialGestureEvent();
 
@@ -194,7 +196,12 @@ namespace SpatialGestureText.LetterCube
         /// <param name="final">if true, this is the final submission of a change for this word</param>
         private void UpdateFullWord(bool final)
         {
-            
+            if (final && DidReleaseBothQuickly())
+            {
+                TryUpdateFastWord();
+                return;
+            }
+
             TryUpdateFastWord();
             TryUpdateRegularWord(final);
         }
@@ -207,7 +214,7 @@ namespace SpatialGestureText.LetterCube
         {
             if ((Lexting.finalizer.currentWord == null
                     || string.IsNullOrEmpty(Lexting.finalizer.currentWord.text)
-                    || DidReleaseBothSimultaneously()) && Lexting.finalizer.wordList.Count > 0)
+                    || DidReleaseBothQuickly()) && Lexting.finalizer.wordList.Count > 0)
             {
                 if (Lexting.finalizer.isMacroFinalization)
                     Lexting.finalizer.PushLiveFinalizationPreviewForAssembler(
@@ -263,12 +270,14 @@ namespace SpatialGestureText.LetterCube
         }
 
         /// <summary>
-        /// True if user released both hands from word mode simultaneously
+        /// Both hands released soon after finalization opened — commit word list index 0, not hover/conjugation carry-over.
         /// </summary>
-        private bool DidReleaseBothSimultaneously()
+        private bool DidReleaseBothQuickly()
         {
-            return Lexting.rhState != HandGestureState.Insert && Lexting.lhState != HandGestureState.Insert &&
-                    this.TLock(timeSinceListDisplayBegan, 0.1f); 
+            if (Lexting.rhState == HandGestureState.Insert || Lexting.lhState == HandGestureState.Insert)
+                return false;
+
+            return Time.time - timeSinceListDisplayBegan < QuickFinalizationCommitWindowSeconds;
         }
 
         /// <summary>
@@ -345,6 +354,9 @@ namespace SpatialGestureText.LetterCube
 
             if (TwoZoneGrabState.compLiteral.Length >= 2)
             {
+                var comp = TwoZoneGrabState.compLiteral;
+                if (TryOpenMacroFinalizationForComp(comp))
+                    return;
                 if (TryRefreshWordListForGrabComp(applyTranspositionCorrection: true, mutateGrabOnTranspose: false, out _))
                     Lexting.finalizer.UpdateWordList(tempWordList);
             }
@@ -406,7 +418,115 @@ namespace SpatialGestureText.LetterCube
                 LextingDictionary.DrillDownGet(ref tempWordList, word, LextingDictionary.longerWordDictionary, limit);
 
             FilterWordListToCompPrefix(word);
+            PrepareWordListForFinalization(word);
             return tempWordList.Count > 0;
+        }
+
+        private static readonly string[] LemmaConjugationKeys =
+        {
+            "verbSingular", "verbPlural", "verbParticiple", "verbPast",
+            "nounSingular", "nounPlural", "adj", "adv",
+        };
+
+        /// <summary>
+        /// One UI row per conjugation family: clone dictionary rows (never mutate shared nodes),
+        /// drop records with identical conjugation slots, and set <c>default</c> to the shortest
+        /// surface form that matches the user's comp (e.g. laz→lazy, lazi→laziness).
+        /// </summary>
+        private void PrepareWordListForFinalization(string comp)
+        {
+            if (tempWordList.Count == 0)
+                return;
+
+            var prefix = comp.ToLowerInvariant();
+            var seenFamilies = new HashSet<string>();
+            var prepared = new List<JSONNode>();
+
+            foreach (var source in tempWordList)
+            {
+                var familyKey = LemmaFamilyFingerprint(source);
+                if (!seenFamilies.Add(familyKey))
+                    continue;
+
+                var node = JSON.Parse(source.ToString());
+                var listLemma = PickListLemmaForPrefix(node, prefix);
+                if (!string.IsNullOrEmpty(listLemma))
+                    node["default"] = listLemma;
+                prepared.Add(node);
+            }
+
+            prepared.Sort(CompareWordListDisplayOrder);
+
+            tempWordList.Clear();
+            tempWordList.AddRange(prepared);
+        }
+
+        /// <summary>Finalizer index 0 = shortest lemma; longer matches sort toward higher indices.</summary>
+        private static int CompareWordListDisplayOrder(JSONNode a, JSONNode b)
+        {
+            var da = a["default"]?.Value ?? "";
+            var db = b["default"]?.Value ?? "";
+            var byLength = da.Length.CompareTo(db.Length);
+            if (byLength != 0)
+                return byLength;
+            return string.Compare(da, db, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string LemmaFamilyFingerprint(JSONNode node)
+        {
+            var parts = new List<string>();
+            foreach (var key in LemmaConjugationKeys)
+                CollectLemmaForms(node[key], parts);
+            parts.Sort(StringComparer.OrdinalIgnoreCase);
+            return string.Join("\0", parts);
+        }
+
+        private static void CollectLemmaForms(JSONNode field, List<string> parts)
+        {
+            if (field == null || field.IsNull)
+                return;
+            if (field.IsArray)
+            {
+                foreach (JSONNode child in field.AsArray)
+                    CollectLemmaForms(child, parts);
+                return;
+            }
+            if (field.IsString && !string.IsNullOrEmpty(field.Value))
+                parts.Add(field.Value.ToLowerInvariant());
+        }
+
+        private static string PickListLemmaForPrefix(JSONNode node, string prefix)
+        {
+            string best = null;
+            foreach (var key in LemmaConjugationKeys)
+                Consider(node[key]);
+            Consider(node["default"]);
+
+            void Consider(JSONNode field)
+            {
+                if (field == null || field.IsNull)
+                    return;
+                if (field.IsArray)
+                {
+                    foreach (JSONNode child in field.AsArray)
+                        Consider(child);
+                    return;
+                }
+                if (!field.IsString)
+                    return;
+                var value = field.Value;
+                if (string.IsNullOrEmpty(value)
+                    || !value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    return;
+
+                if (best == null
+                    || value.Length < best.Length
+                    || (value.Length == best.Length
+                        && string.Compare(value, best, StringComparison.OrdinalIgnoreCase) < 0))
+                    best = value;
+            }
+
+            return best ?? node["default"]?.Value;
         }
 
         /// <summary>
@@ -420,30 +540,70 @@ namespace SpatialGestureText.LetterCube
             var prefix = comp.ToLowerInvariant();
             for (var i = tempWordList.Count - 1; i >= 0; i--)
             {
-                var lemma = tempWordList[i]["default"]?.Value;
-                if (string.IsNullOrEmpty(lemma) || !lemma.ToLowerInvariant().StartsWith(prefix))
+                if (!RecordHasFormWithPrefix(tempWordList[i], prefix))
                     tempWordList.RemoveAt(i);
             }
+        }
+
+        private static bool RecordHasFormWithPrefix(JSONNode node, string prefix)
+        {
+            if (node == null)
+                return false;
+
+            var found = false;
+            foreach (var key in LemmaConjugationKeys)
+                found |= FormStartsWithPrefix(node[key], prefix);
+            found |= FormStartsWithPrefix(node["default"], prefix);
+            return found;
+        }
+
+        private static bool FormStartsWithPrefix(JSONNode field, string prefix)
+        {
+            if (field == null || field.IsNull)
+                return false;
+            if (field.IsArray)
+            {
+                foreach (JSONNode child in field.AsArray)
+                {
+                    if (FormStartsWithPrefix(child, prefix))
+                        return true;
+                }
+                return false;
+            }
+            return field.IsString
+                && !string.IsNullOrEmpty(field.Value)
+                && field.Value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// A registered macro trigger (e.g. <c>aa</c> → <c>a </c>) takes precedence over dictionary hits on the same comp (e.g. Aaron).
+        /// </summary>
+        private static bool TryOpenMacroFinalizationForComp(string comp)
+        {
+            if (string.IsNullOrEmpty(comp) || comp.Length < 2)
+                return false;
+            if (!LextingMacroDictionary.TryGetTrigger(comp, out var macroTrigger))
+                return false;
+
+            Lexting.finalizer.UpdateMacroWordList(macroTrigger);
+            return true;
         }
 
         /// <summary>Rebuild finalizer choices from current grab comp (tutorial / stale-list recovery).</summary>
         public void RebuildWordListFromGrabComp()
         {
+            var comp = TwoZoneGrabState.compLiteral;
+            if (TryOpenMacroFinalizationForComp(comp))
+                return;
+
             if (TryRefreshWordListForGrabComp(applyTranspositionCorrection: true, mutateGrabOnTranspose: true, out _))
             {
                 Lexting.finalizer.UpdateWordList(tempWordList);
                 return;
             }
 
-            var comp = TwoZoneGrabState.compLiteral;
             if (string.IsNullOrEmpty(comp) || comp.Length < 2)
                 return;
-
-            if (LextingMacroDictionary.TryGetTrigger(comp, out var macroTrigger))
-            {
-                Lexting.finalizer.UpdateMacroWordList(macroTrigger);
-                return;
-            }
 
             UpdateFinalizerWithSyntheticWord(comp);
         }

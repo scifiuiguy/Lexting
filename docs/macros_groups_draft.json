@@ -14,6 +14,36 @@
   ],
   "macroTriggers": [
     {
+      "trigger": "aa",
+      "groups": [
+        {
+          "label": "a",
+          "plus": {
+            "verbSingular": "a ",
+            "verbPlural": "a ",
+            "verbParticiple": "a ",
+            "verbPast": "a ",
+            "nounSingular": "a ",
+            "nounPlural": "a ",
+            "possessiveNoun": "a ",
+            "adj": "a ",
+            "adv": "a "
+          },
+          "minus": {
+            "verbSingular": "a ",
+            "verbPlural": "a ",
+            "verbParticiple": "a ",
+            "verbPast": "a ",
+            "nounSingular": "a ",
+            "nounPlural": "a ",
+            "possessiveNoun": "a ",
+            "adj": "a ",
+            "adv": "a "
+          }
+        }
+      ]
+    },
+    {
       "trigger": "ii",
       "groups": [
         {
