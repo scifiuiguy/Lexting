@@ -54,6 +54,9 @@ Desktop.ini
 **/*.keystore
 !**/ProjectSettings/*.asset
 
+# Marketing captures, demos, and local media (not versioned)
+marketing/
+
 # Local bug tracker (QA reports, logs, scratch — not versioned)
 bugs/
 
