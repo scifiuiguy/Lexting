@@ -1,4 +1,4 @@
-# Lexting implementation plan (0.0.1 → 0.5.0 beta roadmap)
+# Lexting implementation plan (0.0.1 → 0.6.0 beta roadmap)
 
 This document is the **living roadmap** for reviving the Unity prototype, stabilizing XR integration, and shipping a **Meta Start** competition entry. It intentionally stays **out of** [`README.md`](../README.md); update this file as milestones firm up.
 
@@ -18,10 +18,11 @@ This document is the **living roadmap** for reviving the Unity prototype, stabil
 | **0.1.0** | **Milestone 1** — **Unity 6** upgrade on the legacy `Lexting_Unity/` tree + Quest 2 build; typing behavior matches the last known-good prototype (“as I left it”). Enables **`com.unity.pipeline`** (Cursor Unity MCP) on the monolith. |
 | **0.2.0** | **Milestone 2** — Lexting ships as **one Unity package** (runtime, embedded SimpleJSON/Surge/UniRx, default dictionary, reference scenes/prefabs). **One-way extract** from monolith; Quest QA uses a **greenfield host** (new project, not in open repo)—never reintegrate the package into `Lexting_Unity/`. Delete monolith when stable. |
 | **0.3.0** | **Milestone 3** — Refreshed XR UPM stack; **OpenXR-first** Quest path documented and implemented; legacy Oculus Integration retired or quarantined (engine already on **Unity 6** from M1). |
-| **0.4.0** | **Milestone 4** — Meta Start submission quality (**beta**): in-app **`TutorialManager`** onboarding operational, stable **`tutorial_demo.apk`**, known limitations documented (in-app flow only—not the judges’ product demo video; see **M5**). |
-| **0.5.0** | **Milestone 5 — Lexting Setup Wizard** — Editor **Lexting** menu command for integrators; **plus** **`3-minute Meta Start product demo video`** (re-submit / re-edit **~2021 widget** footage for current rules—**not** the in-app tutorial capture). **Final milestone** in this roadmap. |
+| **0.4.0** | **Milestone 4** — Meta Start submission quality (**beta**): in-app **`TutorialManager`** onboarding operational, stable **`tutorial_demo.apk`**, known limitations documented (in-app flow only—not the judges’ product demo video; see **M6**). |
+| **0.5.0** | **Milestone 5 — Caret & cursor control** — Implement **2D caret** placement, movement, and selection (hotkey matrix + **single-hand** gestures in README **Caret Control Gesture**); unblocks COPY/CUT and related hotkeys currently **pending in beta**. |
+| **0.6.0** | **Milestone 6 — Lexting Setup Wizard** — Editor **Lexting** menu command for integrators; **plus** **`3-minute Meta Start product demo video`** (re-submit / re-edit **~2021 widget** footage for current rules—**not** the in-app tutorial capture). **Final milestone** in this roadmap. |
 
-**Version policy:** Each milestone bumps **`Lexting_Unity_Plugin/package.json`** to its target **0.x** line. **`1.0.0` is not a milestone target**—Meta Start and this roadmap stay **beta** until a later **stable / GA** release (post-roadmap). Patch releases (`0.1.x` … `0.5.x`) are expected during each milestone for Quest-side iteration.
+**Version policy:** Each milestone bumps **`Lexting_Unity_Plugin/package.json`** to its target **0.x** line. **`1.0.0` is not a milestone target**—Meta Start and this roadmap stay **beta** until a later **stable / GA** release (post-roadmap). Patch releases (`0.1.x` … `0.6.x`) are expected during each milestone for Quest-side iteration.
 
 ---
 
@@ -74,7 +75,7 @@ This document is the **living roadmap** for reviving the Unity prototype, stabil
   - [x] Text reaches subscribed UI (`LextingOutputManager` / `InputField`) — grab/typing works; label lag vs output noted in baseline log
 - [x] **Regression log:** local [`bugs/quest2_baseline_log.md`](../bugs/quest2_baseline_log.md) + per-build **`bugs/QA/QA-<build>-*.md`** ([`bugs/bugs_workflow.md`](../bugs/bugs_workflow.md); gitignored).
 
-**M1 exit met** (Quest 2 smoke checklist passed, build **028** era). **M2 (`0.2.0`)**, **M3 (`0.3.0`)** (OpenXR-first plugin + greenfield smoke build **005**), and **M4 (`0.4.0`)** (22-step in-app tutorial + Meta Start **`tutorial_demo.apk`**) exited. **Active milestone: M5 (`0.5.0`)** — Setup Wizard. Optional M1 gap: **workstream 5** screen recording.
+**M1 exit met** (Quest 2 smoke checklist passed, build **028** era). **M2 (`0.2.0`)**, **M3 (`0.3.0`)** (OpenXR-first plugin + greenfield smoke build **005**), and **M4 (`0.4.0`)** (22-step in-app tutorial + Meta Start **`tutorial_demo.apk`**) exited. **Active milestone: M5 (`0.5.0`)** — caret & cursor control. Optional M1 gap: **workstream 5** screen recording.
 
 ### Skeletal workstreams
 
@@ -194,8 +195,8 @@ Integrators **must not** be required to resolve UniRx, SimpleJSON, or Surge from
 
 | # | Decision |
 |---|----------|
-| 1 | Reference scene + shipping path use **`InputMode.OPEN_XR`** once the adapter is wired. **`OPEN_XR`** is the mode for **any OpenXR-conformant rig** (Meta Quest, PC VR, etc.)—including third-party **Meta/Oculus-style XRRig** prefabs when the host uses the **OpenXR** loader, not a separate Quest-only enum. **M5** wizard defaults to **`OPEN_XR`** and **drops `QUEST_*` from the mode picker**; docs tell devs to choose **`OPEN_XR`** for Meta and other OpenXR runtimes. |
-| 2 | Keep **`QUEST_*`** enum values **until M5** (obsolete, not removed in M3); **collapse/remove `QUEST_*` in M5** with wizard + enum cleanup. |
+| 1 | Reference scene + shipping path use **`InputMode.OPEN_XR`** once the adapter is wired. **`OPEN_XR`** is the mode for **any OpenXR-conformant rig** (Meta Quest, PC VR, etc.)—including third-party **Meta/Oculus-style XRRig** prefabs when the host uses the **OpenXR** loader, not a separate Quest-only enum. **M6** wizard defaults to **`OPEN_XR`** and **drops `QUEST_*` from the mode picker**; docs tell devs to choose **`OPEN_XR`** for Meta and other OpenXR runtimes. |
+| 2 | Keep **`QUEST_*`** enum values **until M6** (obsolete, not removed in M3); **collapse/remove `QUEST_*` in M6** with wizard + enum cleanup. |
 | 3 | **Migrate** **`LextingInputModuleManager`** to a **single** head / left / right **Transform** trio (scene + prefab save). |
 | 4 | Rename adapter **`OculusHandInput`** → **`OpenXRHandInput`** (move out of `OculusIntegration/`). |
 | 5 | **OVR skeleton** fallback: **deprecate, do not delete** (same policy as Leap reference)—not required for greenfield Quest APKs. |
@@ -203,7 +204,7 @@ Integrators **must not** be required to resolve UniRx, SimpleJSON, or Surge from
 | 7 | Ship **`v0.3.0`** GitHub Release + bump **`package.json`** after smoke passes. |
 | 8 | **Docs:** update **`README.md` version badge only** (no milestone/platform section refresh in M3). Known gaps live in **`docs/`** / ADR. |
 | 9 | **Scope:** **`Lexting_Unity_Plugin`** + local greenfield host only; monolith not kept green for M3. |
-| 10 | **Setup wizard:** **M5** only (confirmed). |
+| 10 | **Setup wizard:** **M6** only (confirmed). |
 | 11 | **Leap (and reference adapters) off Quest APK:** ensure **no Leap IL** in Android player—**`LEXTING_FOUND_LEAP_SDK` off** on Android; wrap files in **`#if`**, and **comment out entire classes/files** if anything still pulls Leap into the build. Verify with a greenfield APK build (optional: inspect player assembly / logcat). |
 
 ### Baseline → target
@@ -232,7 +233,7 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 
 ### OpenXR conformity (product + code)
 
-- **`InputMode.OPEN_XR`** is the **blessed** path for reference scene, M3 exit, and Milestone 4 Meta Start demo; **`QUEST_*`** stays in enum until **M5** collapse (obsolete in M3).
+- **`InputMode.OPEN_XR`** is the **blessed** path for reference scene, M3 exit, and Milestone 4 Meta Start demo; **`QUEST_*`** stays in enum until **M6** collapse (obsolete in M3).
 - **`SpatialGestureInput`** remains the **only** front door for typing logic; OpenXR/session/hand updates flow through **one adapter** (new or refactored class—name captured in ADR).
 - **Gesture parity checklist** on Quest 2: pinch/grab, dual-hand word mode, wrist conjugation poses, hand cursor stability—same as Milestone 1, new stack underneath.
 - **Honest README delta:** what is truly “OpenXR-first SDK” vs “OpenXR loader + legacy C# still migrating” at `0.3.0`.
@@ -253,7 +254,7 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 - [x] **Architecture decision record** ([`docs/xr_integration_adr.md`](xr_integration_adr.md)): primary Quest path, packages + versions, adapter diagram, **`InputMode`** wiring table, legacy/disabled modes, validation status (**`OPEN_XR`** mode gaps explicitly open for M3).
 - [x] Input module enum + scene wiring **documented** — ADR **`InputMode` → wiring** table; reference scene **`OPEN_XR`** + **`head_OXR`** trio.
 - [x] **Leap reference adapter — deprecated, retained** — **`[Obsolete]`** on **`LeapHandInput`**; Android strips **`LEXTING_FOUND_LEAP_SDK`**; sources remain **`#if`**-gated.
-- [x] **Oculus Integration cruft — isolated for OpenXR Quest** — **`OpenXRHandInput`**; OVR skeleton + **`SimpleOculusHandInput`** deprecated, **`#if LEXTING_FOUND_OCULUS_SDK`**; **`QUEST_*`** enum retained until M5.
+- [x] **Oculus Integration cruft — isolated for OpenXR Quest** — **`OpenXRHandInput`**; OVR skeleton + **`SimpleOculusHandInput`** deprecated, **`#if LEXTING_FOUND_OCULUS_SDK`**; **`QUEST_*`** enum retained until M6.
 - [x] Quest 2 **greenfield smoke** on **`OPEN_XR`** + **`OpenXRHandInput`** (typing, hands, load scene)—file issues in local [`bugs/`](../bugs/) as needed. Full M1 / build **028** parity checklist is **follow-up**, not a gate for M3 exit.
 - [x] **Known gaps** — [`docs/known_gaps.md`](known_gaps.md). **README:** version badge **`0.4.0`**.
 
@@ -262,12 +263,12 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 1. **UPM / SDK inventory** — diff M1 manifest vs OpenXR-first target; upgrade in controlled commits; note Meta Quest setup doc links.
 2. **OpenXR spike** — Quest 2 device session: loader, hand tracking, compare joint/wrist data to archived OVR baseline recordings from Milestone 1.
 3. **Adapter & input manager** — **rename** to **`OpenXRHandInput`**; wire **`OPEN_XR`** (attach adapter, **`InitHandEventBindings`** / generalize subscriptions); **migrate** manager to **one** head/hand Transform trio; set **`main_01_twozone`** to **`OPEN_XR`**.
-4. **Legacy deprecate (not delete)** — **OVR skeleton** + **`SimpleOculusHandInput`**: mark deprecated like Leap; keep **`#if LEXTING_FOUND_OCULUS_SDK`** for Standalone/monolith reference only. No embedded **`Assets/Oculus/`** in package. **`QUEST_*`** enum retained until M5.
+4. **Legacy deprecate (not delete)** — **OVR skeleton** + **`SimpleOculusHandInput`**: mark deprecated like Leap; keep **`#if LEXTING_FOUND_OCULUS_SDK`** for Standalone/monolith reference only. No embedded **`Assets/Oculus/`** in package. **`QUEST_*`** enum retained until M6.
 5. **Validation & docs** — Milestone 1 checklist on device; ADR + optional README platform section update.
 6. **Leap → template** — **`[Obsolete]`** + ensure Quest APK excludes Leap (**`#if`**, **comment out whole classes** if needed); ADR template section (done).
 7. [x] **Release** — plugin **`0.3.0`**, greenfield APK build **005** → **`Releases/tutorial_demo.apk`**, **`gh release v0.3.0`** after smoke.
 
-**Exit criterion:** Greenfield Quest smoke on **`OPEN_XR`** + **`OpenXRHandInput`**; map in ADR; **`0.3.0`** published. Full **028** parity and **`QUEST_*` removal** deferred to post-smoke QA and **M5**.
+**Exit criterion:** Greenfield Quest smoke on **`OPEN_XR`** + **`OpenXRHandInput`**; map in ADR; **`0.3.0`** published. Full **028** parity and **`QUEST_*` removal** deferred to post-smoke QA and **M6**.
 
 **Schedule note:** If full OpenXR cutover cannot finish before **11/15**, Milestone 4 may ship on a **documented interim** stack (e.g. Unity 6 + temporary OVR adapter)—only with explicit ADR approval; default goal is OpenXR-primary for `0.3.0`.
 
@@ -280,7 +281,7 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 **Target version:** `0.4.0` (**beta** — Meta Start submission; not `1.0.0`)  
 **Goal:** Competition-ready **`tutorial_demo.apk`**: **`TutorialManager`** reliably onboards new users on Quest. **Authoritative design (22 steps, indices 0–21, copy, validation):** [`in_app_tutorial.md`](in_app_tutorial.md).
 
-**Scope note:** The **~3-minute Meta Start product demo video** (widget / core typing—not in-app onboarding) is **Milestone 5** work; M4 exit was **`0.4.0`** + in-app tutorial only.
+**Scope note:** The **~3-minute Meta Start product demo video** (widget / core typing—not in-app onboarding) is **Milestone 6** work; M4 exit was **`0.4.0`** + in-app tutorial only.
 
 **Polish mode starts:** **2026-11-15**  
 **Submission deadline:** **2026-11-19**
@@ -292,7 +293,7 @@ Refresh and document versions together (plugin `package.json` **dependencies** +
 | # | Decision |
 |---|----------|
 | 1 | **`TutorialManager` is P0** — **22 steps (0–21)** per [`in_app_tutorial.md`](in_app_tutorial.md): ready pose, grab demos, typing **`t`/`th`/`the`/`fox`**, rotation poses, Back-Word, Word Mode **`the`/`tantalize`**, finalization, wrap-up. **Device QA** is the remaining gate (not re-building the page count). Timed read-ahead pages (e.g. step 9 intro, step 13, step 21) stay **by design**. |
-| 2 | **Meta Start video** — **deferred to M5** (was listed under M4 scope); see Milestone 5 **product demo video** tasks. |
+| 2 | **Meta Start video** — **deferred to M6** (was listed under M4 scope); see Milestone 6 **product demo video** tasks. |
 | 3 | **Exit path** — **22-step** device smoke → UX polish → **full Quest smoke** → ship **`0.4.0`**. Primary triggers = **grab/rotation/output** per [`in_app_tutorial.md`](in_app_tutorial.md) (not pop-gun pages). |
 | 4 | **Skip** — **skip only** (no restart): **stop pending tutorial coroutines**, **dismiss overlay**, fire same completion path as finish so **typing / post-tutorial menu** can proceed. |
 | 5 | **Don’t show again** — **`PlayerPrefs`** (or equivalent) OK for `0.4.0`; may revisit persistence later. |
@@ -344,7 +345,8 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 ### Skeletal workstreams (priority order)
 
 1. ~~**M4 tutorial + Meta Start delivery**~~ — **exited `0.4.0` (2026-11-07)**.
-2. **M5 Setup Wizard** — see Milestone 5 below (active).
+2. **M5 caret/cursor** — see Milestone 5 below (active).
+3. **M6 Setup Wizard** — see Milestone 6 below.
 
 **Exit criterion (met):** First-time user can **complete or skip** the in-app tutorial on Quest 2, then use dual-volume typing in **`main_01_twozone`**; speed-test menu hidden; **`0.4.0`** published.
 
@@ -390,9 +392,77 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 
 ---
 
-## Milestone 5 — Lexting Setup Wizard (integrator DX)
+## Milestone 5 — Caret & cursor control (word-processing input)
 
 **Target version:** `0.5.0`  
+**Goal:** Ship **2D caret** placement, movement, and text selection so Lexting is a **word-processing** input path—not append-only typing. Unblocks hotkeys (COPY, CUT, SELECT ALL, etc.) that the root README marks **pending in beta** until caret control exists. Product spec lives in README **2D Cursor/Caret Control** and **Caret Control Gesture (TBD)** ([`README.md`](../README.md#control-basics)); this milestone implements that spec in code, with a phased exit so Quest typing QA is not blocked on every advanced gesture on day one.
+
+**Horizontal mapping (README):** configurable hand travel spans the **width of the focused `InputField` receiver**, not a character count—default ~8″ for full-line caret sweep, ~5″ for pronated word-jump drag. Caret index at each X uses Unity text layout (`TextGenerator` / `UICharInfo.cursorPos`, line breaks)—same family as existing line up/down helpers on **`ZoneFieldOutputReceiver`**.
+
+**Accessibility (README):** every caret gesture is **single-hand** (left or right); no required dual-hand chords for movement, selection, or word jump.
+
+**Prerequisite:** Milestone 4 exit (**`0.4.0`**) — dual-volume word mode + finalization stable on Quest 2.
+
+**Code anchors (stubs today):**
+
+| Area | Location |
+|------|-----------|
+| Caret / selection API surface | **`LextingOutputManager`** — `MoveCursor`, `DragCursor`, `DragWordHighlight`, `_caretPositionCache`; events **`OnCursorMove`**, **`OnCursorShiftMove`**, **`OnCursorShiftWordMove`** |
+| Hotkey matrix hooks | **`LextingHotkeyManager`** — caret hotkey path; **`LaunchMouse`** stub (legacy 3-zone PC pointer—reconcile with caret drag or defer) |
+| Integrator callbacks (docs) | README SDK example — `cursorMoveCallback`, `cursorShiftMoveCallback`, `cursorShiftWordMoveCallback` (overflow / **Shift+Ctrl** word-highlight drag) |
+| Modifier feedback (gestures) | **SHIFT** / **CTRL** badges above UI — show for duration of matching secondary-pinch-hold drag, hide on release (README); wire to existing pose detection (**supinate** / **pronate** / **overflow** palm-forward) |
+| Receiver layout / hit tests | **`ZoneFieldOutputReceiver`** — `cachedTextGenerator`, line/char geometry (caret X from field width) |
+
+### Product behavior (README → engineering)
+
+**Phase A — Core caret (required for `0.5.0` exit):**
+
+- [ ] **Caret index** tracked consistently in **`LextingOutputManager`** and subscribed **`InputField`** receivers (no spurious jump-to-end on refresh—see existing `_caretPositionCache` intent).
+- [ ] **Arrow-key semantics** on device + Windows keystroke path: left/right one character; up/down one line (multiline **`InputField`** / streamed host).
+- [ ] **Caret control mode** via hotkey matrix (README: Caret accessed via Hotkey) with visible mode indicator; exit without breaking word-mode assembly.
+- [ ] **Selection range** (start/end) for COPY/CUT/PASTE; wire existing **`Copy()` / `Cut()`** on Windows path; Unity receiver path updates highlighted substring.
+- [ ] **`SelectAll`** wired end-to-end on hotkey **`d`** matrix slot (already routed in **`LextingHotkeyManager`**).
+- [ ] **Word mode + caret:** when caret is mid-word, entering word mode moves caret to **end of word** for insert-after; when a range is selected, word mode **deletes selection** and prefixes a space before the new word **only if one is not already there** (README).
+- [ ] **Back-Word at caret (README):** delete the word the caret marks (including trailing space when applicable); when caret sits **before the first letter** of a word, back-word targets the **prior word + space**, not the word ahead; target advances once the caret moves one character into the new word.
+
+**Phase B — Gestures (target same milestone; may trail Phase A in device QA):**
+
+All gestures below work on **either hand** alone. Wrist pose + cube-side context come from the same volumes used for typing (see README **Caret Control Gesture**).
+
+- [ ] **Secondary-pinch-hold + drag (entry):** instant caret control without hotkey menu (README).
+- [ ] **Secondary-pinch tap (quick release) — one arrow step:** direction from **that hand’s** wrist pose + **cursor side** in its cube UI—relaxed + cursor on left half → Left; relaxed + right half → Right; pronated → Down; supinated → Up (README).
+- [ ] **Secondary-pinch-hold + drag, relaxed:** ΔX on the active line (receiver-width mapping, default ~8″ span); ΔY jumps line-by-line on a **small fixed Y interval** (README).
+- [ ] **Secondary-pinch-hold + drag, supinated:** **Shift+arrow** selection—horizontal drag extends selection to caret start; vertical drag selects through lines above/below between caret current and anchor; **SHIFT badge** visible above UI for drag duration, hidden on release (README).
+- [ ] **Secondary-pinch-hold + drag, pronated:** **Ctrl+arrow word jump**—default **5″** ΔX mapped to receiver viewport width, stepping caret to progressive word starts; **CTRL badge** visible for drag duration, hidden on release (README).
+- [ ] **Secondary-pinch-hold + drag, overflow orientation (palm forward):** **Shift+Ctrl+arrow**—word-by-word caret jump with highlight from anchor to current (X and Y, same interval semantics as other drags); **SHIFT + CTRL badges** both visible for drag duration, hidden on release (README); route through **`OnCursorShiftWordMove`** / equivalent selection APIs.
+- [ ] **Single-character delete:** **middle-finger-tip to middle-finger-tip** touch (README); distinct from back-word.
+- [ ] **Back-Word gesture** semantics at caret documented above; integrate with existing back-word path when caret mode is active.
+
+**Explicitly out of Phase A scope:** `LaunchMacros` emoji menu (remains stub); NGO passthrough (M6).
+
+### Definition of done
+
+- [ ] Quest 2 smoke: type sentence → enter **caret mode** → move/select/edit using **one hand only** (relaxed move, supinated shift-select + **SHIFT badge**, pronated word-jump + **CTRL badge**, overflow **Shift+Ctrl** highlight + both badges per README) → **COPY**/**CUT**/**PASTE** (or Windows host equivalent) → resume word mode without corrupting output buffer.
+- [ ] **`OnCursorMove` / `OnCursorShiftMove` / `OnCursorShiftWordMove`** fire with documented payloads for integrators.
+- [ ] README **pending in beta** hotkey note narrowed: list which hotkeys ship in **`0.5.0`** vs still deferred.
+- [ ] Short **`docs/caret_control.md`** (or expanded README subsection pointer): mode entry, **single-hand** gesture table (relaxed / supinate / pronate / **overflow** × drag/tap), **SHIFT/CTRL badge** rules, cube-side arrow mapping, **width-based X mapping** (8″ vs 5″ spans), integrator callbacks.
+- [ ] **`package.json`** → **`0.5.0`** when exit criterion met.
+
+### Skeletal workstreams
+
+1. **Caret state model** — single source of truth for index + selection + sync to all receivers / `windowsKeySim`; horizontal gestures normalize to **receiver width**, then resolve index from layout (not chars-per-inch).
+2. **Hotkey matrix** — caret mode toggle; arrow/shift/word-jump actions; ungate COPY/CUT/PASTE/SELECT ALL.
+3. **Gesture layer** — secondary-pinch + middle-finger-tip chords on **`OpenXRHandInput`** (or shared gesture bus); map wrist pose (**relaxed / supinate / pronate / overflow palm-forward**) + **per-hand cube cursor side** to arrow / Shift / Ctrl / **Shift+Ctrl** semantics; **modifier badges** tied to active drag pose; **no dual-hand caret chords**; avoid fighting word-assembly grabs.
+4. **Word-mode handoff** — predicates shared with **`CubeWordAssemblyController`** / finalizer (selection delete, caret-at-word-end).
+5. **Device QA** — checklist derived from README gesture section; regression on M4 tutorial path after caret ships.
+
+**Exit criterion:** README’s caret story is **implemented for core editing** (Phase A + enough Phase B to select/copy/edit a typed paragraph on Quest or streamed PC); hotkeys are no longer blanket-**pending** solely due to missing caret.
+
+---
+
+## Milestone 6 — Lexting Setup Wizard (integrator DX)
+
+**Target version:** `0.6.0`  
 **Goal:** Third-party devs open **their** scene, run one **Lexting** menu command, and get a working Lexting stack without hand-wiring XR anchors or hunting prefabs. When automation cannot succeed, the tool reports **actionable validation errors and warnings** (Console + optional dialog / report window)—not silent failure.
 
 **Parallel track (marketing):** **`3-minute Meta Start product demo video`** — **~2021** dual-volume / word-mode capture; **re-submit or lightly re-edit** for current Meta Start rules and refresh README / submission link when the final URL is set. **Not** a recording of the in-app **`TutorialManager`** slides (see [`in_app_tutorial.md`](in_app_tutorial.md) vs product demo).
@@ -401,7 +471,7 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 
 **Prerequisite:** Milestone 2 plugin layout (Runtime + **Editor** asmdef), Milestone 3 **`OpenXRHandInput`** + **`OPEN_XR`** reference scene.
 
-**Input mode (M5):** Setup wizard **only offers `OPEN_XR`** for XR hand tracking (Meta Quest, Steam Frame, etc.—any OpenXR-conformant host). **`QUEST_*` modes removed from wizard UI** and **collapsed/removed from `InputMode` enum** in M5; until then M3/M4 use **`OPEN_XR`** in reference scene while obsolete **`QUEST_*`** values remain for serialized compatibility.
+**Input mode (M6):** Setup wizard **only offers `OPEN_XR`** for XR hand tracking (Meta Quest, Steam Frame, etc.—any OpenXR-conformant host). **`QUEST_*` modes removed from wizard UI** and **collapsed/removed from `InputMode` enum** in M6; until then M3/M4 use **`OPEN_XR`** in reference scene while obsolete **`QUEST_*`** values remain for serialized compatibility.
 
 ### Product shape
 
@@ -409,10 +479,10 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 |---------|----------|
 | **Menu: Lexting → Setup Scene…** | Operates on the **active scene** (saved or dirty). Idempotent where possible: re-run updates wiring instead of duplicating `[INPUTS]` / duplicate rigs. |
 | **Menu: Lexting → Validate Scene** *(optional split)* | Read-only pass; same rules as setup validation without mutating hierarchy. |
-| **Auto setup (best effort)** | **Prerequisite:** integrator scene already has an **XR player rig** (OpenXR loader configured). Discover or create: **`[INPUTS]`** + **`LextingInputModuleManager`** with **`InputMode.OPEN_XR`** (including Meta/Oculus-branded XRRig prefabs—OpenXR session, not **`QUEST_*`**). Bind **head / left / right hand** from **`XROrigin`** / XRI (**error** if no rig). **Do not** parent the dual-volume widget into the saved scene—runtime bootstrap only. **No `QUEST_*` in wizard mode list (M5).** |
+| **Auto setup (best effort)** | **Prerequisite:** integrator scene already has an **XR player rig** (OpenXR loader configured). Discover or create: **`[INPUTS]`** + **`LextingInputModuleManager`** with **`InputMode.OPEN_XR`** (including Meta/Oculus-branded XRRig prefabs—OpenXR session, not **`QUEST_*`**). Bind **head / left / right hand** from **`XROrigin`** / XRI (**error** if no rig). **Do not** parent the dual-volume widget into the saved scene—runtime bootstrap only. **No `QUEST_*` in wizard mode list (M6).** |
 | **Manual integrator hooks (unchanged)** | **`ZoneFieldOutputReceiver`** / **`ZoneTextOutputReceiver`** on each output target—integrator **enables/disables the receiver component** (or GameObject) to choose which field or label is live; see **Widget & output lifecycle** below. No automatic **`InputField`** focus wiring ( **`Text`** has no focus callbacks). |
 
-### Widget & output lifecycle (integrator UX — ship in M5)
+### Widget & output lifecycle (integrator UX — ship in M6)
 
 **Problem (prototype today):** Reference scenes keep the dual-volume widget in-scene and “summon” via gesture (`ControllerActivated`); there is **no** hide-at-idle or **InputField**-driven show flow. **`LextingOutputManager`** **broadcasts** the same string to every enabled receiver—integrators need a documented, supported pattern for real apps.
 
@@ -431,7 +501,7 @@ Integrator picks one mode via **`LextingInputModuleManager`** (enum or bool pair
 
 - **Do not** auto-enable/disable receivers from **`InputField`** select/deselect callbacks in the SDK—**`Text`** labels will not get parallel focus events.
 - **Do** document that devs **toggle each receiver’s enabled state** (or GameObject active) when the user focuses a field—only **one** enabled **`InputField`** receiver at a time unless they intentionally mirror text to multiple targets.
-- Optional **Getting Started** snippet: pseudo-code “on field A focused → enable receiver A, disable B/C” (maintainer updates README **in M5 only** when this ships—not during M2).
+- Optional **Getting Started** snippet: pseudo-code “on field A focused → enable receiver A, disable B/C” (maintainer updates README **in M6 only** when this ships—not during M2).
 
 ### Quest passthrough → PC text (Netcode for GameObjects)
 
@@ -441,9 +511,9 @@ Integrator picks one mode via **`LextingInputModuleManager`** (enum or bool pair
 
 **Target behavior (unchanged product intent):** Quest passthrough app renders the dual-volume widget locally; finalized text (and hotkeys where applicable) is delivered to a **Windows host** on the LAN—today’s commented **`LextingStreamClient` `ServerRpc`s** + **`windowsKeySim`** on the host. Reconcile with README **UDP Streaming Service** direction (Alpha) so integrators get one supported PC path, not two competing stacks.
 
-**PC host side:** The working prototype included a **separate PC server** (maintainer has an **archive** to restore when M5 networking starts—not in this repo today). M5 must **migrate that server** into the delivery (repo layout TBD: standalone Windows build, plugin sample, or companion project) and wire it to the same protocol as the Quest NGO client.
+**PC host side:** The working prototype included a **separate PC server** (maintainer has an **archive** to restore when M6 networking starts—not in this repo today). M6 must **migrate that server** into the delivery (repo layout TBD: standalone Windows build, plugin sample, or companion project) and wire it to the same protocol as the Quest NGO client.
 
-**M5 tasks (networking delivery):**
+**M6 tasks (networking delivery):**
 
 - [ ] Add **`com.unity.netcode.gameobjects`** (and transport, e.g. Unity Transport) to the **plugin** package dependencies; define minimum Unity / NGO versions in **`package.json`**.
 - [ ] **Restore archived PC server** from maintainer archive; **migrate** host/receiver logic to NGO (or unified transport chosen above); document build/run, IP/port, and pairing with Quest client.
@@ -497,11 +567,11 @@ Validation output should name **GameObject paths**, **component types**, and **f
 3. **Runtime widget bootstrap** — **`Instantiate`** package prefab(s) (`TwoZoneCube`, output manager, hotkeys, etc.) **hidden/disabled** per **`LextingInputModuleManager`** (scene load vs first receiver **`OnEnable`**); head-relative spawn from existing controller offsets; **show/hide/dismiss** API; wizard ensures serialized hook on **`[INPUTS]`** is valid.
 4. **Output & focus contract** — document **manual receiver toggle** per focused **`InputField`** / active **`Text`**; no SDK **`InputField`** focus auto-wiring (integrators control **`enabled`** per receiver; simultaneous multi-target output is intentional broadcast behavior if they enable multiple receivers).
 5. **Validation UI** — Console + modal or **`EditorWindow`** report; copy-to-clipboard for support.
-6. **Docs & README** — wizard-first narrative + widget lifecycle + receiver enable/disable pattern (**Getting Started** update **only when M5 ships**).
+6. **Docs & README** — wizard-first narrative + widget lifecycle + receiver enable/disable pattern (**Getting Started** update **only when M6 ships**).
 7. **Passthrough networking (NGO)** — Netcode host/client + keystroke relay for **`QUEST_*_PASSTHROUGH`**; reference scene wiring; align with or supersede README UDP Streaming Service alpha.
 8. **Meta Start product demo video** — ~3 min **widget** demo (not in-app tutorial); submission metadata + README link.
 
-### Stretch goal (same milestone, not required for `0.5.0` exit)
+### Stretch goal (same milestone, not required for `0.6.0` exit)
 
 **OpenXR-direct poses — no rig Transform wiring on the integrator’s player controller.**
 
@@ -509,7 +579,7 @@ Assuming **OpenXR** as the runtime, it should be feasible for Lexting to **poll 
 
 | If delivered | Integrator scene after wizard |
 |--------------|-------------------------------|
-| **Baseline M5** | **`[INPUTS]`** + manager with **Transform** refs into **their** rig (README path today). |
+| **Baseline M6** | **`[INPUTS]`** + manager with **Transform** refs into **their** rig (README path today). |
 | **Stretch** | **`[INPUTS]`** + **`InputMode.OPEN_XR`** (and output receivers only); Lexting owns pose read each frame/tick from OpenXR—**no** Lexting components on the player rig beyond what their template already has for rendering/local XR. |
 
 **Engineering notes (planning only—no README change until shipped):**
@@ -538,15 +608,16 @@ Assuming **OpenXR** as the runtime, it should be feasible for Lexting to **poll 
 | **11/10 – 11/14** | Milestone 3 — UPM XR refresh, OpenXR Quest path (plugin + local host) |
 | **11/04 – 11/14** | Milestone 4 — **`TutorialManager`** manual mode, trigger smoke, UX pass |
 | **11/15 – 11/19** | **Polish mode** — full build smoke, submission packaging, **`0.4.0` beta** release; video confirm/reuse |
-| **Post–11/19** | **Milestone 5** — Lexting Setup Wizard (`0.5.0`); integrator menu + validation |
+| **Post–11/19** | **Milestone 5** — caret & cursor control (`0.5.0`) |
+| **After M5** | **Milestone 6** — Lexting Setup Wizard (`0.6.0`); integrator menu + validation |
 
-*Calendar is aggressive:* if Milestone 2 slips, compress XR work (Milestone 3) to what is required for the demo path only, or ship Meta Start from a **thin** sample while finishing plugin extraction on a branch. **Milestone 5 is explicitly last** and does not block Meta Start submission.
+*Calendar is aggressive:* if Milestone 2 slips, compress XR work (Milestone 3) to what is required for the demo path only, or ship Meta Start from a **thin** sample while finishing plugin extraction on a branch. **Milestone 6 is explicitly last** and does not block Meta Start submission.
 
 ---
 
 ## After roadmap milestones (future stable `1.0.0`)
 
-Work below is **out of scope** for Milestones 1–5 (`0.1.0`–`0.5.0` beta). **`1.0.0`** means a later **stable / GA** SDK—not Meta Start submission.
+Work below is **out of scope** for Milestones 1–6 (`0.1.0`–`0.6.0` beta). **`1.0.0`** means a later **stable / GA** SDK—not Meta Start submission.
 
 - Publish plugin to a registry (OpenUPM / Git URL) instead of `file:` only.
 - Harden **Lexting OpenXR SDK** boundary inside the plugin (input adapter surface).
@@ -554,7 +625,7 @@ Work below is **out of scope** for Milestones 1–5 (`0.1.0`–`0.5.0` beta). **
 - Evaluate **Surge** replacement (DOTween, Unity animations, or minimal custom tweens).
 - Unreal reference host, additional OEM runtimes from [README platform table](../README.md#platform-strategy).
 
-*(Integrator scene setup is **in scope** as **Milestone 5**, not an open-ended post-roadmap item.)*
+*(Integrator scene setup is **in scope** as **Milestone 6**, not an open-ended post-roadmap item.)*
 
 ---
 
@@ -585,6 +656,8 @@ Work below is **out of scope** for Milestones 1–5 (`0.1.0`–`0.5.0` beta). **
 | 2026-11-03 | M5 widget & output lifecycle | Hidden/disabled widget bootstrap (scene load vs first receiver **`OnEnable`**) toggle on **`LextingInputModuleManager`**; show/hide API; integrators **manually enable/disable** output receivers per focus—no **`InputField`** auto-focus in SDK. README Getting Started updated when M5 ships. |
 | 2026-11-03 | M5 passthrough / Netcode | Replace MLAPI **`LextingNetworkManager`** stack with **Unity Netcode for GameObjects** for **`QUEST_*_PASSTHROUGH`** PC typing; **migrate archived PC server** into delivery; keep **`Lexting_Unity`** monolith until NGO port references old **`Streaming/MLAPI/`**; removing scene **`LextingNetworkManager`** is safe (no active code refs). |
 | 2026-11-07 | M4 exit / M5 video | **`0.4.0`** shipped with in-app tutorial only; **3-minute Meta Start product demo video** moved from M4 definition of done to **M5** (parallel marketing track with Setup Wizard). |
+| 2026-12-13 | M5 / M6 version split | Insert **M5 `0.5.0` caret & cursor** (README stubbed caret/hotkeys); former **Setup Wizard** milestone bumped to **M6 `0.6.0`** (final roadmap milestone). Historical decision-log rows may still say “M5 wizard.” |
+| 2026-12-13 | M5 caret gestures | README **Caret Control Gesture** — all caret gestures **single-hand**; pose × secondary-pinch (tap / hold-drag) maps to arrow, Shift-select, Ctrl word-jump, **overflow Shift+Ctrl** word highlight; **SHIFT/CTRL badges** on drag per pose; char delete = middle-finger-tip touch; dual-hand caret chords **removed** from spec. |
 | | | |
 
 ---
@@ -593,5 +666,6 @@ Work below is **out of scope** for Milestones 1–5 (`0.1.0`–`0.5.0` beta). **
 
 - [`README.md`](../README.md) — product overview, architecture, OpenXR-first strategy  
 - [`conjugation_algorithm.md`](conjugation_algorithm.md) — word mode and finalization (demo/tutorial reference)  
-- [`setup_wizard.md`](setup_wizard.md) — *(Milestone 5)* integrator menu command, validation rules, troubleshooting *(create with M5)*  
+- [`docs/caret_control.md`](caret_control.md) — *(Milestone 5)* caret mode, **single-hand** gesture matrix, integrator callbacks *(create with M5)*
+- [`setup_wizard.md`](setup_wizard.md) — *(Milestone 6)* integrator menu command, validation rules, troubleshooting *(create with M6)*  
 - Local Quest QA + bug tracker: [`bugs/bugs_workflow.md`](../bugs/bugs_workflow.md), [`bugs/quest2_baseline_log.md`](../bugs/quest2_baseline_log.md) (gitignored `bugs/`)

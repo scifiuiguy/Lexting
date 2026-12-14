@@ -216,7 +216,7 @@ namespace SpatialGestureText.LetterCube
                     || string.IsNullOrEmpty(Lexting.finalizer.currentWord.text)
                     || DidReleaseBothQuickly()) && Lexting.finalizer.wordList.Count > 0)
             {
-                if (Lexting.finalizer.isMacroFinalization)
+                if (Lexting.finalizer.UsesMacroOutput())
                     Lexting.finalizer.PushLiveFinalizationPreviewForAssembler(
                         TwoZoneWordListController.Instance.GetDefaultFirstWord());
                 else
@@ -237,7 +237,7 @@ namespace SpatialGestureText.LetterCube
             if (Lexting.finalizer.isSpatialListActive
                     && Lexting.finalizer.currentWordObject.wordNode != null)
             {
-                if (Lexting.finalizer.isMacroFinalization)
+                if (Lexting.finalizer.UsesMacroOutput())
                 {
                     _finalWord = TwoZoneWordListController.Instance.GetConjugatedPunctuatedWord(final);
                     if (final)
@@ -351,10 +351,14 @@ namespace SpatialGestureText.LetterCube
             //Debug.Log("word list construction primed - currentWord: " + currentWord);
             //Debug.Log("current word length is " + currentWord.Length + " and isWordAssemblyActive is " + isWordAssemblyActive);
             if (!isWordAssemblyActive) return;
+            // Finalizer list is fixed at first hand release (RebuildWordListFromGrabComp); re-running macro/dict here during scroll/conjugation can re-open tt over they.
+            if (isWordScrollActive)
+                return;
 
             if (TwoZoneGrabState.compLiteral.Length >= 2)
             {
                 var comp = TwoZoneGrabState.compLiteral;
+                ClearStaleMacroFinalizationUnlessTriggerComp(comp);
                 if (TryOpenMacroFinalizationForComp(comp))
                     return;
                 if (TryRefreshWordListForGrabComp(applyTranspositionCorrection: true, mutateGrabOnTranspose: false, out _))
@@ -392,6 +396,31 @@ namespace SpatialGestureText.LetterCube
             if (mutateGrabOnTranspose)
                 TwoZoneGrabState.FlipSeconds();
             transpositionCorrected = true;
+            return true;
+        }
+
+        /// <summary>
+        /// Macro triggers (e.g. <c>aa</c>) are checked before dictionary so short triggers are not buried by lemmas (Aaron).
+        /// If macro mode is still active but the comp is no longer an exact trigger (e.g. <c>thye</c> after <c>tt</c>), drop it so dictionary conjugation cannot append macro previews.
+        /// </summary>
+        private static void ClearStaleMacroFinalizationUnlessTriggerComp(string comp)
+        {
+            if (Lexting.finalizer.isMacroFinalization
+                && !LextingMacroDictionary.TryGetTrigger(comp, out _))
+                Lexting.finalizer.ClearMacroFinalizationModeIfActive();
+        }
+
+        /// <summary>
+        /// Registered macro trigger — checked before dictionary lookup on the same comp (aa vs Aaron).
+        /// </summary>
+        private static bool TryOpenMacroFinalizationForComp(string comp)
+        {
+            if (string.IsNullOrEmpty(comp) || comp.Length < 2)
+                return false;
+            if (!LextingMacroDictionary.TryGetTrigger(comp, out var macroTrigger))
+                return false;
+
+            Lexting.finalizer.UpdateMacroWordList(macroTrigger);
             return true;
         }
 
@@ -575,24 +604,11 @@ namespace SpatialGestureText.LetterCube
                 && field.Value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// A registered macro trigger (e.g. <c>aa</c> → <c>a </c>) takes precedence over dictionary hits on the same comp (e.g. Aaron).
-        /// </summary>
-        private static bool TryOpenMacroFinalizationForComp(string comp)
-        {
-            if (string.IsNullOrEmpty(comp) || comp.Length < 2)
-                return false;
-            if (!LextingMacroDictionary.TryGetTrigger(comp, out var macroTrigger))
-                return false;
-
-            Lexting.finalizer.UpdateMacroWordList(macroTrigger);
-            return true;
-        }
-
         /// <summary>Rebuild finalizer choices from current grab comp (tutorial / stale-list recovery).</summary>
         public void RebuildWordListFromGrabComp()
         {
             var comp = TwoZoneGrabState.compLiteral;
+            ClearStaleMacroFinalizationUnlessTriggerComp(comp);
             if (TryOpenMacroFinalizationForComp(comp))
                 return;
 
@@ -604,6 +620,12 @@ namespace SpatialGestureText.LetterCube
 
             if (string.IsNullOrEmpty(comp) || comp.Length < 2)
                 return;
+
+            if (LextingMacroDictionary.TryGetTrigger(comp, out var macroTrigger))
+            {
+                Lexting.finalizer.UpdateMacroWordList(macroTrigger);
+                return;
+            }
 
             UpdateFinalizerWithSyntheticWord(comp);
         }

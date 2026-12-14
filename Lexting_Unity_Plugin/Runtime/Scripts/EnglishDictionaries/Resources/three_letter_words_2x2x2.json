@@ -5140,14 +5140,14 @@
     },
     {
       "default":  "the",
-      "verbSingular":  "they",
-      "verbPlural":  "they've",
-      "verbParticiple":  "they'll",
-      "verbPast":  "they'd",
-      "nounSingular":  "they may",
-      "nounPlural":  "they might",
-      "adj":  "they could",
-      "adv":  "they should"
+      "verbSingular":  null,
+      "verbPlural":  null,
+      "verbParticiple":  null,
+      "verbPast":  null,
+      "nounSingular":  null,
+      "nounPlural":  null,
+      "adj":  null,
+      "adv":  null
     },
     {
       "default":  "tip",

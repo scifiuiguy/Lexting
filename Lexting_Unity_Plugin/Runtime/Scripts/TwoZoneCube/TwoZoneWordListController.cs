@@ -216,7 +216,7 @@ namespace SpatialGestureText.TwoZoneCube
                 .Subscribe(state => {
                     if (isSpatialListActive && currentWordObject.wordNode != null)
                     {
-                        if (isMacroFinalization && _macroDefaultsActive)
+                        if (UsesMacroOutput() && _macroDefaultsActive)
                             _macroDefaultsActive = false;
                         PushLiveFinalizationPreview();
                     }
@@ -246,22 +246,21 @@ namespace SpatialGestureText.TwoZoneCube
                 {
                     currentWordObject = wordList[0];
                     currentWord = currentWordObject.label;
-                    currentPunctuation = isMacroFinalization ? "" : " ";
+                    SyncMacroFinalizationWithCurrentWord();
+                    currentPunctuation = UsesMacroOutput() ? "" : " ";
                     _punctuationHoverBaselineIndex = -1;
-                    if (isMacroFinalization)
+                    if (UsesMacroOutput())
                     {
                         _macroDefaultsActive = true;
                         _macroSelectedGroupIndex = 0;
                         _macroUsePlus = true;
-                    }
-                    if (isMacroFinalization)
-                    {
                         Lexting.printer.SubtractWord(false);
                         Lexting.printer.ResetFinalizationPreviewTracking();
                         PushLiveFinalizationPreview();
                     }
                     else
                     {
+                        Lexting.printer.EndFinalizationPreview();
                         var defaultWord = GetDefaultFirstWord();
                         Lexting.printer.SubtractWord(false);
                         Lexting.printer.AppendOutputs(defaultWord, true);
@@ -296,7 +295,7 @@ namespace SpatialGestureText.TwoZoneCube
                 currentWordObject = wordList[index];
                 currentWord = currentWordObject.label;
 
-                if (isMacroFinalization)
+                if (IsMacroWordNode(currentWordObject.wordNode))
                 {
                     if (_macroDefaultsActive && index != 0)
                         _macroDefaultsActive = false;
@@ -364,7 +363,8 @@ namespace SpatialGestureText.TwoZoneCube
             if (wordList.Count == 0)
                 return "";
 
-            if (isMacroFinalization)
+            SyncMacroFinalizationWithCurrentWord();
+            if (UsesMacroOutput())
             {
                 _fullyRefreshedWord = GetMacroCommittedPhrase();
                 return _fullyRefreshedWord;
@@ -387,14 +387,69 @@ namespace SpatialGestureText.TwoZoneCube
         }
 
         /// <summary>
-        /// Caches the current filtered results from user's first few letters, maintaining
-        /// an association between each dictionary record and the UI element that will display it.
+        /// Drops macro finalization without clearing dictionary word rows (comp no longer an exact macro trigger).
         /// </summary>
-        /// <param name="list"></param>
+        public void ClearMacroFinalizationModeIfActive()
+        {
+            if (!isMacroFinalization)
+                return;
+
+            isMacroFinalization = false;
+            _macroTrigger = null;
+            _macroDefaultsActive = false;
+            Lexting.printer.EndFinalizationPreview();
+            RestorePunctuationZoneLabels();
+        }
+
+        public bool HasMacroWordListSlots() =>
+            wordList.Count > 0 && IsMacroWordNode(wordList[0].wordNode);
+
+        /// <summary>True when live output must use macro preview replacement, not dictionary subtract/append.</summary>
+        public bool UsesMacroOutput()
+        {
+            SyncMacroFinalizationWithCurrentWord();
+            return isMacroFinalization;
+        }
+
+        private static bool IsMacroWordNode(JSONNode node) =>
+            node != null && node["isMacroSlot"].AsBool;
+
+        /// <summary>
+        /// <see cref="isMacroFinalization"/> can outlive dictionary rows (tt then thye); conjugation must follow list slots, not the flag alone.
+        /// </summary>
+        private void SyncMacroFinalizationWithCurrentWord()
+        {
+            if (currentWordObject.wordNode == null)
+                return;
+
+            if (!IsMacroWordNode(currentWordObject.wordNode))
+            {
+                if (isMacroFinalization)
+                    ClearMacroFinalizationModeIfActive();
+                return;
+            }
+
+            var trigger = currentWordObject.wordNode["macroTrigger"];
+            if (trigger == null)
+            {
+                ClearMacroFinalizationModeIfActive();
+                return;
+            }
+
+            if (!isMacroFinalization)
+            {
+                isMacroFinalization = true;
+                _macroTrigger = trigger;
+                ApplyMacroModifierZoneLabels();
+            }
+        }
+
         public void UpdateWordList(List<JSONNode> list)
         {
             if (list == null || list.Count == 0)
                 Debug.Log("list is empty");
+            if (isMacroFinalization)
+                Lexting.printer.EndFinalizationPreview();
             isMacroFinalization = false;
             _macroTrigger = null;
             RestorePunctuationZoneLabels();
@@ -447,8 +502,9 @@ namespace SpatialGestureText.TwoZoneCube
         /// <param name="textOverride">When set, used instead of <see cref="GetConjugatedPunctuatedWord"/>.</param>
         private void PushLiveFinalizationPreview(string textOverride = null)
         {
+            SyncMacroFinalizationWithCurrentWord();
             var text = textOverride ?? GetConjugatedPunctuatedWord();
-            if (isMacroFinalization)
+            if (UsesMacroOutput())
                 Lexting.printer.ReplaceFinalizationPreview(text, true);
             else
             {
@@ -516,6 +572,7 @@ namespace SpatialGestureText.TwoZoneCube
         {
             try
             {
+                SyncMacroFinalizationWithCurrentWord();
                 if (isMacroFinalization)
                     return GetMacroCommittedPhrase();
 

@@ -360,7 +360,7 @@ A small number of words have more than eight potential results once the first fo
 <details>
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">2D Cursor/Caret Control</span></summary>
 
-Control of the 2D caret in a future version of Lexting will turn Lexting into a full-blown word-processing tool rather than just a rapid text input tool. The Caret Control is accessed via Hotkey, and while some of the other Hotkeys e.g. COPY are quite easy to implement, they will not be very useful without a Caret Control to highlight text to copy first. Therefore, most of the Hotkey systems are considered Pending in Beta as they await Caret Control.
+Control of the 2D caret in a future version of Lexting will turn Lexting into a full-blown word-processing tool rather than just a rapid text input tool. The Caret Control is accessed via Hotkey, and while some of the other Hotkeys e.g. COPY are quite easy to implement, they will not be very useful without a Caret Control to highlight text to copy first. Therefore, most of the Hotkey systems are considered Pending in Beta as they await Caret Control. Horizontal caret motion maps hand travel to the **width of the focused output receiver** (the subscribed **`InputField`** text area), not a fixed character count—so font and wrap changes do not change how far the hand must move across a line.
 
 </details>
 
@@ -600,7 +600,7 @@ To lock in selection, the user releases one hand and holds the other, which acti
 
 **Status:** Grab-time macro finalization loads `Lexting_Unity_Plugin/Runtime/Resources/macro_groups.json` when dictionary lookup (including 3rd/4th swap) fails. Legacy `macros.json` is deprecated and not loaded. Authoring scratch space: [`docs/macros_groups_draft.json`](docs/macros_groups_draft.json).
 
-**When macros run:** After the user enters a **2-, 3-, or 4-letter** grab cluster in Word Mode, if the cluster is a **registered macro trigger** (e.g. `aa`, `ii`), macro finalization runs **instead of** the English dictionary. Otherwise the assembler checks the dictionary (including **3rd/4th letter swap** correction); if **no lemma** matches **and** no swap matches, lookup falls through to the macro dictionary.
+**When macros run:** After a **2-, 3-, or 4-letter** grab cluster, if the comp is a **registered macro trigger** it is resolved **before** the English dictionary (so `aa` is not replaced by Aaron). Otherwise the assembler checks the dictionary (including **3rd/4th swap**); if nothing matches, it falls through to macros. Macro mode is cleared when the comp is no longer an exact trigger (e.g. `thye` / `they` after a prior `tt` macro gesture). During finalization scroll/conjugation the word list is frozen (no re-resolve); output follows **macro vs dictionary list slots**, not a stale macro flag alone, so dictionary conjugation does not stack `tt` macro previews.
 
 **How macro records differ from word records:**
 
@@ -819,23 +819,25 @@ The following is not implementated but planned for a future version of Lexting. 
 
 Just as the Back-Word function is a Hotkey that also has a default hand gesture mapping for quicker access, the **Caret Control** will also have a **rapid-access hand gesture interface** in a future version of Lexting. Rather than use the Hotkey menu to toggle Caret Control on, you'll be able to take instant caret control using **Secondary-Pinch-Hold (middle finger to thumb) + Drag** in either hand. 
 
-The mapping will allow the caret to move to each position across an entire line of text with X hand motion where one line of 50-100 characters can be swept across ~8" of hand motion by default. Y hand motion will jump to newlines of text in a multiline block.
+**Secondary-Pinch-Hold + Drag** maps local hand **X** across a configurable span of physical motion (default ~8″) to the **full horizontal width of the active output receiver**—the text viewport of the focused **`ZoneFieldOutputReceiver`** / **`InputField`**, not a fixed number of characters per line. Character index at each X comes from Unity’s laid-out glyph positions (`TextGenerator` / per-line geometry), so wrapping and font size only change how many characters fit, not how far the hand travels to sweep the field. Hand **Y** selects the line in multiline fields and moves the caret between wrapped rows.
 
-By default, a **left-hand Secondary-Pinch-Tap-Quick-Release** will act identically to the **Back Arrow Key**, retreating the caret by one position. Likewise, the same from the right hand will advance the caret by one position like the **Right Arrow Key**. 
+By default, a **left-hand Secondary-Pinch-Tap-Quick-Release** will act identically to a **Single Arrow Key Press**, moving the caret by one position. The direction of the arrow key is determined by that hand's orientation and relative position in its cube UI. If the orientation is relaxed and cursor is in the left side of the cube UI, the **Secondary-Pinch-Quick-Release** fires the **Left Arrow Key Press**. If the orientation is relaxed and cursor is in the right side of the cube UI, the **Secondary-Pinch-Quick-Release** fires the **Right Arrow Key Press**. If the orientation is pronated, the **Secondary-Pinch-Quick-Release** fires the **Down Arrow Key Press**. If the orientation is supinated, the **Secondary-Pinch-Quick-Release** fires the **Up Arrow Key Press**. This works the same way with either the right or left hand.
 
-**Supination (palm-up) + Secondary-Tap** will act as **Up Arrow Key**, jumping to the newline above. **Pronation (palm-down) + Secondary-Tap** will act as **Down Arrow Key**, jumping to the newline below. 
+**Secondary-Pinch-Hold-Drag** while in relaxed orientation with either hand will move the caret to the left or right on the same line, and moving on Y jumps the caret to the line above or below progressively, where each line jump is mapped to a small Y distance interval.
 
-**Secondary-Pinch-Hold-Drag** with either hand to the left or right will highlight the entire word immediately to the left or right of the caret, and futher drag will jump the highlight to the entire next word progressively. During this drag, pronation will change from full-word highlight to caret-placed-at-the-end-of-the-word. Supination will change from full-word to caret-placed-at-the-front-of-the-word.
+**Secondary-Pinch-Hold-Drag** while in supinated orientation with either hand will move the caret and highlight any text between current caret and caret start, just like holding SHIFT and pressing left arrow or right arrow. In fact, durin this drag action, the SHIFT badge should render above the UI, and then hide again one release. Y motion will jump the caret up or down to highlight all characters on the line above or below between caret current and caret start, just like holding SHIFT and pressing the Up or Down arrow. 
 
-To highlight an entire passage, **Secondary-Pinch-Hold** in both hands at once, and drag either the left hand or the right hand. The left hand marks the beginning of the highlighted section and the right hand marks the end, so dragging with left allows highlight of entire text blocks before the caret and dragging with the right allows highlight of entire text blocks after the caret.
+**Secondary-Pinch-Hold-Drag** while in pronated orientation with either hand will move the caret to the beginning of each word progressively with a default total travel distance on X of 5" mapped to the total width of the active receiver viewport. This is equivalent to holding CTRL and using arrow keys to jump to front of each word. The CTRL badge should render above the UI during this drag and hide again on release.
 
-To highlight every character on the current line before the caret all the way up to the position directly above the caret, **Secondary-Pinch-Hold** in one hand, and **Supinate + Secondary-Tap** in the other. To do the same for the characters ahead of the caret all the way to the newline position below, **Secondary-Pinch-Hold** in one hand, and **Pronate + Secondary-Tap** in the other.
+**Secondary-Pinch-Hold-Drag** while in overflow orientation (palm forward) with either hand will jump the caret to the beginning of new words and highlight every character between caret current and caret start, just like holding SHIFT+CTRL and using arrow keys. The SHIFT and CTRL badges should both render above the UI during drag and hide again on release. This action maps on both X and Y as in other cases.
 
-If you drag the caret to the middle of a word and then activate **Word Mode**, Lexting will jump the caret to the end of that word to insert a new word after it. This is true whether the caret has no highlight. If the caret is highlighting multiple characters when Word Mode activates, Lexting will delete the highlighted portion and prefix a space before the new word.
+If the user drags the caret to the middle of a word and then activates **Word Mode**, Lexting will jump the caret to the end of that word to insert a new word after it. This is true when the caret has no highlight. If the caret is highlighting multiple characters when Word Mode activates, Lexting will delete the highlighted portion and prefix a space before the new word if one does not already exist.
 
-By default, the **Back-Word gesture** deletes the entire word the caret currently marks no matter which character position it holds in that word, including deletion of the space following that word if there is one. To backspace-remove a single character instead, **Secondary-Pinch-Hold** with left and then 
+By default, the **Back-Word gesture** should delete the entire word the caret currently marks no matter which character position it holds in that word. The only exception is when the caret is located at ahead of the first letter of a word, it is not technically marking that word. It is marking the word-plus-space immediately prior. Activating back-word from that position should delete the prior word and space, not the word forward of the caret. The back-word target changes forward as soon as the caret moves at least one character forward into that new word. 
 
-None of the gestures in this Caret Control section are mapped in the current version of Lexting. All are pending for the future.
+To backspace-remove a single character, the user should touch middle finger tip to middle finger tip.
+
+
 
 </details>
 </blockquote>

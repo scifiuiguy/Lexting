@@ -74054,10 +74054,10 @@
       "verbPlural": "they're",
       "verbParticiple": "they'll",
       "verbPast": "they'd",
-      "nounSingular": "they may",
-      "nounPlural": "they might",
-      "adj": "they could",
-      "adv": "they should"
+      "nounSingular": "they",
+      "nounPlural": "them",
+      "adj": "their",
+      "adv": "themselves"
     },
     {
       "default": "thick",
