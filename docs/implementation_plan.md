@@ -448,7 +448,7 @@ All gestures below work on **either hand** alone. Wrist pose + cube-side context
 - [x] **`OnCursorMove` / `OnCursorShiftMove` / `OnCursorShiftWordMove`** fire with documented payloads for integrators.
 - [ ] README **pending in beta** hotkey note narrowed: list which hotkeys ship in **`0.5.0`** vs still deferred.
 - [x] Short **`docs/caret_control.md`** (or expanded README subsection pointer): mode entry, **single-hand** gesture table (relaxed / supinate / pronate / **overflow** × drag/tap), **SHIFT/CTRL badge** rules, cube-side arrow mapping, **width-based X mapping** (8″ vs 5″ spans), integrator callbacks.
-- [ ] **`package.json`** → **`0.5.0`** when exit criterion met. *(Version line may read **`0.5.0`** locally; keep unchecked until M5 exit smoke passes.)*
+- [x] **`package.json`** → **`0.5.0`** when exit criterion met. *(Shipped on **`v0.5.0`**, Quest build **163**.)*
 
 ### Skeletal workstreams
 
