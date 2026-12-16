@@ -8,7 +8,7 @@
 
 ![Lexting matrix palm control — dual-hand typing volumes](images/header.png)
 
-<img src="images/youtube-icon.webp" alt="Alt text" width="50" style="vertical-align: middle;"> 3-Minute Tutorial Coming Soon
+<a href="https://www.youtube.com/watch?v=iEIYjrBU6Sk"><img src="images/youtube-icon.webp" alt="YouTube" width="50" style="vertical-align: middle;"> Beginner Tutorial Here</a>
 
 **Lexting** is an **OpenXR** spatial text-entry interface controlled with either hand or both hands. 
 
