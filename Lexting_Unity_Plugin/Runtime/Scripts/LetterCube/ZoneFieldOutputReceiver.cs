@@ -15,9 +15,15 @@ namespace SpatialGestureText.LetterCube
     public class ZoneFieldOutputReceiver : MonoBehaviour
     {
         private InputField receiver;
+        private LextingGestureCaretVisual _caretVisual;
+
         private void Awake()
         {
             receiver = GetComponent<InputField>();
+            _caretVisual = GetComponent<LextingGestureCaretVisual>();
+            if (_caretVisual == null && receiver != null)
+                _caretVisual = gameObject.AddComponent<LextingGestureCaretVisual>();
+            _caretVisual?.Bind(receiver);
         }
 
         private void OnEnable()
@@ -39,9 +45,13 @@ namespace SpatialGestureText.LetterCube
 
         public void OnFieldChanged()
         {
-            receiver.caretPosition = Lexting.printer.CurrentOutputValue.Length;
-            receiver.ForceLabelUpdate();
-            //SpeedTestManager.Instance.Compare();
+            if (Lexting.printer.IsSyncingReceivers)
+                return;
+            // Quest often fires OnValueChanged after programmatic field.text= with a stale/shorter string.
+            // Never copy field → buffer here (breaks word assembly).
+            if (receiver.text != Lexting.printer.CurrentOutputValue)
+                return;
+            Lexting.printer.SyncReceiverCaretVisuals();
         }
 
         /// <summary>

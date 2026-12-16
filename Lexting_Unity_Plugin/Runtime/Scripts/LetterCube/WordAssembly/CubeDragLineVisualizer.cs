@@ -115,7 +115,14 @@ namespace SpatialGestureText.LetterCube
                     if (!_right && LextingController.Instance.currentLeftTrigger == null) return;
                     if (_right && LextingController.Instance.currentRightTrigger.IsHotkey && Lexting.rhRotState == CubeRotationState.pronate) return;
                     else if (!_right && LextingController.Instance.currentLeftTrigger.IsHotkey && Lexting.lhRotState == CubeRotationState.pronate) return;
+                    // Relax center is a space tap until the hold leaves that key. Starting the line
+                    // here armed hotkeys on the press and left the release path able to kill this hand.
+                    if (_right && LextingController.Instance.currentRightTrigger.IsHotkey) return;
+                    if (!_right && LextingController.Instance.currentLeftTrigger.IsHotkey) return;
 
+                    if (LextingHandGrabMetrics.IsCaretSecondaryPinchPose(
+                            _right, LextingHandGrabMetrics.DefaultSecondaryPinchMaxDistance, allowDuringLineTrace: true))
+                        return;
 
                     SetLineTracingActive();
                     //Debug.Log(((_right) ? "Right " : "Left ") + "just set line tracing active.");
@@ -136,6 +143,20 @@ namespace SpatialGestureText.LetterCube
         private void UpdateLinePosition()
         {
             _lineRenderer.SetPositions(new Vector3[] { _currentLineStartPos, _handPosVisualizerTransform.position });
+        }
+
+        /// <summary>
+        /// The hold has left the center key. Start the drag line now so the hotkey selector can follow it.
+        /// </summary>
+        public void BeginTracingFromHotkey(int zoneIndex)
+        {
+            if (isLineTracingActive)
+            {
+                currentTwoZoneIndex = zoneIndex;
+                return;
+            }
+            currentTwoZoneIndex = zoneIndex;
+            SetLineTracingActive();
         }
 
         private void SetLineTracingActive()

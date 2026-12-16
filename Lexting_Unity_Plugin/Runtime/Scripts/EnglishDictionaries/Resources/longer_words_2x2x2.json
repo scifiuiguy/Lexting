@@ -1528,6 +1528,23 @@
       "adv": null
     },
     {
+      "default": "aero",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": [
+        "aero",
+        "aerospace"
+      ],
+      "nounPlural": [
+        "aeros",
+        "aerospaces"
+      ],
+      "adj": "aero",
+      "adv": null
+    },
+    {
       "default": "aeronaut",
       "verbSingular": null,
       "verbPlural": "aeronautics",
@@ -5935,6 +5952,17 @@
       "adv": null
     },
     {
+      "default": "auto",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "auto",
+      "nounPlural": "autos",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "automate",
       "verbSingular": "automate",
       "verbPlural": "automates",
@@ -6209,6 +6237,17 @@
         "babes",
         "babies"
       ],
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "baby",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "baby",
+      "nounPlural": "babies",
       "adj": null,
       "adv": null
     },
@@ -6783,6 +6822,17 @@
       "adv": null
     },
     {
+      "default": "baring",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "baring",
+      "verbPast": null,
+      "nounSingular": "baring",
+      "nounPlural": "barings",
+      "adj": "baring",
+      "adv": null
+    },
+    {
       "default": "bark",
       "verbSingular": "bark",
       "verbPlural": "barks",
@@ -7021,6 +7071,17 @@
       "adv": null
     },
     {
+      "default": "bating",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "bating",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Batman",
       "verbSingular": null,
       "verbPlural": null,
@@ -7157,6 +7218,17 @@
       "nounPlural": "bears",
       "adj": "bearish",
       "adv": "bearishly"
+    },
+    {
+      "default": "bearable",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "bearable",
+      "adv": "bearably"
     },
     {
       "default": "beast",
@@ -8002,6 +8074,17 @@
       "adv": null
     },
     {
+      "default": "bibb",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "bibb",
+      "nounPlural": "bibbs",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Bible",
       "verbSingular": null,
       "verbPlural": null,
@@ -8068,6 +8151,17 @@
       "adv": null
     },
     {
+      "default": "biding",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "biding",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Biff",
       "verbSingular": null,
       "verbPlural": "bends",
@@ -8086,6 +8180,17 @@
       "verbPast": "biked",
       "nounSingular": "bike",
       "nounPlural": "bikes",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "biking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "biking",
+      "verbPast": null,
+      "nounSingular": "biking",
+      "nounPlural": null,
       "adj": null,
       "adv": null
     },
@@ -8109,6 +8214,17 @@
       "nounSingular": "bile",
       "nounPlural": null,
       "adj": "biley",
+      "adv": null
+    },
+    {
+      "default": "bilk",
+      "verbSingular": "bilk",
+      "verbPlural": "bilks",
+      "verbParticiple": "bilking",
+      "verbPast": "bilked",
+      "nounSingular": "bilk",
+      "nounPlural": "bilks",
+      "adj": null,
       "adv": null
     },
     {
@@ -8870,6 +8986,28 @@
       "adv": null
     },
     {
+      "default": "bodies",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "body",
+      "nounPlural": "bodies",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "boding",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "boding",
+      "verbPast": null,
+      "nounSingular": "boding",
+      "nounPlural": null,
+      "adj": "boding",
+      "adv": null
+    },
+    {
       "default": "body",
       "verbSingular": "body",
       "verbPlural": "bodies",
@@ -8877,6 +9015,17 @@
       "verbPast": "bodied",
       "nounSingular": "body",
       "nounPlural": "bodies",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "bogies",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "bogey",
+      "nounPlural": "bogies",
       "adj": null,
       "adv": null
     },
@@ -9171,6 +9320,17 @@
       "nounSingular": "border",
       "nounPlural": "borders",
       "adj": "border",
+      "adv": null
+    },
+    {
+      "default": "bore",
+      "verbSingular": "bore",
+      "verbPlural": "bores",
+      "verbParticiple": "boring",
+      "verbPast": "bored",
+      "nounSingular": "bore",
+      "nounPlural": "bores",
+      "adj": null,
       "adv": null
     },
     {
@@ -10940,6 +11100,17 @@
       "adv": null
     },
     {
+      "default": "caking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "caking",
+      "verbPast": null,
+      "nounSingular": "caking",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "calcify",
       "verbSingular": "calcify",
       "verbPlural": "calcifies",
@@ -11387,6 +11558,17 @@
       "adv": null
     },
     {
+      "default": "caning",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "caning",
+      "verbPast": null,
+      "nounSingular": "caning",
+      "nounPlural": "canings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "cannon",
       "verbSingular": null,
       "verbPlural": null,
@@ -11688,6 +11870,17 @@
       "nounSingular": "Caribbean",
       "nounPlural": "Caribbeans",
       "adj": "Caribbean",
+      "adv": null
+    },
+    {
+      "default": "caring",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "caring",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "caring",
       "adv": null
     },
     {
@@ -13744,6 +13937,17 @@
       "verbPast": null,
       "nounSingular": "Chuck",
       "nounPlural": "Chucks",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "chug",
+      "verbSingular": "chug",
+      "verbPlural": "chugs",
+      "verbParticiple": "chugging",
+      "verbPast": "chugged",
+      "nounSingular": "chug",
+      "nounPlural": "chugs",
       "adj": null,
       "adv": null
     },
@@ -19357,6 +19561,17 @@
       "adv": null
     },
     {
+      "default": "curing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "curing",
+      "verbPast": null,
+      "nounSingular": "curing",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "curiosity",
       "verbSingular": null,
       "verbPlural": null,
@@ -19782,6 +19997,17 @@
       "adv": "daintily"
     },
     {
+      "default": "dais",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "dais",
+      "nounPlural": "daises",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "daisy",
       "verbSingular": "Daisy",
       "verbPlural": "Daisys",
@@ -20128,6 +20354,17 @@
       "adv": null
     },
     {
+      "default": "Davy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "Davy",
+      "nounPlural": "Davys",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Dawn",
       "verbSingular": null,
       "verbPlural": null,
@@ -20159,6 +20396,17 @@
       "nounPlural": "dazes",
       "adj": "dazed",
       "adv": null
+    },
+    {
+      "default": "dead",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "dead",
+      "adv": "deadly"
     },
     {
       "default": "deaf",
@@ -21912,6 +22160,17 @@
       "adv": null
     },
     {
+      "default": "dewy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "dewiness",
+      "nounPlural": "dewinesses",
+      "adj": "dewy",
+      "adv": "dewily"
+    },
+    {
       "default": "diabetes",
       "verbSingular": null,
       "verbPlural": null,
@@ -23343,6 +23602,17 @@
       "adv": null
     },
     {
+      "default": "doling",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "doling",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "doll",
       "verbSingular": "doll",
       "verbPlural": "dolls",
@@ -24181,6 +24451,17 @@
       "adv": null
     },
     {
+      "default": "duet",
+      "verbSingular": "duet",
+      "verbPlural": "duets",
+      "verbParticiple": "duetting",
+      "verbPast": "duetted",
+      "nounSingular": "duet",
+      "nounPlural": "duets",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Duff",
       "verbSingular": null,
       "verbPlural": null,
@@ -24265,6 +24546,17 @@
       "verbPast": null,
       "nounSingular": null,
       "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "dunk",
+      "verbSingular": "dunk",
+      "verbPlural": "dunks",
+      "verbParticiple": "dunking",
+      "verbPast": "dunked",
+      "nounSingular": "dunk",
+      "nounPlural": "dunks",
       "adj": null,
       "adv": null
     },
@@ -24626,6 +24918,17 @@
       "adv": null
     },
     {
+      "default": "easy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "easiness",
+      "nounPlural": "easinesses",
+      "adj": "easy",
+      "adv": "easily"
+    },
+    {
       "default": "eave",
       "verbSingular": null,
       "verbPlural": null,
@@ -24806,6 +25109,17 @@
       "nounPlural": "edges",
       "adj": "edgy",
       "adv": null
+    },
+    {
+      "default": "edgy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "edginess",
+      "nounPlural": "edginesses",
+      "adj": "edgy",
+      "adv": "edgily"
     },
     {
       "default": "edict",
@@ -27125,6 +27439,17 @@
       "adv": "excusably"
     },
     {
+      "default": "exec",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "exec",
+      "nounPlural": "execs",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "execute",
       "verbSingular": "execute",
       "verbPlural": "executes",
@@ -28370,6 +28695,17 @@
       "adv": "faultily"
     },
     {
+      "default": "faux",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "faux",
+      "adv": null
+    },
+    {
       "default": "favor",
       "verbSingular": "favor",
       "verbPlural": "favors",
@@ -29061,6 +29397,17 @@
       "adv": null
     },
     {
+      "default": "fining",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "fining",
+      "verbPast": null,
+      "nounSingular": "fining",
+      "nounPlural": "finings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "finish",
       "verbSingular": "finish",
       "verbPlural": "finishes",
@@ -29141,6 +29488,17 @@
       "nounSingular": "fire",
       "nounPlural": "fires",
       "adj": "firy",
+      "adv": null
+    },
+    {
+      "default": "firing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "firing",
+      "verbPast": null,
+      "nounSingular": "firing",
+      "nounPlural": "firings",
+      "adj": null,
       "adv": null
     },
     {
@@ -29803,6 +30161,17 @@
       "nounSingular": "fold",
       "nounPlural": "folds",
       "adj": null,
+      "adv": null
+    },
+    {
+      "default": "folk",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "folk",
+      "nounPlural": "folks",
+      "adj": "folk",
       "adv": null
     },
     {
@@ -30933,6 +31302,17 @@
       "adv": null
     },
     {
+      "default": "furious",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "furious",
+      "adv": "furiously"
+    },
+    {
       "default": "furl",
       "verbSingular": "furl",
       "verbPlural": "furls",
@@ -31220,6 +31600,17 @@
       "nounSingular": "game",
       "nounPlural": "games",
       "adj": "gamey",
+      "adv": null
+    },
+    {
+      "default": "gaming",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "gaming",
+      "verbPast": null,
+      "nounSingular": "gaming",
+      "nounPlural": null,
+      "adj": null,
       "adv": null
     },
     {
@@ -32106,6 +32497,17 @@
       "adv": "gladly"
     },
     {
+      "default": "glam",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "glam",
+      "nounPlural": null,
+      "adj": "glam",
+      "adv": null
+    },
+    {
       "default": "glamor",
       "verbSingular": null,
       "verbPlural": null,
@@ -32113,6 +32515,17 @@
       "verbPast": null,
       "nounSingular": "glamor",
       "nounPlural": "glamors",
+      "adj": "glamorous",
+      "adv": "glamorously"
+    },
+    {
+      "default": "glamour",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "glamour",
+      "nounPlural": null,
       "adj": "glamorous",
       "adv": "glamorously"
     },
@@ -32368,6 +32781,23 @@
       "adv": null
     },
     {
+      "default": "glut",
+      "verbSingular": "glut",
+      "verbPlural": "gluts",
+      "verbParticiple": "glutting",
+      "verbPast": "glutted",
+      "nounSingular": [
+        "glut",
+        "glutton"
+      ],
+      "nounPlural": [
+        "gluts",
+        "gluttons"
+      ],
+      "adj": "gluttonous",
+      "adv": null
+    },
+    {
       "default": "gnat",
       "verbSingular": null,
       "verbPlural": null,
@@ -32408,6 +32838,17 @@
       "verbPast": null,
       "nounSingular": "goal",
       "nounPlural": "goals",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "goat",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "goat",
+      "nounPlural": "goats",
       "adj": null,
       "adv": null
     },
@@ -33291,6 +33732,17 @@
       "adv": null
     },
     {
+      "default": "grit",
+      "verbSingular": "grit",
+      "verbPlural": "grits",
+      "verbParticiple": "gritting",
+      "verbPast": "gritted",
+      "nounSingular": "grit",
+      "nounPlural": "grits",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "grocery",
       "verbSingular": null,
       "verbPlural": null,
@@ -33689,6 +34141,17 @@
       "adv": "gushily"
     },
     {
+      "default": "gust",
+      "verbSingular": "gust",
+      "verbPlural": "gusts",
+      "verbParticiple": "gusting",
+      "verbPast": "gusted",
+      "nounSingular": "gust",
+      "nounPlural": "gusts",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "gutter",
       "verbSingular": "gutter",
       "verbPlural": "gutters",
@@ -33813,6 +34276,17 @@
       "verbPast": "hailed",
       "nounSingular": "hail",
       "nounPlural": "hails",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hair",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "hair",
+      "nounPlural": "hairs",
       "adj": null,
       "adv": null
     },
@@ -34418,6 +34892,17 @@
       "adv": null
     },
     {
+      "default": "having",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "having",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Hawaii",
       "verbSingular": "Hawaiian",
       "verbPlural": "Hawaiians",
@@ -34491,6 +34976,28 @@
       "verbPast": "hazed",
       "nounSingular": "haze",
       "nounPlural": "hazes",
+      "adj": "hazy",
+      "adv": "hazily"
+    },
+    {
+      "default": "hazing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "hazing",
+      "verbPast": null,
+      "nounSingular": "hazing",
+      "nounPlural": "hazings",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hazy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "haziness",
+      "nounPlural": "hazinesses",
       "adj": "hazy",
       "adv": "hazily"
     },
@@ -34576,6 +35083,17 @@
       "verbPast": null,
       "nounSingular": "heartbeat",
       "nounPlural": "heartbeats",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "heat",
+      "verbSingular": "heat",
+      "verbPlural": "heats",
+      "verbParticiple": "heating",
+      "verbPast": "heated",
+      "nounSingular": "heat",
+      "nounPlural": "heats",
       "adj": null,
       "adv": null
     },
@@ -34861,6 +35379,17 @@
       ],
       "adj": "hellish",
       "adv": "hellishly"
+    },
+    {
+      "default": "helpful",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "helpfulness",
+      "nounPlural": "helpfulnesses",
+      "adj": "helpful",
+      "adv": "helpfully"
     },
     {
       "default": "hemp",
@@ -35385,6 +35914,17 @@
       "adv": null
     },
     {
+      "default": "holiness",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "holiness",
+      "nounPlural": "holinesses",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Holland",
       "verbSingular": null,
       "verbPlural": null,
@@ -35599,6 +36139,17 @@
       "adv": null
     },
     {
+      "default": "honing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "honing",
+      "verbPast": null,
+      "nounSingular": "honing",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "honk",
       "verbSingular": "honk",
       "verbPlural": "honks",
@@ -35641,6 +36192,161 @@
       "nounPlural": "honors",
       "adj": "honorable",
       "adv": "honorably"
+    },
+    {
+      "default": "hood",
+      "verbSingular": "hood",
+      "verbPlural": "hoods",
+      "verbParticiple": "hooding",
+      "verbPast": "hooded",
+      "nounSingular": "hood",
+      "nounPlural": "hoods",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hoof",
+      "verbSingular": "hoof",
+      "verbPlural": "hoofs",
+      "verbParticiple": "hoofing",
+      "verbPast": "hoofed",
+      "nounSingular": "hoof",
+      "nounPlural": "hooves",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hook",
+      "verbSingular": "hook",
+      "verbPlural": "hooks",
+      "verbParticiple": "hooking",
+      "verbPast": "hooked",
+      "nounSingular": [
+        "hook",
+        "hooker"
+      ],
+      "nounPlural": [
+        "hooks",
+        "hookers"
+      ],
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hooker",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "hooker",
+      "nounPlural": "hookers",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hoop",
+      "verbSingular": "hoop",
+      "verbPlural": "hoops",
+      "verbParticiple": "hooping",
+      "verbPast": "hooped",
+      "nounSingular": "hoop",
+      "nounPlural": "hoops",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hoot",
+      "verbSingular": "hoot",
+      "verbPlural": "hoots",
+      "verbParticiple": "hooting",
+      "verbPast": "hooted",
+      "nounSingular": [
+        "hoot",
+        "hooter"
+      ],
+      "nounPlural": [
+        "hoots",
+        "hooters"
+      ],
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hooter",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "hooter",
+      "nounPlural": "hooters",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hooved",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "hooved",
+      "adv": null
+    },
+    {
+      "default": "hooves",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "hoof",
+      "nounPlural": "hooves",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hooving",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "hooving",
+      "verbPast": null,
+      "nounSingular": "hooving",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hope",
+      "verbSingular": "hope",
+      "verbPlural": "hopes",
+      "verbParticiple": "hoping",
+      "verbPast": "hoped",
+      "nounSingular": "hope",
+      "nounPlural": "hopes",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hopeful",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "hopefulness",
+      "nounPlural": "hopefulnesses",
+      "adj": "hopeful",
+      "adv": "hopefully"
+    },
+    {
+      "default": "hoping",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "hoping",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
     },
     {
       "default": "Hopkins",
@@ -36431,6 +37137,17 @@
       "adv": null
     },
     {
+      "default": "hymnnal",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "hymnnal",
+      "nounPlural": "hymnals",
+      "adj": "hymnnal",
+      "adv": null
+    },
+    {
       "default": "hype",
       "verbSingular": "hype",
       "verbPlural": "hypes",
@@ -36438,6 +37155,17 @@
       "verbPast": "hyped",
       "nounSingular": "hype",
       "nounPlural": "hypes",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "hyping",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "hyping",
+      "verbPast": null,
+      "nounSingular": "hyping",
+      "nounPlural": null,
       "adj": null,
       "adv": null
     },
@@ -36646,6 +37374,28 @@
       "nounSingular": null,
       "nounPlural": null,
       "adj": "idle",
+      "adv": "idly"
+    },
+    {
+      "default": "idling",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "idling",
+      "verbPast": null,
+      "nounSingular": "idling",
+      "nounPlural": null,
+      "adj": "idling",
+      "adv": null
+    },
+    {
+      "default": "idly",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
       "adv": "idly"
     },
     {
@@ -39673,6 +40423,17 @@
       "adv": null
     },
     {
+      "default": "jading",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "jading",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "jading",
+      "adv": null
+    },
+    {
       "default": "jaguar",
       "verbSingular": null,
       "verbPlural": null,
@@ -40395,6 +41156,17 @@
       "adv": null
     },
     {
+      "default": "juking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "juking",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Julia",
       "verbSingular": null,
       "verbPlural": null,
@@ -40935,6 +41707,17 @@
       "adv": null
     },
     {
+      "default": "kind",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "kindness",
+      "nounPlural": "kindnesses",
+      "adj": "kind",
+      "adv": "kindly"
+    },
+    {
       "default": "king",
       "verbSingular": null,
       "verbPlural": null,
@@ -41301,6 +42084,17 @@
       "nounSingular": "lace",
       "nounPlural": "laces",
       "adj": "lacy",
+      "adv": null
+    },
+    {
+      "default": "lack",
+      "verbSingular": "lack",
+      "verbPlural": "lacks",
+      "verbParticiple": "lacking",
+      "verbPast": "lacked",
+      "nounSingular": "lack",
+      "nounPlural": "lacks",
+      "adj": null,
       "adv": null
     },
     {
@@ -42815,6 +43609,28 @@
       "adv": "likably"
     },
     {
+      "default": "likely",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "likelihood",
+      "nounPlural": "likelihoods",
+      "adj": "likely",
+      "adv": "likely"
+    },
+    {
+      "default": "liking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "liking",
+      "verbPast": null,
+      "nounSingular": "liking",
+      "nounPlural": "likings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "lilt",
       "verbSingular": "lilt",
       "verbPlural": "lilts",
@@ -42972,6 +43788,17 @@
       "verbPast": null,
       "nounSingular": null,
       "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "lining",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "lining",
+      "verbPast": null,
+      "nounSingular": "lining",
+      "nounPlural": "linings",
       "adj": null,
       "adv": null
     },
@@ -43188,6 +44015,17 @@
       "nounSingular": "livestock",
       "nounPlural": null,
       "adj": null,
+      "adv": null
+    },
+    {
+      "default": "living",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "living",
+      "verbPast": null,
+      "nounSingular": "living",
+      "nounPlural": null,
+      "adj": "living",
       "adv": null
     },
     {
@@ -43531,6 +44369,17 @@
       "adv": "lonely"
     },
     {
+      "default": "long",
+      "verbSingular": "long",
+      "verbPlural": "longs",
+      "verbParticiple": "longing",
+      "verbPast": "longed",
+      "nounSingular": "longing",
+      "nounPlural": "longings",
+      "adj": "long",
+      "adv": null
+    },
+    {
       "default": "longitude",
       "verbSingular": null,
       "verbPlural": null,
@@ -43708,6 +44557,17 @@
       "adv": null
     },
     {
+      "default": "loss",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "loss",
+      "nounPlural": "losses",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "lost",
       "verbSingular": "lose",
       "verbPlural": "loses",
@@ -43879,6 +44739,17 @@
       "verbPast": "lubed",
       "nounSingular": "lube",
       "nounPlural": "lubes",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "lubing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "lubing",
+      "verbPast": null,
+      "nounSingular": "lubing",
+      "nounPlural": null,
       "adj": null,
       "adv": null
     },
@@ -44607,6 +45478,17 @@
       "adv": null
     },
     {
+      "default": "making",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "making",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Malawi",
       "verbSingular": null,
       "verbPlural": null,
@@ -44637,6 +45519,17 @@
       "nounSingular": "Maldives",
       "nounPlural": "Maldiveses",
       "adj": null,
+      "adv": null
+    },
+    {
+      "default": "male",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "male",
+      "nounPlural": "males",
+      "adj": "male",
       "adv": null
     },
     {
@@ -45513,6 +46406,17 @@
       "adv": "mathematically"
     },
     {
+      "default": "mating",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "mating",
+      "verbPast": null,
+      "nounSingular": "mating",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "matrix",
       "verbSingular": null,
       "verbPlural": null,
@@ -45683,6 +46587,17 @@
       "nounPlural": "meals",
       "adj": null,
       "adv": null
+    },
+    {
+      "default": "mean",
+      "verbSingular": "mean",
+      "verbPlural": "means",
+      "verbParticiple": "meaning",
+      "verbPast": "meant",
+      "nounSingular": "mean",
+      "nounPlural": "means",
+      "adj": "mean",
+      "adv": "meanly"
     },
     {
       "default": "meantime",
@@ -45968,6 +46883,17 @@
       ],
       "adj": "median",
       "adv": null
+    },
+    {
+      "default": "meek",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "meekness",
+      "nounPlural": null,
+      "adj": "meek",
+      "adv": "meekly"
     },
     {
       "default": "meet",
@@ -46448,6 +47374,28 @@
       "verbPast": null,
       "nounSingular": "mesa",
       "nounPlural": "mesas",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "mesh",
+      "verbSingular": "mesh",
+      "verbPlural": "meshes",
+      "verbParticiple": "meshing",
+      "verbPast": "meshed",
+      "nounSingular": "mesh",
+      "nounPlural": "meshes",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "mess",
+      "verbSingular": "mess",
+      "verbPlural": "messes",
+      "verbParticiple": "messing",
+      "verbPast": "messed",
+      "nounSingular": "mess",
+      "nounPlural": "messes",
       "adj": null,
       "adv": null
     },
@@ -48321,6 +49269,17 @@
       "adv": null
     },
     {
+      "default": "moth",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "moth",
+      "nounPlural": "moths",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "mother",
       "verbSingular": "mother",
       "verbPlural": "mothers",
@@ -48881,6 +49840,17 @@
       "nounPlural": null,
       "adj": "musical",
       "adv": "musically"
+    },
+    {
+      "default": "musing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "musing",
+      "verbPast": null,
+      "nounSingular": "musing",
+      "nounPlural": "musings",
+      "adj": "musing",
+      "adv": null
     },
     {
       "default": "musk",
@@ -50582,6 +51552,17 @@
       "adv": null
     },
     {
+      "default": "nosy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "nosiness",
+      "nounPlural": "nosinesses",
+      "adj": "nosy",
+      "adv": "nosily"
+    },
+    {
       "default": "notch",
       "verbSingular": "notch",
       "verbPlural": "notches",
@@ -50850,6 +51831,17 @@
       "verbPast": "nuked",
       "nounSingular": "nuke",
       "nounPlural": "nukes",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "nuking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "nuking",
+      "verbPast": null,
+      "nounSingular": "nuking",
+      "nounPlural": null,
       "adj": null,
       "adv": null
     },
@@ -51480,6 +52472,17 @@
       "adv": null
     },
     {
+      "default": "ogle",
+      "verbSingular": "ogle",
+      "verbPlural": "ogles",
+      "verbParticiple": "ogling",
+      "verbPast": "ogled",
+      "nounSingular": "ogle",
+      "nounPlural": "ogles",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "ogre",
       "verbSingular": null,
       "verbPlural": null,
@@ -51753,6 +52756,17 @@
         "oops",
         "oopsies"
       ],
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "opal",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "opal",
+      "nounPlural": "opals",
       "adj": null,
       "adv": null
     },
@@ -52045,6 +53059,20 @@
       "nounPlural": null,
       "adj": "optional",
       "adv": "optionally"
+    },
+    {
+      "default": "opus",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "opus",
+      "nounPlural": [
+        "opuses",
+        "opera"
+      ],
+      "adj": null,
+      "adv": null
     },
     {
       "default": "oracle",
@@ -55205,6 +56233,17 @@
       "adv": null
     },
     {
+      "default": "piling",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "piling",
+      "verbPast": null,
+      "nounSingular": "piling",
+      "nounPlural": "pilings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "pill",
       "verbSingular": null,
       "verbPlural": null,
@@ -55285,6 +56324,17 @@
         "pinkies"
       ],
       "adj": "pinky",
+      "adv": null
+    },
+    {
+      "default": "pint",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "pint",
+      "nounPlural": "pints",
+      "adj": null,
       "adv": null
     },
     {
@@ -55866,6 +56916,17 @@
       "adv": null
     },
     {
+      "default": "plum",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "plum",
+      "nounPlural": "plums",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "plumb",
       "verbSingular": "plumb",
       "verbPlural": "plumbs",
@@ -56059,6 +57120,28 @@
       "nounPlural": null,
       "adj": null,
       "adv": null
+    },
+    {
+      "default": "poking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "poking",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "poky",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "pokiness",
+      "nounPlural": "pokinesses",
+      "adj": "poky",
+      "adv": "pokily"
     },
     {
       "default": "Poland",
@@ -56352,6 +57435,50 @@
       "adv": null
     },
     {
+      "default": "poof",
+      "verbSingular": "poof",
+      "verbPlural": "poofs",
+      "verbParticiple": "poofing",
+      "verbPast": "poofed",
+      "nounSingular": "poof",
+      "nounPlural": "poofs",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "Pooh",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "Pooh",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "pool",
+      "verbSingular": "pool",
+      "verbPlural": "pools",
+      "verbParticiple": "pooling",
+      "verbPast": "pooled",
+      "nounSingular": "pool",
+      "nounPlural": "pools",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "poon",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "poon",
+      "nounPlural": "poons",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "poop",
       "verbSingular": "poop",
       "verbPlural": "poops",
@@ -56635,6 +57762,17 @@
       "verbParticiple": null,
       "verbPast": null,
       "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "posing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "posing",
+      "verbPast": null,
+      "nounSingular": "posing",
       "nounPlural": null,
       "adj": null,
       "adv": null
@@ -60183,6 +61321,17 @@
       "adv": null
     },
     {
+      "default": "rating",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "rating",
+      "verbPast": null,
+      "nounSingular": "rating",
+      "nounPlural": "ratings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "ratio",
       "verbSingular": null,
       "verbPlural": null,
@@ -60253,6 +61402,17 @@
       "nounPlural": "ravens",
       "adj": "ravenous",
       "adv": "ravenously"
+    },
+    {
+      "default": "raving",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "raving",
+      "verbPast": null,
+      "nounSingular": "raving",
+      "nounPlural": "ravings",
+      "adj": "raving",
+      "adv": null
     },
     {
       "default": "Raymond",
@@ -63141,6 +64301,17 @@
       "adv": "ridiculously"
     },
     {
+      "default": "riding",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "riding",
+      "verbPast": null,
+      "nounSingular": "riding",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "rife",
       "verbSingular": null,
       "verbPlural": null,
@@ -63737,6 +64908,17 @@
       "nounSingular": "rope",
       "nounPlural": "ropes",
       "adj": "ropy",
+      "adv": null
+    },
+    {
+      "default": "roping",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "roping",
+      "verbPast": null,
+      "nounSingular": "roping",
+      "nounPlural": null,
+      "adj": null,
       "adv": null
     },
     {
@@ -65550,6 +66732,39 @@
       "adv": "safely"
     },
     {
+      "default": "seedy",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "seediness",
+      "nounPlural": "seedinesses",
+      "adj": "seedy",
+      "adv": "seedily"
+    },
+    {
+      "default": "seek",
+      "verbSingular": "seek",
+      "verbPlural": "seeks",
+      "verbParticiple": "seeking",
+      "verbPast": "sought",
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "seem",
+      "verbSingular": "seem",
+      "verbPlural": "seems",
+      "verbParticiple": "seeming",
+      "verbPast": "seemed",
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": "seemingly"
+    },
+    {
       "default": "seep",
       "verbSingular": "seep",
       "verbPlural": "seeps",
@@ -66914,6 +68129,17 @@
       "adv": null
     },
     {
+      "default": "siding",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "siding",
+      "verbPast": null,
+      "nounSingular": "siding",
+      "nounPlural": "sidings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Siemens",
       "verbSingular": null,
       "verbPlural": null,
@@ -67451,6 +68677,17 @@
       "adv": null
     },
     {
+      "default": "sizing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "sizing",
+      "verbPast": null,
+      "nounSingular": "sizing",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "skate",
       "verbSingular": "skate",
       "verbPlural": "skates",
@@ -67469,6 +68706,17 @@
       "verbPast": "skewed",
       "nounSingular": "skew",
       "nounPlural": "skews",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "skid",
+      "verbSingular": "skid",
+      "verbPlural": "skids",
+      "verbParticiple": "skidding",
+      "verbPast": "skidded",
+      "nounSingular": "skid",
+      "nounPlural": "skids",
       "adj": null,
       "adv": null
     },
@@ -67493,6 +68741,28 @@
       "nounPlural": null,
       "adj": "skillful",
       "adv": "skillfully"
+    },
+    {
+      "default": "skim",
+      "verbSingular": "skim",
+      "verbPlural": "skims",
+      "verbParticiple": "skimming",
+      "verbPast": "skimmed",
+      "nounSingular": "skim",
+      "nounPlural": "skims",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "skin",
+      "verbSingular": "skin",
+      "verbPlural": "skins",
+      "verbParticiple": "skinning",
+      "verbPast": "skinned",
+      "nounSingular": "skin",
+      "nounPlural": "skins",
+      "adj": "skinny",
+      "adv": null
     },
     {
       "default": "skip",
@@ -67738,6 +69008,17 @@
       "adv": null
     },
     {
+      "default": "slob",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "slob",
+      "nounPlural": "slobs",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "slog",
       "verbSingular": "slog",
       "verbPlural": "slogs",
@@ -67873,6 +69154,17 @@
       "nounSingular": "slum",
       "nounPlural": "slums",
       "adj": "slummy",
+      "adv": null
+    },
+    {
+      "default": "slur",
+      "verbSingular": "slur",
+      "verbPlural": "slurs",
+      "verbParticiple": "slurring",
+      "verbPast": "slurred",
+      "nounSingular": "slur",
+      "nounPlural": "slurs",
+      "adj": null,
       "adv": null
     },
     {
@@ -68381,6 +69673,21 @@
       "adv": null
     },
     {
+      "default": "soft",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "softness",
+      "nounPlural": "softnesses",
+      "adj": [
+        "soft",
+        "softer",
+        "softest"
+      ],
+      "adv": "softly"
+    },
+    {
       "default": "softball",
       "verbSingular": null,
       "verbPlural": null,
@@ -68425,6 +69732,17 @@
       "adv": null
     },
     {
+      "default": "sold",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": "sold",
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "soldier",
       "verbSingular": "soldier",
       "verbPlural": "soldiers",
@@ -68456,6 +69774,17 @@
       "nounPlural": null,
       "adj": "solid",
       "adv": "solidly"
+    },
+    {
+      "default": "solo",
+      "verbSingular": "solo",
+      "verbPlural": "solos",
+      "verbParticiple": "soloing",
+      "verbPast": "soloed",
+      "nounSingular": "solo",
+      "nounPlural": "solos",
+      "adj": "solo",
+      "adv": null
     },
     {
       "default": "Solomon",
@@ -72168,6 +73497,17 @@
       "adv": null
     },
     {
+      "default": "swat",
+      "verbSingular": "swat",
+      "verbPlural": "swats",
+      "verbParticiple": "swatting",
+      "verbPast": "swatted",
+      "nounSingular": "swat",
+      "nounPlural": "swats",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "sway",
       "verbSingular": "sway",
       "verbPlural": "sways",
@@ -72759,6 +74099,17 @@
       "verbPast": null,
       "nounSingular": "talisman",
       "nounPlural": "talismans",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "talk",
+      "verbSingular": "talk",
+      "verbPlural": "talks",
+      "verbParticiple": "talking",
+      "verbPast": "talked",
+      "nounSingular": "talk",
+      "nounPlural": "talks",
       "adj": null,
       "adv": null
     },
@@ -74608,6 +75959,17 @@
       "adv": "tidally"
     },
     {
+      "default": "tidy",
+      "verbSingular": "tidy",
+      "verbPlural": "tidies",
+      "verbParticiple": "tidying",
+      "verbPast": "tidied",
+      "nounSingular": "tidiness",
+      "nounPlural": "tidinesses",
+      "adj": "tidy",
+      "adv": "tidily"
+    },
+    {
       "default": "Tiffany",
       "verbSingular": null,
       "verbPlural": null,
@@ -74724,6 +76086,17 @@
       "adv": null
     },
     {
+      "default": "timing",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "timing",
+      "verbPast": null,
+      "nounSingular": "timing",
+      "nounPlural": "timings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Timothy",
       "verbSingular": null,
       "verbPlural": null,
@@ -74780,6 +76153,17 @@
       "nounSingular": "tire",
       "nounPlural": "tires",
       "adj": "tiresome",
+      "adv": null
+    },
+    {
+      "default": "tiring",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "tiring",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": "tiring",
       "adv": null
     },
     {
@@ -75037,6 +76421,17 @@
       "adv": null
     },
     {
+      "default": "tomb",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "tomb",
+      "nounPlural": "tombs",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "tome",
       "verbSingular": null,
       "verbPlural": null,
@@ -75223,6 +76618,17 @@
       "verbPast": null,
       "nounSingular": "topic",
       "nounPlural": "topics",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "tore",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": "tore",
+      "nounSingular": null,
+      "nounPlural": null,
       "adj": null,
       "adv": null
     },
@@ -76798,6 +78204,17 @@
       "adv": null
     },
     {
+      "default": "tuning",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "tuning",
+      "verbPast": null,
+      "nounSingular": "tuning",
+      "nounPlural": "tunings",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Tunisia",
       "verbSingular": "Tunisian",
       "verbPlural": "Tunisians",
@@ -76849,6 +78266,17 @@
       "verbPast": null,
       "nounSingular": "turkey",
       "nounPlural": "turkeys",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "turn",
+      "verbSingular": "turn",
+      "verbPlural": "turns",
+      "verbParticiple": "turning",
+      "verbPast": "turned",
+      "nounSingular": "turn",
+      "nounPlural": "turns",
       "adj": null,
       "adv": null
     },
@@ -78682,6 +80110,17 @@
       "adv": null
     },
     {
+      "default": "vent",
+      "verbSingular": "vent",
+      "verbPlural": "vents",
+      "verbParticiple": "venting",
+      "verbPast": "vented",
+      "nounSingular": "vent",
+      "nounPlural": "vents",
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "venture",
       "verbSingular": "venture",
       "verbPlural": "ventures",
@@ -79596,6 +81035,17 @@
       "adv": null
     },
     {
+      "default": "void",
+      "verbSingular": "void",
+      "verbPlural": "voids",
+      "verbParticiple": "voiding",
+      "verbPast": "voided",
+      "nounSingular": "void",
+      "nounPlural": "voids",
+      "adj": "void",
+      "adv": null
+    },
+    {
       "default": "VOIP",
       "verbSingular": null,
       "verbPlural": null,
@@ -79760,6 +81210,17 @@
       "adv": null
     },
     {
+      "default": "voting",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "voting",
+      "verbPast": null,
+      "nounSingular": "voting",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "voyeur",
       "verbSingular": null,
       "verbPlural": null,
@@ -79826,6 +81287,17 @@
       "adv": null
     },
     {
+      "default": "waging",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "waging",
+      "verbPast": null,
+      "nounSingular": null,
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "Wagner",
       "verbSingular": null,
       "verbPlural": null,
@@ -79844,6 +81316,17 @@
       "verbPast": "wailed",
       "nounSingular": "wail",
       "nounPlural": "wails",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "wain",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "wain",
+      "nounPlural": "wains",
       "adj": null,
       "adv": null
     },
@@ -79907,6 +81390,17 @@
       "nounSingular": "wake",
       "nounPlural": "wakes",
       "adj": null,
+      "adv": null
+    },
+    {
+      "default": "waking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "waking",
+      "verbPast": null,
+      "nounSingular": "waking",
+      "nounPlural": null,
+      "adj": "waking",
       "adv": null
     },
     {
@@ -81561,6 +83055,28 @@
       "adv": null
     },
     {
+      "default": "wiring",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "wiring",
+      "verbPast": null,
+      "nounSingular": "wiring",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "wiry",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "wiriness",
+      "nounPlural": "wirinesses",
+      "adj": "wiry",
+      "adv": "wirily"
+    },
+    {
       "default": "Wisconsin",
       "verbSingular": "Wisconsonian",
       "verbPlural": "Wisconsonians",
@@ -81697,6 +83213,17 @@
       "verbPast": "witnessed",
       "nounSingular": "witness",
       "nounPlural": "witnesses",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "wives",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": null,
+      "verbPast": null,
+      "nounSingular": "wife",
+      "nounPlural": "wives",
       "adj": null,
       "adv": null
     },
@@ -82385,6 +83912,17 @@
       "adv": null
     },
     {
+      "default": "yoking",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "yoking",
+      "verbPast": null,
+      "nounSingular": "yoking",
+      "nounPlural": null,
+      "adj": null,
+      "adv": null
+    },
+    {
       "default": "yolk",
       "verbSingular": "yolk",
       "verbPlural": "yolks",
@@ -82695,6 +84233,17 @@
       "verbPast": "zoned",
       "nounSingular": "zone",
       "nounPlural": "zones",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "zoning",
+      "verbSingular": null,
+      "verbPlural": null,
+      "verbParticiple": "zoning",
+      "verbPast": null,
+      "nounSingular": "zoning",
+      "nounPlural": null,
       "adj": null,
       "adv": null
     },

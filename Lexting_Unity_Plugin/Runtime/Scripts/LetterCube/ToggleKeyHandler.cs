@@ -12,6 +12,11 @@ namespace SpatialGestureText
         private const string ModifierKeysResourceRoot = "ModifierKeys";
 
         private CanvasGroup[] _groups;
+        private bool _stickyAlt;
+        private bool _stickyShift;
+        private bool _stickyCtrl;
+        private bool _caretOverlayShift;
+        private bool _caretOverlayCtrl;
 
         public enum ToggleKeyType
         { 
@@ -45,7 +50,28 @@ namespace SpatialGestureText
 
         public void ToggleVisibility(ToggleKeyType type, bool on)
         {
-            _groups[(int)type].alpha = (on) ? 1 : 0;
+            switch (type)
+            {
+                case ToggleKeyType.alt: _stickyAlt = on; break;
+                case ToggleKeyType.shift: _stickyShift = on; break;
+                case ToggleKeyType.ctrl: _stickyCtrl = on; break;
+            }
+            RefreshVisibility();
+        }
+
+        /// <summary>Transient SHIFT/CTRL badges during caret pinch-drag (does not toggle sticky hotkey modifiers).</summary>
+        public void SetCaretGestureOverlay(bool shift, bool ctrl)
+        {
+            _caretOverlayShift = shift;
+            _caretOverlayCtrl = ctrl;
+            RefreshVisibility();
+        }
+
+        private void RefreshVisibility()
+        {
+            _groups[(int)ToggleKeyType.alt].alpha = _stickyAlt ? 1 : 0;
+            _groups[(int)ToggleKeyType.shift].alpha = (_stickyShift || _caretOverlayShift) ? 1 : 0;
+            _groups[(int)ToggleKeyType.ctrl].alpha = (_stickyCtrl || _caretOverlayCtrl) ? 1 : 0;
         }
     }
 }

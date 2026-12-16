@@ -1,4 +1,5 @@
-﻿using SpatialGestureText.Hotkeys;
+﻿using SpatialGestureText;
+using SpatialGestureText.Hotkeys;
 using SpatialGestureText.Input;
 using SpatialGestureText.Interfaces;
 using SpatialGestureText.LetterCube;
@@ -89,8 +90,19 @@ namespace SpatialGestureText.TwoZoneCube
         private static int _insertDedupeFrame = -1;
         private static bool _insertDedupeRight;
         private static string _insertDedupeLetter;
+        private static int _releaseDedupeFrame = -1;
+        private static bool _releaseDedupeRight;
 
         private bool _isMatrixState => _currentHighlightedLetter.Equals("->Alpha") || _currentHighlightedLetter.Equals("->Numbers") || _currentHighlightedLetter.Equals("->Special");
+        /// <summary>Center-key quick tap / hotkey drag (shared across left/right subcontrollers).</summary>
+        private static bool _hotkeyQuickPressPending;
+        private static bool _hotkeyQuickPressPromoted;
+        private static bool _hotkeyQuickPressChord;
+        private static bool _hotkeyQuickPressHandIsRight;
+        private static int _hotkeyQuickPressArmedFrame = -1;
+        private static float _hotkeyQuickPressArmedTime = -1f;
+        /// <summary>Ignore a release that arrives with the grab. A real quick tap is still short, but not one tracking frame.</summary>
+        private const float HotkeyQuickPressMinHoldSeconds = 0.12f;
         #endregion private vars
 
         #region public vars
@@ -177,10 +189,12 @@ namespace SpatialGestureText.TwoZoneCube
                         }
                     }
                     
+                    RefreshHotkeyQuickPressChord(right);
+
                     if (Lexting.controllers.currentTrigger != null && current == HandGestureState.Insert)
                         InsertNewLetter(right, current, previous);
                     else if (CheckTwoCharacterSubmission(right, current, previous))
-                        HandleTwoCharacterSubmission();
+                        HandleTwoCharacterSubmission(right, current, previous);
                 },
                 (right, current, previous) => { /*rotation state changes*/ }
             );
@@ -219,6 +233,7 @@ namespace SpatialGestureText.TwoZoneCube
                 }
 
                 SelectTriggerByIndex(right, (right) ? currentRightTriggerIndex : currentLeftTriggerIndex);
+                PromoteHotkeyQuickPressIfDragged();
             });
 
             // Is the cursor outside its cube entirely?
@@ -309,6 +324,8 @@ namespace SpatialGestureText.TwoZoneCube
         /// <param name="currentDragHandler">the drag handler of the hand that's inserting the letter</param>
         private void InsertNewLetter(bool right, HandGestureState current, HandGestureState previous)
         {
+            if (LextingCaretGestureController.SuppressesCubeLetterInsert(right))
+                return;
             if (Lexting.finalizer.isSpatialListActive) return;
 
             var tutorial = TutorialManager.Instance;
@@ -331,10 +348,16 @@ namespace SpatialGestureText.TwoZoneCube
                 Lexting.hotkeys.CycleMatrix();
             else if (_currentHighlightedLetter.Equals("[ENTER]"))
                 Lexting.printer.Enter();
-            else if (_currentHighlightedLetter.Equals("HotKey"))
-                Lexting.hotkeys.ActivateHotkeySelector(right, _currentDragLineVisualizer);
+            else if (TryArmCenterHotkeyGrab(right))
+            {
+                // Center relax: arm quick tap (space on release only) or hotkey drag when the other fist is already closed.
+            }
             else
             {
+                var trigger = Lexting.controllers?.currentTrigger as TwoZoneTrigger;
+                // Center is hotkey / caps / matrix / enter. Never type its label on the grab.
+                if (trigger != null && (trigger.IsHotkey || trigger.IsCenter))
+                    return;
                 //Debug.Log($"TwoZoneCubeController - InsertNewLetter {_currentHighlightedLetter} " +
                 //    $"L rot state: {Lexting.lhRotState} R rot state: {Lexting.rhRotState}");
                 if (Lexting.printer.isActive)
@@ -351,11 +374,156 @@ namespace SpatialGestureText.TwoZoneCube
             Lexting.controllers.currentTrigger?.Bump(() => { });
         }
 
-        private void HandleTwoCharacterSubmission()
+        private void HandleTwoCharacterSubmission(bool right, HandGestureState current, HandGestureState previous)
         {
+            // Same triple listener as letter insert. Without this, a center-key tap ran
+            // ExecuteHotkey("HotKey") three times and wrote three spaces.
+            if (Time.frameCount == _releaseDedupeFrame && _releaseDedupeRight == _right)
+            {
+                ClearHotkeyQuickPressState();
+                return;
+            }
+            _releaseDedupeFrame = Time.frameCount;
+            _releaseDedupeRight = _right;
+
+            if (!IsReleaseTransition(current, previous))
+                return;
+
+            if (!OwnsDualHandHotkeyRelease())
+                return;
+
             TwoZoneGrabState.Clear();
-            if (Lexting.hotkeys.isHotkeyAvailable)
-                Lexting.hotkeys.ExecuteHotkey(_currentHighlightedLetter);
+            try
+            {
+                // A dragged hotkey wins. A center quick-tap space is only the release of a fist that stayed on center.
+                if (Lexting.hotkeys != null && Lexting.hotkeys.isHotkeyAvailable)
+                    Lexting.hotkeys.ExecuteHotkey(_currentHighlightedLetter ?? "");
+                else if (ShouldInsertHotkeyQuickPressSpace(current, previous, right))
+                    Lexting.printer.InsertSpace();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            ClearHotkeyQuickPressState();
+        }
+
+        private static bool IsReleaseTransition(HandGestureState current, HandGestureState previous) =>
+            previous == HandGestureState.Insert && current != HandGestureState.Insert;
+
+        private bool TryArmCenterHotkeyGrab(bool right)
+        {
+            var trigger = Lexting.controllers?.currentTrigger as TwoZoneTrigger;
+            bool centerHotkey = trigger != null && trigger.IsHotkey
+                || string.Equals(_currentHighlightedLetter, "HotKey", StringComparison.Ordinal);
+            if (!centerHotkey)
+                return false;
+            ArmHotkeyQuickPress(right);
+            if (_hotkeyQuickPressChord)
+                BeginHotkeySelectorFromCenter(right);
+            return true;
+        }
+
+        private static void ArmHotkeyQuickPress(bool right)
+        {
+            _hotkeyQuickPressPending = true;
+            _hotkeyQuickPressPromoted = false;
+            _hotkeyQuickPressHandIsRight = right;
+            _hotkeyQuickPressChord = Lexting.handState(!right) == HandGestureState.Insert;
+            _hotkeyQuickPressArmedFrame = Time.frameCount;
+            _hotkeyQuickPressArmedTime = Time.unscaledTime;
+            Lexting.hotkeys?.DisarmHotkeySelector();
+        }
+
+        private static void BeginHotkeySelectorFromCenter(bool right)
+        {
+            if (_hotkeyQuickPressHandIsRight != right)
+                return;
+            _hotkeyQuickPressPromoted = true;
+            _hotkeyQuickPressPending = false;
+            var line = Lexting.line(right);
+            if (line == null || Lexting.hotkeys == null)
+                return;
+            int idx = right ? currentRightTriggerIndex : currentLeftTriggerIndex;
+            if (idx < 0)
+                idx = 8;
+            line.BeginTracingFromHotkey(idx);
+            Lexting.hotkeys.ActivateHotkeySelector(right, line);
+        }
+
+        private static void RefreshHotkeyQuickPressChord(bool right)
+        {
+            if (!_hotkeyQuickPressPending || _hotkeyQuickPressPromoted)
+                return;
+            if (right == _hotkeyQuickPressHandIsRight)
+                return;
+            if (Lexting.handState(right) != HandGestureState.Insert)
+                return;
+            _hotkeyQuickPressChord = true;
+            // Second fist closed for a dual-hand hotkey — arm the selector on the center hand, not a space.
+            BeginHotkeySelectorFromCenter(_hotkeyQuickPressHandIsRight);
+        }
+
+        private bool OwnsDualHandHotkeyRelease()
+        {
+            if (_hotkeyQuickPressPending && !_hotkeyQuickPressPromoted)
+                return _hotkeyQuickPressHandIsRight == _right;
+            if (Lexting.hotkeys != null && Lexting.hotkeys.isHotkeyAvailable)
+                return Lexting.hotkeys.SelectorHandIsRight == _right;
+            return true;
+        }
+
+        private static bool ShouldInsertHotkeyQuickPressSpace(
+            HandGestureState current, HandGestureState previous, bool right)
+        {
+            if (!_hotkeyQuickPressPending
+                || _hotkeyQuickPressPromoted
+                || _hotkeyQuickPressChord
+                || _hotkeyQuickPressHandIsRight != right
+                || !IsReleaseTransition(current, previous)
+                || Time.frameCount <= _hotkeyQuickPressArmedFrame
+                || _hotkeyQuickPressArmedTime < 0f
+                || Time.unscaledTime - _hotkeyQuickPressArmedTime < HotkeyQuickPressMinHoldSeconds)
+                return false;
+            // Still on the center key. Leaving it is a hotkey drag, even if the selector did not arm.
+            int zone = right ? currentRightTriggerIndex : currentLeftTriggerIndex;
+            if (zone != 8)
+                return false;
+            var hands = OpenXRHandInput.Instance;
+            if (hands != null && !hands.IsHandClearlyOpen(right))
+                return false;
+            return true;
+        }
+
+        private static void ClearHotkeyQuickPressState()
+        {
+            _hotkeyQuickPressPending = false;
+            _hotkeyQuickPressPromoted = false;
+            _hotkeyQuickPressChord = false;
+            _hotkeyQuickPressArmedTime = -1f;
+        }
+
+        /// <summary>
+        /// The center-key hold has moved onto a letter zone. That is a hotkey drag, not a space.
+        /// </summary>
+        private void PromoteHotkeyQuickPressIfDragged()
+        {
+            if (!_hotkeyQuickPressPending || _hotkeyQuickPressHandIsRight != _right)
+                return;
+            try
+            {
+                if (Lexting.handState(_right) != HandGestureState.Insert)
+                    return;
+                if (currentTriggerIndex == 8)
+                    return;
+
+                BeginHotkeySelectorFromCenter(_right);
+            }
+            catch (Exception e)
+            {
+                // This runs inside the hover subscription. A throw here used to drop every later hover for this hand.
+                Debug.LogException(e);
+            }
         }
         private bool CheckFourLetterActivation(bool right, HandGestureState newState, HandGestureState previousState)
         {
@@ -379,10 +547,11 @@ namespace SpatialGestureText.TwoZoneCube
 
         private bool CheckTwoCharacterSubmission(bool right, HandGestureState newState, HandGestureState previousState)
         {
-            return previousState == HandGestureState.Insert &&
+            return newState != HandGestureState.Insert &&
+                    previousState == HandGestureState.Insert &&
                     Lexting.lhState != HandGestureState.Insert &&
                     Lexting.rhState != HandGestureState.Insert &&
-                    !Lexting.assembler.isWordAssemblyActive;           
+                    !Lexting.assembler.isWordAssemblyActive;
         }
 
         private bool CheckAssemblyCancellation()

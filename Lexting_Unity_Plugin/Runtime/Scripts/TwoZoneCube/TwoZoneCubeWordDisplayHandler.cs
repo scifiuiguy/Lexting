@@ -19,6 +19,7 @@ namespace SpatialGestureText.TwoZoneCube
 		#region private vars
 		Vector3 startingPosition;
 		Vector3 startingOffset;
+		private static readonly List<TwoZoneCubeWordDisplayHandler> LiveDisplays = new List<TwoZoneCubeWordDisplayHandler>();
 		#endregion private vars
 		#endregion vars
 		
@@ -52,6 +53,37 @@ namespace SpatialGestureText.TwoZoneCube
 			Lexting.finalizer.transform.ObserveEveryValueChanged(x => x.position).Subscribe(newPos=>startingPosition = newPos + 0.1f*Vector3.up);
 		}
 		#endregion init
+
+		private void OnEnable()
+		{
+			if (!LiveDisplays.Contains(this))
+				LiveDisplays.Add(this);
+		}
+
+		private void OnDisable()
+		{
+			LiveDisplays.Remove(this);
+		}
+
+		/// <summary>
+		/// Shows <paramref name="label"/> in the word-mode preview and floats it up, same as a submitted word.
+		/// </summary>
+		public static void ShowSubmittedLabel(string label)
+		{
+			if (string.IsNullOrEmpty(label))
+				return;
+			for (int i = 0; i < LiveDisplays.Count; i++)
+				LiveDisplays[i].PlaySubmittedLabel(label);
+		}
+
+		private void PlaySubmittedLabel(string label)
+		{
+			if (currentWordDisplay == null)
+				return;
+			currentWordDisplay.text = label;
+			transform.position = startingPosition;
+			AnimateDisplayOnWordSubmission();
+		}
 
 		private void AnimateDisplayOnWordSubmission()
         {

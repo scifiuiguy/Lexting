@@ -28,7 +28,8 @@ namespace SpatialGestureText.Hotkeys
 		/// </summary>
 		public bool isHotkeyAvailable;
 
-
+		/// <summary>Hand that began the current hotkey drag (dual release should commit on this subcontroller only).</summary>
+		public bool SelectorHandIsRight => _currentSelectorIsRight;
 
 		/// <summary>
 		/// This event invokes true just before the ExecuteHotkey method, or it invokes false if the hands failed
@@ -217,12 +218,7 @@ namespace SpatialGestureText.Hotkeys
                 (right, current, previous) =>
                 {
 					if (!isHotkeyAvailable || _currentSelectorIsRight != right) return;
-
-					_currentDisplayTarget = (_o.altSolo) ? _hotkeyAltNames
-						: (_o.shiftSolo) ? _hotkeyShiftNames
-						: (_o.ctrlSolo) ? _hotkeyCtrlNames : _hotkeyNames;
-					_hotkeyNameDisplay.text =
-						_currentDisplayTarget[_currentSelectorIndex][(int)Lexting.rotState(right)];
+					ShowHotkeyName(_currentSelectorIndex, (int)Lexting.rotState(right));
 				});
         }
 
@@ -268,9 +264,14 @@ namespace SpatialGestureText.Hotkeys
         public void ExecuteHotkey(string letter)
 		{
 			//Debug.Log($"LextingHotkeyManager - ExecuteHotkey - letter: {letter}");
-			_hotkeyNameDisplay.BumpScale(0.9f);
-			_hotkeyNameDisplay.BumpDown(0.02f, 0.2f);
+			if (string.IsNullOrEmpty(letter) || _o == null)
+				return;
+			_hotkeyNameDisplay?.BumpScale(0.9f);
+			_hotkeyNameDisplay?.BumpDown(0.02f, 0.2f);
 
+			// A miss used to leave the previous action in place, so the next unmapped key
+			// repeated the last one (a center-key space).
+			_hotKeyAction = null;
 			try {
 				if (_o.altSolo)
 					_hotKeyAction = letter switch
@@ -289,21 +290,25 @@ namespace SpatialGestureText.Hotkeys
 						_ => throw new NotImplementedException()
 					};
 				else _hotKeyAction = letter switch { // default
-					" "=>null, "x"=>null, "z"=>null, "c"=>_o.BackWord, "o"=>_o.BackSpace, 
+					" "=>null, "HotKey"=>null, "x"=>null, "z"=>null, "c"=>_o.BackWord, "o"=>_o.BackSpace, 
 					"r"=>_o.Delete, "m"=>_o.CapitalizeNextLetter, "Caps_1st" => _o.Enter, "[ENTER]" => _o.Enter,
 					"->Numbers" => _o.Escape, "->Special" => _o.Escape, "->Alpha" => _o.Escape,
 					"s"=>_o.Undo, "w"=>_o.Redo, "a"=>_o.Tab,
 					"e"=>_o.AltTab, "y"=>_o.AltShiftTab, "g"=>_o.ToggleAlt, "i"=>_o.ToggleShift, "k"=>_o.ToggleCtrl,
 					"t"=>_o.Copy, "b"=>_o.Paste, "h"=>_o.Cut, "n"=>_o.ToggleBold, "l"=>_o.ToggleItalics, 
-					"j" => _o.ToggleUnderline, "u" => _o.MoveCursor, "p" => _o.DragCursor, "q" => _o.DragWordHighlight,
+					"j" => _o.ToggleUnderline, "u" => null, "p" => null, "q" => null,
 					"d" => _o.SelectAll, "v"=>LaunchMouse, "f"=>LaunchMacros, _ => throw new NotImplementedException()
 				};
 			}
-			catch (NotImplementedException e)
-			{ 
-			
+			catch (Exception e)
+			{
+				_hotKeyAction = null;
+				if (!(e is NotImplementedException))
+					Debug.LogException(e);
 			}
 			
+			if (_hotKeyAction != null)
+				TwoZoneCubeWordDisplayHandler.ShowSubmittedLabel(_hotkeyNameDisplay != null ? _hotkeyNameDisplay.text : "");
 			_hotKeyAction?.I();
 		}
 
@@ -395,26 +400,63 @@ namespace SpatialGestureText.Hotkeys
 		/// hotkey manager can display the hotkey available at that index.
 		/// </summary>
 		/// <param name="line"></param>
+		/// <summary>Clears a prior hotkey drag so a new center grab is not treated as an immediate release.</summary>
+		public void DisarmHotkeySelector()
+		{
+			_dragLoop?.Dispose();
+			_dragLoop = null;
+			isHotkeyAvailable = false;
+			ToggleHotKeyVisibility(false);
+		}
+
 		public void ActivateHotkeySelector(bool right, CubeDragLineVisualizer line)
 		{
+			if (line == null)
+				return;
+			_dragLoop?.Dispose();
+			_dragLoop = null;
 			RefreshSelector(right, line.currentTwoZoneIndex);
+			ShowHotkeyName(line.currentTwoZoneIndex);
 			
 			_dragLoop = line.ObserveEveryValueChanged(x => x.currentTwoZoneIndex).Subscribe(index => {
-				if (index >= 9) return;
-				RefreshSelector(right, line.currentTwoZoneIndex);
-				_currentDisplayTarget = (_o.altSolo) ? _hotkeyAltNames
-						: (_o.shiftSolo) ? _hotkeyShiftNames
-						: (_o.ctrlSolo) ? _hotkeyCtrlNames : _hotkeyNames;
-				_hotkeyNameDisplay.text = _currentDisplayTarget[index][(int)Lexting.lhRotState];
-				ToggleHotKeyVisibility(true);
-				isHotkeyAvailable = true;
+				RefreshSelector(right, index);
+				ShowHotkeyName(index);
 			});
-			this.WaitF(2,()=>this.Wait(() => !line.isLineTracingActive, () => 
+			this.WaitF(2,()=>this.Wait(() => line == null || !line.isLineTracingActive, () => 
 			{
 				ToggleHotKeyVisibility(false);
 				isHotkeyAvailable = false;
-				_dragLoop.Dispose();
+				_dragLoop?.Dispose();
+				_dragLoop = null;
 			}));
+		}
+
+		private void ShowHotkeyName(int index)
+		{
+			// Drag labels still follow the left-hand pose, matching the previous selector.
+			ShowHotkeyName(index, (int)Lexting.lhRotState);
+		}
+
+		/// <summary>
+		/// Name rows are relax/pronate/supinate only. Center index 8 is not a dragged hotkey.
+		/// A bad index or palm-forward used to throw out of the grab release and kill that hand.
+		/// </summary>
+		private void ShowHotkeyName(int index, int rot)
+		{
+			if (_o == null || _hotkeyNameDisplay == null)
+				return;
+			if (index < 0 || index >= 8)
+				return;
+			if (rot < 0 || rot > 2)
+				rot = 0;
+			_currentDisplayTarget = (_o.altSolo) ? _hotkeyAltNames
+					: (_o.shiftSolo) ? _hotkeyShiftNames
+					: (_o.ctrlSolo) ? _hotkeyCtrlNames : _hotkeyNames;
+			if (index >= _currentDisplayTarget.Length || rot >= _currentDisplayTarget[index].Length)
+				return;
+			isHotkeyAvailable = true;
+			_hotkeyNameDisplay.text = _currentDisplayTarget[index][rot];
+			ToggleHotKeyVisibility(true);
 		}
 
 		private void RefreshSelector(bool right, int index)

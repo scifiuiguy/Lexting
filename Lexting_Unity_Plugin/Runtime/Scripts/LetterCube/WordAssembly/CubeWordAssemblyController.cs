@@ -121,9 +121,16 @@ namespace SpatialGestureText.LetterCube
 
             if (on)
             {
-                LextingController.Instance.currentRightTrigger.SetStartingIndex(true);
+                // A center-key tap used to start this line before the trigger was assigned.
+                var trigger = LextingController.Instance != null ? LextingController.Instance.currentRightTrigger : null;
+                if (trigger == null)
+                    return;
+                trigger.SetStartingIndex(true);
                 if (_leftDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
+                {
                     isWordAssemblyActive = true;
+                    Lexting.printer.OnWordAssemblyBegan();
+                }
             }
         }
 
@@ -138,9 +145,15 @@ namespace SpatialGestureText.LetterCube
             if (on)
             {
                 // Must set on the tracing hand's trigger; was wrongly using currentRightTrigger (QA-M3-050).
-                LextingController.Instance.currentLeftTrigger.SetStartingIndex(false);
+                var trigger = LextingController.Instance != null ? LextingController.Instance.currentLeftTrigger : null;
+                if (trigger == null)
+                    return;
+                trigger.SetStartingIndex(false);
                 if (_rightDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
+                {
                     isWordAssemblyActive = true;
+                    Lexting.printer.OnWordAssemblyBegan();
+                }
             }
         }
 
@@ -333,6 +346,10 @@ namespace SpatialGestureText.LetterCube
             isWordAssemblyActive = false;
             isWordScrollActive = false;
             Lexting.finalizer.ShowList(false);
+            // Caret sits on the following word, or at the end when this word was the last.
+            // Drop any pinch that the releasing grab still looks like, so it cannot drag the caret to 0.
+            SpatialGestureText.LextingCaretGestureController.Instance?.CancelDragAfterWordCommit();
+            Lexting.printer.PlaceCaretAfterWordMode();
             if (_leadingController != null)
                 _leadingController.ToggleCharDisplay(true);
             timeSinceListDisplayBegan = 0;
@@ -721,7 +738,7 @@ namespace SpatialGestureText.LetterCube
             //        $"{Lexting.printer.CurrentOutputValue.Substring(Lexting.printer.CurrentOutputValue.Length - 1)} " +
             //        $"with {TwoZoneGrabState.compSingle(right).Substring(1)}");
             //else LogOutputReceiver.Instance.Log("Assembler RefreshSingleHandReplacesSecondLetter failed to replace output: output is empty");
-            Lexting.printer.BackSpace();
+            Lexting.printer.RemoveLastTypedCharacterForAssembly();
             TwoZoneGrabState.currentReloaded = false;
             Lexting.printer.AppendOutputs(TwoZoneGrabState.compSingle(right).Substring(1), false);
             TwoZoneGrabState.OnGrabStateChanged?.I();
@@ -733,7 +750,7 @@ namespace SpatialGestureText.LetterCube
             //    LogOutputReceiver.Instance.Log($"Assembler RefreshHandReturnToStart about to remove " +
             //        $"{Lexting.printer.CurrentOutputValue.Substring(Lexting.printer.CurrentOutputValue.Length - 1)}");
             //else LogOutputReceiver.Instance.Log("Assembler RefreshSingleHandReplacesSecondLetter failed to replace output: output is empty");
-            Lexting.printer.BackSpace();
+            Lexting.printer.RemoveLastTypedCharacterForAssembly();
             TwoZoneGrabState.returnedThisFrame = false;
             TwoZoneGrabState.OnGrabStateChanged?.I();
         }

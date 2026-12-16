@@ -146,14 +146,23 @@ namespace SpatialGestureText.Input
         private bool _palmMiddleLess(bool right) => _palm2MiddleTipDistance(right) < _grabMagnitudeThreshold;
 
         /// <summary>
-        /// The conditions that will trigger a grab event
+        /// Letter grab: all inline fingers close to palm (not middle–thumb caret pinch alone).
         /// </summary>
-        private bool _grabConditions(bool right) => _palmMiddleLess(right);
+        private bool _grabConditions(bool right) => IsLetterGrabFourFingerCurl(right);
 
         /// <summary>
-        /// the conditions that will trigger a release event
+        /// Fist has opened. A 12 cm all-finger check never passed on Quest (a fingertip stays inside
+        /// that radius), so the hand remained Insert and tutorial typing and Skip never saw a release.
+        /// Release is the letter-grab curl ending, held for a few frames so one tracking blip does not
+        /// end the grab. Center-key space is decided separately and only for a quick tap.
         /// </summary>
-        private bool _releaseConditions(bool right) => !_palmMiddleLess(right);
+        private bool _releaseConditions(bool right) => !IsLetterGrabFourFingerCurl(right);
+
+        private const int GrabReleaseConfirmFrames = 3;
+        private IDisposable _releaseWatchRight;
+        private IDisposable _releaseWatchLeft;
+        private int _releaseStableFramesRight;
+        private int _releaseStableFramesLeft;
 
         /// <summary>
         /// the threshold between which a middle finger closing toward its palm will trigger the grab event
@@ -293,8 +302,14 @@ namespace SpatialGestureText.Input
 
         private Transform _rightRingTip;
         private Transform _leftRingTip;
+        private Transform _rightLittleTip;
+        private Transform _leftLittleTip;
         private Transform _rightThumbProximal;
         private Transform _leftThumbProximal;
+
+        /// <summary>Fallback when pinky/ring tips are not bound (editor placeholders).</summary>
+        /// <summary>Real thumb–middle contact. 9.5cm stayed true after a release and the drag never ended.</summary>
+        private const float JointSecondaryMiddlePinchMax = 0.035f;
 
         private bool _rightPopGunLatched;
         private bool _leftPopGunLatched;
@@ -543,6 +558,8 @@ namespace SpatialGestureText.Input
             _leftThumbProximal = BoneTransform(_leftSkeleton, BoneId.Hand_Thumb0);
             _rightRingTip = BoneTransform(_rightSkeleton, BoneId.Hand_RingTip);
             _leftRingTip = BoneTransform(_leftSkeleton, BoneId.Hand_RingTip);
+            _rightLittleTip = BoneTransform(_rightSkeleton, BoneId.Hand_PinkyTip);
+            _leftLittleTip = BoneTransform(_leftSkeleton, BoneId.Hand_PinkyTip);
 
             return Lexting.input.rightHand.indexTip.Ready() && Lexting.input.leftHand.indexTip.Ready();
         }
@@ -626,6 +643,8 @@ namespace SpatialGestureText.Input
                 ?? XrHandVisualizerUtility.TryGetJoint(_leftXRHandSkeleton, XRHandJointID.ThumbMetacarpal);
             _rightRingTip = XrHandVisualizerUtility.TryGetJoint(_rightXRHandSkeleton, XRHandJointID.RingTip);
             _leftRingTip = XrHandVisualizerUtility.TryGetJoint(_leftXRHandSkeleton, XRHandJointID.RingTip);
+            _rightLittleTip = XrHandVisualizerUtility.TryGetJoint(_rightXRHandSkeleton, XRHandJointID.LittleTip);
+            _leftLittleTip = XrHandVisualizerUtility.TryGetJoint(_leftXRHandSkeleton, XRHandJointID.LittleTip);
 
             return Lexting.input.rightHand.palm.Ready() && Lexting.input.leftHand.palm.Ready()
                 && Lexting.input.rightHand.indexTip.Ready() && Lexting.input.leftHand.indexTip.Ready()
@@ -674,6 +693,111 @@ namespace SpatialGestureText.Input
             InitTutorialPopGunCheck();
         }
 
+        private Transform RingTip(bool right) => right ? _rightRingTip : _leftRingTip;
+
+        private Transform LittleTip(bool right) => right ? _rightLittleTip : _leftLittleTip;
+
+        private float FingertipToPalmDistance(bool right, Transform tip)
+        {
+            if (tip == null || !tip.Ready() || !_palm(right).Ready())
+                return float.PositiveInfinity;
+            return Vector3.Distance(tip.position, _palm(right).position);
+        }
+
+        private bool FingertipNearPalm(bool right, Transform tip) =>
+            FingertipToPalmDistance(right, tip) < _grabMagnitudeThreshold;
+
+        /// <summary>True when the letter-grab curl has ended. Matches <see cref="_releaseConditions"/>.</summary>
+        public bool IsHandClearlyOpen(bool right) => !IsLetterGrabFourFingerCurl(right);
+
+        /// <summary>True when index–middle–ring–pinky are all curled toward the palm (Quest letter grab).</summary>
+        public bool IsLetterGrabFourFingerCurl(bool right)
+        {
+            var hand = Lexting.input.hand(right);
+            if (!hand.indexTip.Ready() || !hand.middleTip.Ready() || !_palm(right).Ready()
+                || !RingTip(right).Ready() || !LittleTip(right).Ready())
+            {
+                // A dropped ring or pinky used to treat middle-near-palm as a letter grab.
+                // That pose is the caret pinch, so the tap inserted a letter and the arrow never ran.
+                if (IsMiddleThumbPinchRaw(right))
+                    return false;
+                return _palmMiddleLess(right);
+            }
+            return FingertipNearPalm(right, hand.indexTip)
+                && FingertipNearPalm(right, hand.middleTip)
+                && FingertipNearPalm(right, RingTip(right))
+                && FingertipNearPalm(right, LittleTip(right));
+        }
+
+        /// <summary>Middle–thumb pinch without consulting letter-grab, so the two checks cannot recurse.</summary>
+        private bool IsMiddleThumbPinchRaw(bool right)
+        {
+#if LEXTING_FOUND_OCULUS_SDK
+            if (right ? _rightHandState == null : _leftHandState == null)
+                TryRefreshOvrHandStateRefs();
+            var ovr = right ? _rightHandState : _leftHandState;
+            if (ovr != null && ovr.IsTracked)
+            {
+                if (!TryReadOvrMiddlePinch(ovr))
+                    return false;
+                return JointFallbackSecondaryMiddlePinch(right);
+            }
+#endif
+            return JointFallbackSecondaryMiddlePinch(right);
+        }
+
+        /// <summary>README secondary-pinch: OVR middle–thumb pinch when not in a full letter grab.</summary>
+        public bool IsSecondaryMiddlePinchForCaret(bool right)
+        {
+            if (IsLetterGrabFourFingerCurl(right))
+                return false;
+            if (Lexting.handState(right) == HandGestureState.Insert)
+                return false;
+#if LEXTING_FOUND_OCULUS_SDK
+            if (right ? _rightHandState == null : _leftHandState == null)
+                TryRefreshOvrHandStateRefs();
+            var ovr = right ? _rightHandState : _leftHandState;
+            if (ovr != null && ovr.IsTracked)
+            {
+                // OVR false must end the pinch. Joint distance alone stays true after release
+                // (resting thumb–middle is often still inside the pinch radius) and the drag never stops.
+                if (!TryReadOvrMiddlePinch(ovr))
+                    return false;
+                return JointFallbackSecondaryMiddlePinch(right);
+            }
+#endif
+            return JointFallbackSecondaryMiddlePinch(right);
+        }
+
+#if LEXTING_FOUND_OCULUS_SDK
+        private void TryRefreshOvrHandStateRefs()
+        {
+            if (Lexting.input?.rightHand.wrist != null && _rightHandState == null)
+                _rightHandState = Lexting.input.rightHand.wrist.GetComponentInChildren<OVRHand>();
+            if (Lexting.input?.leftHand.wrist != null && _leftHandState == null)
+                _leftHandState = Lexting.input.leftHand.wrist.GetComponentInChildren<OVRHand>();
+        }
+#endif
+
+#if LEXTING_FOUND_OCULUS_SDK
+        private static bool TryReadOvrMiddlePinch(OVRHand hand)
+        {
+            if (hand == null || !hand.IsTracked)
+                return false;
+            if (hand.HandConfidence != TrackingConfidence.High)
+                return false;
+            return hand.GetFingerIsPinching(HandFinger.Middle);
+        }
+#endif
+
+        private static bool JointFallbackSecondaryMiddlePinch(bool right)
+        {
+            var hand = Lexting.input.hand(right);
+            if (!hand.middleTip.Ready() || !hand.thumbTip.Ready())
+                return false;
+            return Vector3.Distance(hand.middleTip.position, hand.thumbTip.position) <= JointSecondaryMiddlePinchMax;
+        }
+
 #if !UNITY_STANDALONE
         private void InitTutorialPopGunCheck()
         {
@@ -681,8 +805,6 @@ namespace SpatialGestureText.Input
                 () => PopGunNodesReady(true) && PopGunNodesReady(false),
                 () => this.UpdateAsObservable().Subscribe(_ => RunTutorialPopGunFrame()).AddTo(this));
         }
-
-        private Transform RingTip(bool right) => right ? _rightRingTip : _leftRingTip;
 
         private Transform ThumbProximal(bool right) => right ? _rightThumbProximal : _leftThumbProximal;
 
@@ -1285,15 +1407,89 @@ namespace SpatialGestureText.Input
         private void TriggerGrab(bool right)
         {
             grabLogLoopRight?.Dispose();
+            CancelReleaseWatch(right);
             //Debug.Log($"QuestHandInput triggered {((right) ? "right" : "left")} hand grab.");
-            IndexStateChanged(true, right);
-            this.Wait(() => _releaseConditions(right), () => TriggerRelease(right));
+            try
+            {
+                IndexStateChanged(true, right);
+            }
+            catch (Exception e)
+            {
+                // UnityEvent does not catch per listener. A throw here used to skip the release
+                // Wait below, so this hand stayed grabbed and never accepted another fist.
+                Debug.LogException(e);
+            }
+            BeginReleaseWatch(right);
+        }
+
+        /// <summary>
+        /// A one-frame curl drop used to call <see cref="TriggerRelease"/> during the grab.
+        /// Center quick-press space runs on that release, so the space landed as the fist closed.
+        /// </summary>
+        private void BeginReleaseWatch(bool right)
+        {
+            SetReleaseStableFrames(right, 0);
+            IDisposable watch = null;
+            watch = this.UpdateAsObservable().Subscribe(_ =>
+            {
+                if (!_releaseConditions(right))
+                {
+                    SetReleaseStableFrames(right, 0);
+                    return;
+                }
+                if (BumpReleaseStableFrames(right) < GrabReleaseConfirmFrames)
+                    return;
+                watch?.Dispose();
+                if (right) _releaseWatchRight = null;
+                else _releaseWatchLeft = null;
+                TriggerRelease(right);
+            });
+            if (right) _releaseWatchRight = watch;
+            else _releaseWatchLeft = watch;
+        }
+
+        private void CancelReleaseWatch(bool right)
+        {
+            if (right)
+            {
+                _releaseWatchRight?.Dispose();
+                _releaseWatchRight = null;
+                _releaseStableFramesRight = 0;
+            }
+            else
+            {
+                _releaseWatchLeft?.Dispose();
+                _releaseWatchLeft = null;
+                _releaseStableFramesLeft = 0;
+            }
+        }
+
+        private void SetReleaseStableFrames(bool right, int frames)
+        {
+            if (right) _releaseStableFramesRight = frames;
+            else _releaseStableFramesLeft = frames;
+        }
+
+        private int BumpReleaseStableFrames(bool right)
+        {
+            if (right) return ++_releaseStableFramesRight;
+            return ++_releaseStableFramesLeft;
         }
 
         private void TriggerRelease(bool right)
         {
+            CancelReleaseWatch(right);
             //Debug.Log($"QuestHandInput triggered {((right) ? "right" : "left")} hand release");
-            IndexStateChanged(false, right);
+            try
+            {
+                IndexStateChanged(false, right);
+            }
+            catch (Exception e)
+            {
+                // Build 155: one right-hand center-key space, then that hand never grabbed again.
+                // The space was written inside this invoke; the throw skipped the grab Wait.
+                Debug.LogException(e);
+            }
             this.Wait(() => _grabConditions(right), () => TriggerGrab(right));
         }
 

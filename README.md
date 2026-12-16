@@ -127,7 +127,7 @@ The elbows should always be near the ribs, but not tucked or pressed into the bo
 <details>
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Starting Pose</span></summary>
 
-The starting pose is elbows completely neutral, and the elbows are never meant to move more than three inches forward or three inches back during Lexting use, for a total z-depth range of 6". Neutral elbow should put cursors directly into the center core of each hande node in the UI. If not, then the UI or the body needs to adjust. The default body-relative position of the UI will be customizable to suit each user's preferences in a future version of Lexting, but for now the body offset is globally set per-application. The elbow never moves laterally away from the ribs, only forward and backward. Lateral elbow motion flexes the deltoid (shoulder cap) for absolutely no reason.
+The starting pose is elbows completely neutral, and the elbows are never meant to move more than three inches forward or three inches back during Lexting use, for a total z-depth range of 6". Neutral elbow should put cursors directly into the center core of each hand node in the UI. If not, then the UI or the body needs to adjust. The default body-relative position of the UI will be customizable to suit each user's preferences in a future version of Lexting, but for now the body offset is globally set per-application. The elbow never moves laterally away from the ribs, only forward and backward. Lateral elbow motion flexes the deltoid (shoulder cap) for absolutely no reason.
 
 </details>
 
@@ -148,7 +148,7 @@ Before trying to type, release all finger tension. The fingers will curl slightl
 <details>
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Grab - Like Catching Butterflies</span></summary>
 
-The grab gesture may seem like more work that an index-to-thumb pinch, but actually grab is cognitively perhaps the easiest thing you can do with your entire body. It's the very first gesture we learn in the womb. As early 12 weeks old, we deveop the palmar grasp reflex where our hands train to close all fingers around anything that touches them. The umbillical cord teaches us to grab. In contrast, we don't learn the dexterity for single-finger pinch until 9-12 months of infancy, which is why, even now, if you try your hardest to move just one of your inline fingers, the other fingerss want to move also. Moving just one finger requires muscle memory training, whereas a whole-hand grab is the absolute root gesture built into your motor cortex. 
+The grab gesture may seem like more work than an index-to-thumb pinch, but actually grab is cognitively perhaps the easiest thing you can do with your entire body. It's the very first gesture we learn in the womb. As early as 12 weeks old, we deveop the palmar grasp reflex where our hands train to close all fingers around anything that touches them. The umbillical cord teaches us to grab. In contrast, we don't learn the dexterity for single-finger pinch until 9-12 months of infancy, which is why, even now, if you try your hardest to move just one of your inline fingers, the other fingerss want to move also. Moving just one finger requires muscle memory training, whereas a whole-hand grab is the absolute root gesture built into your motor cortex. 
 
 Take it from a former drum teacher... you can repeat a good grab all day long rapidly with no fatigue if you do it correctly. You just need to remember to make it like catching a butterfly. Close the four inline fingers against your palm as fast as you can, but don't crush the butterfly. You may hear the cushions of each finger slap against the palm. Do the gesture over and over quickly. Try to make it fast yet silent. The only way to achieve speed and silence is to do it so softly that a buttefly would be safe inside that grip.
 
@@ -157,7 +157,7 @@ Take it from a former drum teacher... you can repeat a good grab all day long ra
 <details>
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">The UI</span></summary>
 
-Each hand alone has an 8-cell 2x2x2 cube to itself, which displays eight letters at once, one in each cell. Pronate to change to a different set of 8 letters. Supinate to change to yet a different set. These three wrist positions give you 24 letters. The final two letters in the English alphabet are the least common in the dictionary (X and Z) so we place them in the UI's overflow area, which you can access by turning the palm slightly forward with fingers pointings slightly upward. X and Z become avaialble in the overflow area (the bottom rear two cells).
+Each hand alone has an 8-cell 2x2x2 cube to itself, which displays eight letters at once, one in each cell. Pronate to change to a different set of 8 letters. Supinate to change to yet a different set. These three wrist positions give you 24 letters. The final two letters in the English alphabet are the least common in the dictionary (X and Z) so we place them in the UI's overflow area, which you can access by turning the palm slightly forward with fingers pointing slightly upward. X and Z become avaialble in the overflow area (the top rear two cells).
 
 </details>
 
@@ -195,7 +195,7 @@ When eight or fewer roots match, matching words fill the **left volume** as **no
 <hr style="border: 1px solid gray;">
 
 <details>
-<summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">QWERTY versus Stenography</span></summary>
+<summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Floating QWERTY</span></summary>
 
 The target competitor is not physical QWERTY nor projected virtual QWERTY nor stenography, although Lexting draws influence from them all, and it **COULD** theoretically act as an alternative to any of them except stenography since steno is the speed king. Although Lexting can rival all the others on speed, the nemesis Lexting aims to replace entirely is floating virtual QWERTY. Floating QWERTY is the only option other than Lexting that works in mid-air, and Lexting has an order of magnitude higher throughput.
 

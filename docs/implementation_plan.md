@@ -403,6 +403,8 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 
 **Prerequisite:** Milestone 4 exit (**`0.4.0`**) — dual-volume word mode + finalization stable on Quest 2.
 
+**Locked product/engineering decisions (2026-12-14):** Full README gestures for **`0.5.0`** exit; Quest **`InputField`** primary; no caret mode toggle (gestures anytime except during word-mode/finalization grabs); hotkey **`u`/`p`/`q`** deprecated; **`CubeRotationState.forward`** = README overflow; transient SHIFT/CTRL badges via **`ToggleKeyHandler.SetCaretGestureOverlay`**; append caret = end of active token span; bilateral middle-tip char delete.
+
 **Code anchors (stubs today):**
 
 | Area | Location |
@@ -417,36 +419,36 @@ Authoritative step copy and edge cases: master table in [`in_app_tutorial.md`](i
 
 **Phase A — Core caret (required for `0.5.0` exit):**
 
-- [ ] **Caret index** tracked consistently in **`LextingOutputManager`** and subscribed **`InputField`** receivers (no spurious jump-to-end on refresh—see existing `_caretPositionCache` intent).
-- [ ] **Arrow-key semantics** on device + Windows keystroke path: left/right one character; up/down one line (multiline **`InputField`** / streamed host).
-- [ ] **Caret control mode** via hotkey matrix (README: Caret accessed via Hotkey) with visible mode indicator; exit without breaking word-mode assembly.
-- [ ] **Selection range** (start/end) for COPY/CUT/PASTE; wire existing **`Copy()` / `Cut()`** on Windows path; Unity receiver path updates highlighted substring.
-- [ ] **`SelectAll`** wired end-to-end on hotkey **`d`** matrix slot (already routed in **`LextingHotkeyManager`**).
-- [ ] **Word mode + caret:** when caret is mid-word, entering word mode moves caret to **end of word** for insert-after; when a range is selected, word mode **deletes selection** and prefixes a space before the new word **only if one is not already there** (README).
-- [ ] **Back-Word at caret (README):** delete the word the caret marks (including trailing space when applicable); when caret sits **before the first letter** of a word, back-word targets the **prior word + space**, not the word ahead; target advances once the caret moves one character into the new word.
+- [x] **Caret index** tracked consistently in **`LextingOutputManager`** and subscribed **`InputField`** receivers (no spurious jump-to-end on refresh—see existing `_caretPositionCache` intent).
+- [x] **Arrow-key semantics** on device + Windows keystroke path: left/right one character; up/down one line (multiline **`InputField`** / streamed host). *(Quest: **`ApplyCaretArrowStep`** + gesture tap/drag; Windows host: COPY/CUT/PASTE/SELECT ALL via **`windowsKeySim`**; streamed arrow keystrokes still thin.)*
+- [ ] **Caret control mode** via hotkey matrix (README: Caret accessed via Hotkey) with visible mode indicator; exit without breaking word-mode assembly. *(**N/A for `0.5.0` exit** — 2026-12-14 lock: no mode toggle; secondary-pinch gestures anytime.)*
+- [x] **Selection range** (start/end) for COPY/CUT/PASTE; wire existing **`Copy()` / `Cut()`** on Windows path; Unity receiver path updates highlighted substring.
+- [x] **`SelectAll`** wired end-to-end on hotkey **`d`** matrix slot (already routed in **`LextingHotkeyManager`**).
+- [x] **Word mode + caret:** when caret is mid-word, entering word mode moves caret to **end of word** for insert-after; when a range is selected, word mode **deletes selection** and prefixes a space before the new word **only if one is not already there** (README). *(Shipped: mid-buffer **word-mode gap** + slot replace—supersedes README “jump to end of word” copy; selection delete + gap open in **`OnWordAssemblyBegan`**.)*
+- [x] **Back-Word at caret (README):** delete the word the caret marks (including trailing space when applicable); when caret sits **before the first letter** of a word, back-word targets the **prior word + space**, not the word ahead; target advances once the caret moves one character into the new word.
 
 **Phase B — Gestures (target same milestone; may trail Phase A in device QA):**
 
 All gestures below work on **either hand** alone. Wrist pose + cube-side context come from the same volumes used for typing (see README **Caret Control Gesture**).
 
-- [ ] **Secondary-pinch-hold + drag (entry):** instant caret control without hotkey menu (README).
-- [ ] **Secondary-pinch tap (quick release) — one arrow step:** direction from **that hand’s** wrist pose + **cursor side** in its cube UI—relaxed + cursor on left half → Left; relaxed + right half → Right; pronated → Down; supinated → Up (README).
-- [ ] **Secondary-pinch-hold + drag, relaxed:** ΔX on the active line (receiver-width mapping, default ~8″ span); ΔY jumps line-by-line on a **small fixed Y interval** (README).
-- [ ] **Secondary-pinch-hold + drag, supinated:** **Shift+arrow** selection—horizontal drag extends selection to caret start; vertical drag selects through lines above/below between caret current and anchor; **SHIFT badge** visible above UI for drag duration, hidden on release (README).
-- [ ] **Secondary-pinch-hold + drag, pronated:** **Ctrl+arrow word jump**—default **5″** ΔX mapped to receiver viewport width, stepping caret to progressive word starts; **CTRL badge** visible for drag duration, hidden on release (README).
-- [ ] **Secondary-pinch-hold + drag, overflow orientation (palm forward):** **Shift+Ctrl+arrow**—word-by-word caret jump with highlight from anchor to current (X and Y, same interval semantics as other drags); **SHIFT + CTRL badges** both visible for drag duration, hidden on release (README); route through **`OnCursorShiftWordMove`** / equivalent selection APIs.
-- [ ] **Single-character delete:** **middle-finger-tip to middle-finger-tip** touch (README); distinct from back-word.
-- [ ] **Back-Word gesture** semantics at caret documented above; integrate with existing back-word path when caret mode is active.
+- [x] **Secondary-pinch-hold + drag (entry):** instant caret control without hotkey menu (README).
+- [x] **Secondary-pinch tap (quick release) — one arrow step:** direction from **that hand’s** wrist pose + **cursor side** in its cube UI—relaxed + cursor on left half → Left; relaxed + right half → Right; pronated → Down; supinated → Up (README).
+- [x] **Secondary-pinch-hold + drag, relaxed:** ΔX on the active line (receiver-width mapping, default ~8″ span); ΔY jumps line-by-line on a **small fixed Y interval** (README).
+- [x] **Secondary-pinch-hold + drag, supinated:** **Shift+arrow** selection—horizontal drag extends selection to caret start; vertical drag selects through lines above/below between caret current and anchor; **SHIFT badge** visible above UI for drag duration, hidden on release (README).
+- [x] **Secondary-pinch-hold + drag, pronated:** **Ctrl+arrow word jump**—default **5″** ΔX mapped to receiver viewport width, stepping caret to progressive word starts; **CTRL badge** visible for drag duration, hidden on release (README).
+- [x] **Secondary-pinch-hold + drag, overflow orientation (palm forward):** **Shift+Ctrl+arrow**—word-by-word caret jump with highlight from anchor to current (X and Y, same interval semantics as other drags); **SHIFT + CTRL badges** both visible for drag duration, hidden on release (README); route through **`OnCursorShiftWordMove`** / equivalent selection APIs.
+- [x] **Single-character delete:** **middle-finger-tip to middle-finger-tip** touch (README); distinct from back-word.
+- [x] **Back-Word gesture** semantics at caret documented above; integrate with existing back-word path when caret mode is active.
 
 **Explicitly out of Phase A scope:** `LaunchMacros` emoji menu (remains stub); NGO passthrough (M6).
 
 ### Definition of done
 
 - [ ] Quest 2 smoke: type sentence → enter **caret mode** → move/select/edit using **one hand only** (relaxed move, supinated shift-select + **SHIFT badge**, pronated word-jump + **CTRL badge**, overflow **Shift+Ctrl** highlight + both badges per README) → **COPY**/**CUT**/**PASTE** (or Windows host equivalent) → resume word mode without corrupting output buffer.
-- [ ] **`OnCursorMove` / `OnCursorShiftMove` / `OnCursorShiftWordMove`** fire with documented payloads for integrators.
+- [x] **`OnCursorMove` / `OnCursorShiftMove` / `OnCursorShiftWordMove`** fire with documented payloads for integrators.
 - [ ] README **pending in beta** hotkey note narrowed: list which hotkeys ship in **`0.5.0`** vs still deferred.
-- [ ] Short **`docs/caret_control.md`** (or expanded README subsection pointer): mode entry, **single-hand** gesture table (relaxed / supinate / pronate / **overflow** × drag/tap), **SHIFT/CTRL badge** rules, cube-side arrow mapping, **width-based X mapping** (8″ vs 5″ spans), integrator callbacks.
-- [ ] **`package.json`** → **`0.5.0`** when exit criterion met.
+- [x] Short **`docs/caret_control.md`** (or expanded README subsection pointer): mode entry, **single-hand** gesture table (relaxed / supinate / pronate / **overflow** × drag/tap), **SHIFT/CTRL badge** rules, cube-side arrow mapping, **width-based X mapping** (8″ vs 5″ spans), integrator callbacks.
+- [ ] **`package.json`** → **`0.5.0`** when exit criterion met. *(Version line may read **`0.5.0`** locally; keep unchecked until M5 exit smoke passes.)*
 
 ### Skeletal workstreams
 

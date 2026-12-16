@@ -2466,6 +2466,17 @@
       "adv":  null
     },
     {
+      "default":  "had",
+      "verbSingular":  null,
+      "verbPlural":  null,
+      "verbParticiple":  "had",
+      "verbPast":  "had",
+      "nounSingular":  null,
+      "nounPlural":  null,
+      "adj":  null,
+      "adv":  null
+    },
+    {
       "default":  "has",
       "verbSingular":  "have",
       "verbPlural":  "has",
@@ -2506,6 +2517,17 @@
       "verbPast":  null,
       "nounSingular":  "hey",
       "nounPlural":  "heys",
+      "adj":  null,
+      "adv":  null
+    },
+    {
+      "default":  "hid",
+      "verbSingular":  null,
+      "verbPlural":  null,
+      "verbParticiple":  null,
+      "verbPast":  "hid",
+      "nounSingular":  null,
+      "nounPlural":  null,
       "adj":  null,
       "adv":  null
     },
