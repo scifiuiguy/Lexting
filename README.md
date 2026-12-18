@@ -3,7 +3,7 @@
 
 [![OpenXR](https://img.shields.io/badge/OpenXR-00897B.svg)](https://www.khronos.org/openxr/)
 [![Unity](https://img.shields.io/badge/Unity-6000.0.60f1-black.svg)](Lexting_Unity/ProjectSettings/ProjectVersion.txt)
-[![Version](https://img.shields.io/badge/version-0.5.0-blue.svg)](docs/implementation_plan.md)
+[![Version](https://img.shields.io/badge/version-0.5.1-blue.svg)](docs/implementation_plan.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![Lexting matrix palm control — dual-hand typing volumes](images/header.png)

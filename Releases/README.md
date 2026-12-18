@@ -8,10 +8,18 @@ Download **`tutorial_demo.apk`** from this folder or from the repo’s **GitHub 
 
 | Version | Date | Notes |
 |---------|------|--------|
+| **0.5.1** | 2026-12-18 | Quest build **166** — intro hands close on an early grab; Skip bumps on that grab and does not also bump the letter under the cursor. |
 | **0.5.0** | 2026-12-16 | Quest build **163** — single-hand caret, cut / copy / paste, hotkey quick-tap space on release, hotkey name in the word preview. Previous demo kept as **`v0-4-0-release.apk`**. |
 | **0.4.0** | 2026-11-07 | Meta Start submission build — **22-step** in-app tutorial (`TutorialManager`), **SKIP**, checkmark stroke polish, speed-test menu hidden, hover letter display fix. Rebuild on greenfield host with `tools/build_quest.ps1` to refresh the APK after package **`0.4.0`**. |
 | **0.3.0** | 2026-11-04 | Greenfield build **005** — OpenXR-first path, **`OpenXRHandInput`**. |
 | **0.2.0** | 2026-11-03 | Greenfield build **001** — first package-only Quest APK. |
+
+## 0.5.1
+
+- **Unity:** 6000.0.60f1 (IL2CPP, Android).
+- **Package id:** `com.lexting.spatialgesturetext` (Player / UPM **`0.5.1`**).
+- **Build:** **166** (`lexting_166.apk`), published as **`tutorial_demo.apk`**.
+- **Content:** An intro grab before the hand-close demo closes that hand immediately (left and right). Skip plays the key shrink on the grab, then advances. A letter still under that hand's cursor, such as U, does not bump or insert.
 
 ## 0.5.0
 
