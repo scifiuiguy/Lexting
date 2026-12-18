@@ -1,3 +1,4 @@
+using Pixelplacement;
 using SpatialGestureText.Input;
 using SpatialGestureText.LetterCube;
 using SpatialGestureText.TwoZoneCube;
@@ -27,13 +28,17 @@ namespace SpatialGestureText.Tutorial
         private bool _highlightShown;
         private bool _skipConfirmPending;
         private float _armedAt;
-        private bool _grabBeganOnSkipRight;
-        private bool _grabBeganOnSkipLeft;
+        private static TutorialSkipGrabZone _live;
 
         public static bool BlocksWidgetHover(bool right) => right ? _rightBlocksWidget : _leftBlocksWidget;
 
-        public static bool SuppressesCubeHover(bool right) =>
-            right ? _cursorOverSkipRight : _cursorOverSkipLeft;
+        public static bool SuppressesCubeHover(bool right)
+        {
+            if (right ? _cursorOverSkipRight : _cursorOverSkipLeft)
+                return true;
+            // Gesture can fire before this frame's Update writes the hover flag.
+            return _live != null && _live.CursorOverThisCell(right);
+        }
 
         public static void ReleaseAllWidgetBlocks()
         {
@@ -53,9 +58,8 @@ namespace SpatialGestureText.Tutorial
 
         private void OnEnable()
         {
+            _live = this;
             _armedAt = Time.time + ArmDelaySeconds;
-            _grabBeganOnSkipRight = false;
-            _grabBeganOnSkipLeft = false;
             _skipConfirmPending = false;
             _cursorOverSkipRight = false;
             _cursorOverSkipLeft = false;
@@ -67,10 +71,10 @@ namespace SpatialGestureText.Tutorial
 
         private void OnDisable()
         {
+            if (_live == this)
+                _live = null;
             _cursorOverSkipRight = false;
             _cursorOverSkipLeft = false;
-            _grabBeganOnSkipRight = false;
-            _grabBeganOnSkipLeft = false;
             ClearWidgetBlocks();
             _highlight?.Toggle(false);
             _highlightShown = false;
@@ -120,19 +124,20 @@ namespace SpatialGestureText.Tutorial
             if (Time.time < _armedAt)
                 return;
 
-            var hovering = IsCursorOverSkip(right);
-            if (hovering && current == HandGestureState.Insert && previous != HandGestureState.Insert)
-                SetGrabBeganOnSkip(right, true);
-            if (!hovering)
-                SetGrabBeganOnSkip(right, false);
-
-            if (previous != HandGestureState.Insert || current == HandGestureState.Insert)
-                return;
-            if (!hovering || !GetGrabBeganOnSkip(right))
-                return;
-
-            SetGrabBeganOnSkip(right, false);
-            ConfirmSkipSelection();
+            // Close while the cursor is on Skip. Bump now, not on release, and do not wait
+            // for the cube letter that still matches this hand's direction.
+            if (current == HandGestureState.Insert
+                && previous != HandGestureState.Insert
+                && CursorOverThisCell(right))
+            {
+                if (right)
+                    _cursorOverSkipRight = true;
+                else
+                    _cursorOverSkipLeft = true;
+                SetWidgetBlock(right, true);
+                SuspendWidgetHoverForHand(right);
+                ConfirmSkipSelection();
+            }
         }
 
         private void ConfirmSkipSelection()
@@ -141,16 +146,29 @@ namespace SpatialGestureText.Tutorial
                 return;
             _skipConfirmPending = true;
             Lexting.audio?.Play("SelectionClick");
+            if (_scaler == null)
+                _scaler = GetComponentInParent<TwoZoneTriggerScaler>();
+            // Dismiss only from the bump callback so the shrink plays before the cell is hidden.
             if (_scaler != null)
                 _scaler.Bump(OnSkipBumpFinished);
             else
-                OnSkipBumpFinished();
+                BumpThen(transform, OnSkipBumpFinished);
         }
 
         private void OnSkipBumpFinished()
         {
             _skipConfirmPending = false;
             GetComponent<TutorialDismissControls>()?.SkipThisSession();
+        }
+
+        private static void BumpThen(Transform target, UnityEngine.Events.UnityAction callback)
+        {
+            const float shrink = 0.8f;
+            var rest = target.localScale;
+            Tween.LocalScale(target, rest * shrink, 0.05f, 0, Tween.EaseIn, Tween.LoopType.None, null, () =>
+            {
+                Tween.LocalScale(target, rest, 0.05f, 0, Tween.EaseOut, Tween.LoopType.None, null, () => callback?.I());
+            });
         }
 
         private void UpdateCursorHover(bool right, bool inside)
@@ -171,7 +189,6 @@ namespace SpatialGestureText.Tutorial
             }
             else
             {
-                SetGrabBeganOnSkip(right, false);
                 if (GetWidgetBlock(right))
                 {
                     SetWidgetBlock(right, false);
@@ -199,6 +216,14 @@ namespace SpatialGestureText.Tutorial
 
         private bool IsCursorOverSkip(bool right) => right ? _cursorOverSkipRight : _cursorOverSkipLeft;
 
+        private bool CursorOverThisCell(bool right)
+        {
+            if (!IsCellInteractable() || Time.time < _armedAt)
+                return false;
+            var cursor = right ? HandCursor.rightPosition : HandCursor.leftPosition;
+            return CursorOverSkipCell(_cellRenderer.bounds, cursor);
+        }
+
         private static bool GetWidgetBlock(bool right) => right ? _rightBlocksWidget : _leftBlocksWidget;
 
         private static void SetWidgetBlock(bool right, bool block)
@@ -207,16 +232,6 @@ namespace SpatialGestureText.Tutorial
                 _rightBlocksWidget = block;
             else
                 _leftBlocksWidget = block;
-        }
-
-        private bool GetGrabBeganOnSkip(bool right) => right ? _grabBeganOnSkipRight : _grabBeganOnSkipLeft;
-
-        private void SetGrabBeganOnSkip(bool right, bool value)
-        {
-            if (right)
-                _grabBeganOnSkipRight = value;
-            else
-                _grabBeganOnSkipLeft = value;
         }
 
         private static bool CursorOverSkipCell(Bounds bounds, Vector3 cursorWorld)

@@ -476,6 +476,8 @@ namespace SpatialGestureText.Tutorial
         {
             if (currentStep != 1)
                 return;
+            // An early grab used to advance before the 2s demo, so the close never played.
+            _leftHand?.AnimateToClosed();
             Lexting.audio?.Play("Success", TutorialSuccessSfxVolume);
             _leftCheckmark?.DrawCheckmark(true);
             AdvanceStep();
@@ -485,6 +487,8 @@ namespace SpatialGestureText.Tutorial
         {
             if (currentStep != 2)
                 return;
+            // Same as the left hand: close immediately if the grab arrives before the demo timer.
+            _rightHand?.AnimateToClosed();
             Lexting.audio.Play("Success", TutorialSuccessSfxVolume);
             _rightCheckmark?.DrawCheckmark(true);
             RevealWidgetAndOutput();

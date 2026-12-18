@@ -167,6 +167,10 @@ namespace SpatialGestureText.TwoZoneCube
                         return;
 
                     if (positionController.hasHover || !Lexting.input.inputActive || _pcMouseActive) return;
+                    // Cursor direction can still name a letter (U) while the hand is on Skip.
+                    // That grab belongs to Skip: do not insert or bump the letter. Skip bumps itself on the close.
+                    if (TutorialSkipGrabZone.SuppressesCubeHover(right))
+                        return;
                     TwoZoneCubeControllers.Instance.currentTrigger =  (right) ? TwoZoneCubeController.currentRightTrigger : TwoZoneCubeController.currentLeftTrigger;
                     _currentHighlightedLetter = (right) ? TwoZoneTrigger.currentRightHighlightedLetter : TwoZoneTrigger.currentLeftHighlightedLetter;
                     _currentDragLineVisualizer = (right) ? Lexting.rhLine : Lexting.lhLine;

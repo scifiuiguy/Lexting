@@ -15,7 +15,6 @@ namespace SpatialGestureText.TwoZoneCube
         #endregion public vars
         #region private vars
         private float _bumpScale = 0.8f;
-        private Vector3 _bumpScaleCache;
         #endregion private vars
         #endregion vars
 
@@ -28,7 +27,6 @@ namespace SpatialGestureText.TwoZoneCube
         public void InitAtScale(float scale)
         {
             transform.localScale = new Vector3(scale, scale, scale);
-            _bumpScaleCache = new Vector3(_bumpScale, _bumpScale, _bumpScale);
         }
         #endregion init
 
@@ -45,8 +43,12 @@ namespace SpatialGestureText.TwoZoneCube
 
         public void Bump(UnityAction callback)
         {
-            Tween.LocalScale(transform, _bumpScaleCache, 0.05f, 0, Tween.EaseIn, Tween.LoopType.None, null, () => {
-                Tween.LocalScale(transform, Vector3.one, 0.05f, 0, Tween.EaseOut, Tween.LoopType.None, null, () => callback?.I());
+            // Shrink relative to the live scale. An absolute 0.8 then 1 collapsed the Skip clone,
+            // whose rest scale matches the center key rather than 1.
+            Vector3 rest = transform.localScale;
+            Vector3 shrunk = rest * _bumpScale;
+            Tween.LocalScale(transform, shrunk, 0.05f, 0, Tween.EaseIn, Tween.LoopType.None, null, () => {
+                Tween.LocalScale(transform, rest, 0.05f, 0, Tween.EaseOut, Tween.LoopType.None, null, () => callback?.I());
             });
         }
         #endregion helper methods
