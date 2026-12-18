@@ -302,6 +302,13 @@ Lexting is much like QWERTY in that you can peck a few letters out at a time rig
 
 </details>
 
+<details>
+<summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Practice After the Intro</span></summary>
+
+After the intro, **SKIP** leaves and, two seconds later, three matching buttons take its place: **Alphabet Practice**, **Word Practice**, and **Sentence Practice**. They stay up during freestyle, and they come back on later launches even when the intro is skipped. They are timed drills for letters, words, and a full sentence, with a saved best time, **BACK**, and **TRY AGAIN**. How the intro and each practice drill behave is under [Tutorials](#tutorials).
+
+</details>
+
 </details>
 </blockquote>
 
@@ -504,6 +511,65 @@ Hand tracking quality and SKU availability vary; Lexting does **not** fork the U
 Third-party **apps that already support OpenXR** should integrate the SDK directly when they do not need a full engine sample—same OpenXR boundary, thinner host layer.
 
 Bespoke non-OpenXR shims are **exception-only** (e.g. pre-OpenXR Specs). They belong outside the SDK core and should be removed when the runtime ships conformant OpenXR hand interaction.
+
+</details>
+</blockquote>
+
+</details>
+</blockquote>
+
+---
+
+<blockquote>
+<a id="tutorials"></a>
+<details>
+<summary><b>🎓 Tutorials</b></summary>
+<hr style="border: 1px solid gray;">
+
+The intro runs first. When it ends, **SKIP** hides, and two seconds later the three practice buttons appear in that same spot. They stay up during freestyle, and they come back on later launches even when the intro is skipped. The keys stay the same size as **SKIP**; the name and best time wrap inside, and the font can shrink if the words are too big. A running practice drill replaces them with **BACK**. Finishing one shows **BACK** on the left and **TRY AGAIN** on the right. A timer sits just above the top-right of the output, counts from **0:00**, and shows two-digit minutes after ten minutes. It stops at the end, and the fastest time is kept. After a drill has been finished once, that time appears under the button label as **XX:XX**, and the next attempt opens with **“Your previous best time was XX:XX. See if you can beat it!”** for 3 seconds.
+
+<blockquote>
+<details>
+<summary><b>Intro Tutorial</b></summary>
+
+The intro is a sequence of messages on the output. It starts with both hands open, palms facing. It then shows the left hand closing, and the right hand closing. Grabbing before that demo plays the close on that hand immediately. After the right-hand grab, the cube and the output appear, and **SKIP** sits below the cube.
+
+You type **t**, turn the palm up to reach **h**, turn the palm down to reach **e**, then learn the palm-forward pose while completing **fox**. Back-word clears **fox**. Word mode builds **the**, then **tantalize**, including finalization for a conjugated form. The wrap-up holds, then the tutorial dismisses into free typing.
+
+**SKIP** jumps to that wrap-up. The grab bumps **SKIP** only, even when that hand’s cursor direction still points at a letter such as **U**, and the bump plays on the grab before **SKIP** disappears.
+
+</details>
+</blockquote>
+
+<blockquote>
+<details>
+<summary><b>Alphabet Practice</b></summary>
+
+**Alphabet Practice** asks for each letter in order, left hand then right hand, from **a** through **z**. The first messages are “Type the letter 'a' with the left hand.”, “Good, now type 'a' with the right hand.”, and “Good, now type 'b' with the left.” The same “Good, now type …” pattern continues through **z** with the right hand. Accepted letters stay in the output, so the field grows **a**, **aa**, **aab**, **aabb**, and so on.
+
+From **b** on, looking at the output is part of the drill. You may look down before you type, but the letter is printed only while you are looking at the output. If you type while looking away, the letter is not printed, the preview turns red and says **“Try without looking down”**, and an error sound plays. After **z** with both hands: “Great job! You finished the whole alphabet in XX:XX. Would you like to try again?”
+
+</details>
+</blockquote>
+
+<blockquote>
+<details>
+<summary><b>Word Practice</b></summary>
+
+**Word Practice** replaces the three buttons with **BACK**, **EASY**, **HARD**, and **RANDOM**. **BACK** returns to the three practice buttons without starting a mode. Easy and Hard show a previous best time under the label. Random does not, because each run is a new word and it does not keep a time.
+
+Easy teaches **“the quick brown fox jumped over the lazy dog”** one word at a time. Each message explains the grab and drag, and when to release both hands. **jumped** adds a follow-up on word choice, punctuation, and conjugation, because it is the only word in that sentence that uses finalization. Each word has to be typed correctly 10 times, and those entries are appended. The field clears when the next word starts. A mistake turns red, the same way the intro tutorial does.
+
+Hard is the same shape for **“The incredible feeling of entering ridiculously long words is exhilarating!”** Random picks one word from the longer-words dictionary and asks for it 10 times. The timer runs until every required word has been typed 10 times, then **BACK** and **TRY AGAIN** appear.
+
+</details>
+</blockquote>
+
+<blockquote>
+<details>
+<summary><b>Sentence Practice</b></summary>
+
+**Sentence Practice** builds **“The quick brown fox jumped over the lazy dog.”** The messages show how to use **CAPS_1ST** so the sentence starts with **“The ”**, then how to type the rest in word mode, and how to end with a period. The letter **g** shares its slot with **.**, so you leave that slot and enter it again to type the period. It uses the same timer, best time under the button, and **TRY AGAIN** as Alphabet Practice.
 
 </details>
 </blockquote>
@@ -813,7 +879,7 @@ Touching the **opposite hand’s middle finger** to the base of the wrist activa
 
 <blockquote>
 <details>
-<summary><b>↩️ Caret Control Gesture (TBD)</b></summary>
+<summary><b>↩️ Caret Control Gesture</b></summary>
 <hr style="border: 1px solid gray;">
 
 The following is not implementated but planned for a future version of Lexting. Better Caret Control will allow Lexting to become not just a text entry system, but a rapid word processing system as well.
