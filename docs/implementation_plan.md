@@ -482,11 +482,11 @@ Buttons use the same center-key style as **SKIP** (clone, hover, grab bump). The
 | A drill is finished | **BACK** (left), **TRY AGAIN** (right) |
 | Word Practice chosen, before a mode starts | **BACK**, **EASY**, **HARD**, **RANDOM** |
 
-Keys keep **SKIP**’s geometry. The name wraps inside the key, and a best time wraps under the name. Font size may be reduced later if the words are too big. The mesh size does not change.
+Keys keep **SKIP**’s geometry. The three practice names print as the drill word, then **Practice**, on two lines. A best time sits under that. Font size may shrink if the words are too big. The mesh size does not change.
 
 The row stays up during freestyle. After the intro has been finished or skipped once, later launches show it again even when the intro itself is skipped.
 
-**BACK** returns to the three practice buttons, including from the word-mode row before a mode starts. **TRY AGAIN** restarts that same drill (the same word mode, when the drill was Easy, Hard, or Random).
+**BACK** from Alphabet Practice, Sentence Practice, or the word-mode row returns to the three practice buttons. **BACK** from Easy, Hard, or Random returns to the word-mode row (**BACK**, **EASY**, **HARD**, **RANDOM**). **TRY AGAIN** restarts that same drill (the same word mode, when the drill was Easy, Hard, or Random).
 
 ### First task — practice button menu
 
@@ -504,14 +504,16 @@ Each grab, and the delayed show after the intro, raises one event. The menu list
 | Word mode row | grab **EASY** | **BACK** | `OnWordEasyOpened` |
 | Word mode row | grab **HARD** | **BACK** | `OnWordHardOpened` |
 | Word mode row | grab **RANDOM** | **BACK** | `OnWordRandomOpened` |
-| **BACK** while a drill is the current group | grab **BACK** | practice menu | `OnPracticeBack` |
+| Alphabet or Sentence drill | grab **BACK** | practice menu | `OnPracticeBack` |
+| Easy, Hard, or Random drill | grab **BACK** | word mode row | `OnPracticeBack`, then `OnWordPracticeOpened` |
 | Running drill | `OnDrillFinished` (drill, or a debug raise) | **BACK**, **TRY AGAIN** | menu handles `OnDrillFinished` |
 | Finished row | grab **TRY AGAIN** | **BACK** | `OnTryAgain` for the drill that just finished |
-| Finished row | grab **BACK** | practice menu | `OnPracticeBack` |
+| Alphabet or Sentence finished row | grab **BACK** | practice menu | `OnPracticeBack` |
+| Easy, Hard, or Random finished row | grab **BACK** | word mode row | `OnPracticeBack`, then `OnWordPracticeOpened` |
 
-- [ ] **Menu tree only.** All rows in the table swap the **SKIP**-style buttons and raise the named event. No tutorial step logic is subscribed yet.
+- [x] **Menu tree.** All rows in the table swap the **SKIP**-style buttons and raise the named event.
 
-**Timer:** aligned just above the top-right of the output canvas. It starts when the first actionable prompt appears (after the 3-second best-time precursor, when that precursor is shown). It ticks from **`0:00`**. From **10:00** onward it shows two-digit minutes (**`XX:XX`**). It stops when the drill is finished. The stopped time is the completion time.
+**Timer:** aligned just above the top-right of the output canvas. It stays at **`0:00`** through the best-time precursor and the first prompt, then starts on the first grab so the user can begin the time trial. From **10:00** onward it shows two-digit minutes (**`XX:XX`**). It stops when the drill is finished. The stopped time is the completion time.
 
 **Best time:** store the fastest completion in **PlayerPrefs**. Show it under the button label, inside the button, as zero-padded **`XX:XX`**, only after that drill has been completed at least once.
 
@@ -536,14 +538,14 @@ Grabbing **Alphabet Practice** replaces the row with **BACK** and runs one lette
 
 Accepted letters stay in the output, both hands included, so the field grows **a**, **aa**, **aab**, **aabb**, and so on through **z** twice. A rejected gaze attempt adds nothing.
 
-**Gaze gate, from the first `b` prompt onward.** The user may look down before typing. The letter commits only while gaze is on the output. If gaze is past the threshold away from the output at the typing grab:
+**Gaze gate, from the first `b` prompt onward.** The user may look down before typing. The letter commits only while the look ray hits the output field. If gaze misses that field at the typing grab:
 
 - Do not commit the letter.
-- Turn the preview red and show **“Try without looking down”**.
+- Turn the cube UI preview red and show **“Try without looking down”**. The output-canvas prompt stays on the current letter.
 - Play an error sound.
 - Stay on the same prompt.
 
-The gaze threshold is a serialized angle against the output canvas, tuned on device.
+A small serialized slack past the field edge is tunable on device. The three practice names stay at the key’s original font size; a best time adds a third line by growing the label canvas vertically.
 
 **Finish** (both hands have typed **z**): “Great job! You finished the whole alphabet in XX:XX. Would you like to try again?” Replace **BACK** with **BACK** and **TRY AGAIN**. Save the time if it is the fastest.
 
@@ -551,13 +553,13 @@ The gaze threshold is a serialized angle against the output canvas, tuned on dev
 
 Grabbing **Word Practice** replaces the three practice buttons with **BACK**, **EASY**, **HARD**, and **RANDOM**. **EASY** and **HARD** show their best time under the label. **RANDOM** does not. **BACK** on this row returns to the practice menu without starting a mode.
 
-Each mode then uses one **BACK** button, the shared timer, red mistake feedback like the intro tutorial, and **BACK** / **TRY AGAIN** at the end. Every prompted word must be entered correctly **10 times** before the next word. Those ten commits are appended, so the field grows across the reps. The field clears when the lesson advances to the next word.
+Easy and Hard use one **BACK** button, the shared timer, red mistake feedback like the intro tutorial, and **BACK** / **TRY AGAIN** at the end. Random uses one **BACK** button and the same mistake feedback, with no timer. **BACK** from a mode, running or finished, returns to **BACK** / **EASY** / **HARD** / **RANDOM**. Every prompted word must be entered correctly **10 times** before the next word. Those ten commits are appended, so the field grows across the reps. The field clears when the lesson advances to the next word.
 
-**Easy.** The sentence is **“the quick brown fox jumped over the lazy dog”**, one word at a time. Each word’s label explains how to form it with grab/drag, and when to release both hands for a normal word. **jumped** is the only easy word that needs finalization: after the chord explanation, a follow-up message explains word choice, punctuation, and conjugation in finalization mode.
+**Easy.** The sentence is **“the quick brown fox jumped over the lazy dog”**, one word at a time. Each prompt is **Type the word 'the' using word mode (grab w/ both hands together). Type 'the' 10 times to continue.**, with the current word in the quotes.
 
-**Hard.** Same drill shape for **“The incredible feeling of entering ridiculously long words is exhilarating!”** Most of those words need finalization (word choice, punctuation, or conjugation).
+**Hard.** Same drill shape for **“The incredible feeling of entering ridiculously long words is exhilarating!”** Each prompt uses the Easy form, with the current word in the quotes. The first word is **the**, so **CAPS_1ST** is not required. The last word is **exhilarating**, with no punctuation. Most of the later words need finalization (word choice or conjugation).
 
-**Random.** Pick one word at random from the longer-words dictionary and require **10** correct entries. A new run picks a new word. No best time and no precursor.
+**Random.** Pick one word at random from the longer-words dictionary and require **10** correct entries. Each prompt uses the Easy form, with that word in the quotes. After those 10 entries, clear the field and serve another random word. Keep going until **BACK**. No timer, no best time, no precursor, and no **TRY AGAIN** finish.
 
 ### Sentence Practice
 
@@ -567,18 +569,18 @@ Messages guide the user to:
 
 - Use **CAPS_1ST** so the sentence begins with **“The ”**.
 - Type the rest of the sentence in word mode.
-- End with a period after **dog**. **g** and **.** share a slot, so the user leaves that slot and re-enters it to select the period.
+- End with a period after **dog**. The **dog.** prompt stays on the word instruction until **dog** is grabbed and Finalization Mode opens. If **g** is in the right hand, a second message says **g** and **.** share a slot, so the right hand leaves that slot and re-enters it to select the period.
 
 ### Definition of done
 
-- [ ] **Button menu first.** The [practice button menu](#first-task--practice-button-menu) transitions are all live, each raises its event, and no drill content is started before that task is done.
-- [ ] **SKIP** hides on intro dismiss; **2 s** later the three practice buttons occupy that center.
-- [ ] Alphabet drill: **a–z**, both hands, in order; gaze gate from **b** onward; red preview **“Try without looking down”** plus an error sound; no letter commit while gaze is off the output.
-- [ ] Shared timer, stop on finish, **PlayerPrefs** fastest time, under-label **`XX:XX`**, 3-second precursor on later attempts.
-- [ ] Word Practice mode row (**BACK** / **EASY** / **HARD** / **RANDOM**); 10 appended entries per word; easy sentence and **jumped** finalization follow-up; hard sentence **“The incredible feeling of entering ridiculously long words is exhilarating!”**; random word from the longer-words dictionary with no stored time.
-- [ ] Sentence drill: **CAPS_1ST** for **The**, period via leave-and-re-enter on the **g** / **.** slot.
-- [ ] **BACK** restores the three practice buttons. **TRY AGAIN** restarts the drill just finished.
-- [ ] **`package.json`** → **`0.6.0`** when the exit criterion is met.
+- [x] **Button menu first.** The [practice button menu](#first-task--practice-button-menu) transitions are all live, each raises its event, and no drill content is started before that task is done.
+- [x] **SKIP** hides on intro dismiss; **2 s** later the three practice buttons occupy that center.
+- [x] Alphabet drill: **a–z**, both hands, in order; gaze gate from **b** onward; red preview **“Try without looking down”** plus an error sound; no letter commit while gaze is off the output.
+- [x] Shared timer, stop on finish, **PlayerPrefs** fastest time, under-label **`XX:XX`**, 3-second precursor on later attempts. When a best exists, a static **Best: XX:XX** label sits above the timer on the same right edge.
+- [x] Word Practice mode row (**BACK** / **EASY** / **HARD** / **RANDOM**); 10 appended entries per word; easy sentence; hard sentence **“the incredible feeling of entering ridiculously long words is exhilarating”**; random word from the longer-words dictionary with no stored time, timer, or **TRY AGAIN**.
+- [x] Sentence drill: **CAPS_1ST** for **The**, period via leave-and-re-enter on the **g** / **.** slot.
+- [x] **BACK** from Alphabet, Sentence, or the word-mode row restores the three practice buttons. **BACK** from Easy, Hard, or Random restores the word-mode row. **TRY AGAIN** restarts the drill just finished.
+- [x] **`package.json`** → **`0.6.0`** when the exit criterion is met.
 
 **Exit criterion:** On Quest, finishing or skipping the intro tutorial reveals the three practice buttons, and each drill can be completed, timed, exited with **BACK**, and replayed with **TRY AGAIN**, with best times shown only where this section says they persist.
 
@@ -784,6 +786,27 @@ Work below is **out of scope** for Milestones 1–7 (`0.1.0`–`0.7.0` beta). **
 | 2026-12-13 | M5 / M6 version split | Insert **M5 `0.5.0` caret & cursor** (README stubbed caret/hotkeys); former **Setup Wizard** milestone bumped to **M6 `0.6.0`** (final roadmap milestone at that date). Historical decision-log rows may still say “M5 wizard.” |
 | 2026-12-18 | M6 practice / M7 wizard | **Setup Wizard** and the Meta Start product-demo video move to **M7 `0.7.0`**. **M6 `0.6.0`** is the three post-intro practice tutorials (alphabet, word, sentence). |
 | 2026-12-18 | M6 practice rules | Practice keys match **SKIP** geometry and wrap their labels. The row stays up in freestyle and returns on later launches. Alphabet output accumulates (**a**, **aa**, **aab**…). Word reps append, then the field clears for the next word. Word-mode row is **BACK** / **EASY** / **HARD** / **RANDOM**. Hard sentence: **“The incredible feeling of entering ridiculously long words is exhilarating!”** |
+| 2026-12-19 | M6 alphabet drill | Alphabet Practice runs **a–z** on both hands, gates gaze from **b**, and uses the shared timer, **XX:XX** best time, precursor, **BACK**, and **TRY AGAIN**. Word and sentence drills are still menu-only. |
+| 2026-12-19 | M6 alphabet notes | Practice prompts use the intro grey. The timer is readable, right-aligned with the output field, and sits just above it. Caret control is off during the intro and practice drills, and the caret stays at the end. Practice names print as **Alphabet** / **Practice** (same split for Word and Sentence). |
+| 2026-12-19 | M6 alphabet label / gaze | A best-time third line grows the practice label canvas and keeps the original font size. The gaze gate requires the look ray to hit the output field, so looking down at the hands rejects the letter. |
+| 2026-12-19 | M6 gaze error on cube | **“Try without looking down”** renders on the cube word preview, because the user is looking at the cube rather than the output canvas. |
+| 2026-12-19 | M6 best label by timer | When a best time exists, **Best: XX:XX** sits above the drill timer, same size and right edge, and does not tick. |
+| 2026-12-19 | M6 timer starts on grab | The drill clock stays at **0:00** until the first grab, so the user starts the time trial. |
+| 2026-12-19 | M6 word drills | Easy, Hard, and Random run 10 appended commits per word, then clear the field. **jumped** adds a finalization follow-up. Random picks one longer-dictionary word and stores no best time. |
+| 2026-12-19 | M6 easy word copy | Easy prompts are one line: **Type the word 'the' using word mode (grab w/ both hands together).** |
+| 2026-12-19 | M6 easy reps / key color | Easy adds **Type 'the' 10 times to continue.** Practice key labels stay white, matching SKIP. |
+| 2026-12-19 | M6 word error on commit | Word practice judges the released word. A lone **t** or a quick **th** stays in the field and does not flash red. |
+| 2026-12-19 | M6 word slot during practice | Practice still keeps the caret at the end, and word assembly keeps its slot, so each hover replaces the interim word. |
+| 2026-12-19 | M6 hard word copy | Hard prompts use the Easy form: **Type the word 'the' using word mode (grab w/ both hands together). Type 'the' 10 times to continue.** The first word does not require **CAPS_1ST**. |
+| 2026-12-19 | M6 exhilarating commit | **exhilarate** is spelled correctly. Hard accepts the word-mode commit **exhilarating **, with no punctuation. |
+| 2026-12-19 | M6 hard first word | Hard starts with **the**. **CAPS_1ST** is not required, and **The** still counts. |
+| 2026-12-19 | M6 hard last word | Hard ends with **exhilarating**. Word practice does not require a bang or a period on that word. |
+| 2026-12-19 | M6 random word copy | Random prompts use the Easy form, with the chosen word in the quotes. |
+| 2026-12-20 | M6 random continuous | Random has no timer. After each word’s 10 entries, it serves another word and does not show **TRY AGAIN**. |
+| 2026-12-20 | M6 sentence drill | Sentence Practice types **The quick brown fox jumped over the lazy dog.** once. **CAPS_1ST** starts **The**, and the last word ends with a period. |
+| 2026-12-20 | M6 sentence period prompt | The **dog.** prompt stays on the word instruction until Finalization opens. The leave-and-reenter period note appears only when **g** is in the right hand. |
+| 2026-12-20 | M6 CAPS_1ST first The | **CAPS_1ST** does not start a drag line. A letter queued before the first letter exists is dropped when that grab ends, so the first **The** is not **Thu** or **Thud**. |
+| 2026-12-20 | M6 shipped | **0.6.0** Quest build **186**, published as **`tutorial_demo.apk`**. |
 | 2026-12-13 | M5 caret gestures | README **Caret Control Gesture** — all caret gestures **single-hand**; pose × secondary-pinch (tap / hold-drag) maps to arrow, Shift-select, Ctrl word-jump, **overflow Shift+Ctrl** word highlight; **SHIFT/CTRL badges** on drag per pose; char delete = middle-finger-tip touch; dual-hand caret chords **removed** from spec. |
 | | | |
 

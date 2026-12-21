@@ -1,4 +1,5 @@
 using SpatialGestureText.LetterCube;
+using SpatialGestureText.Tutorial;
 using SpatialGestureText.TwoZoneCube;
 using SpatialGestureText.Utilities;
 using UniRx;
@@ -41,6 +42,8 @@ namespace SpatialGestureText
         /// <summary>Cube insert/audio must not fire while caret secondary-pinch is active (non-grab).</summary>
         public static bool SuppressesCubeLetterInsert(bool right)
         {
+            if (TutorialPracticeSession.CaretControlBlocked)
+                return false;
             if (LextingHandGrabMetrics.IsCaretSecondaryPinchPose(
                     right, LextingHandGrabMetrics.DefaultSecondaryPinchMaxDistance, allowDuringLineTrace: true))
                 return true;
@@ -63,6 +66,10 @@ namespace SpatialGestureText
         /// <summary>Word assembly / finalization — no caret or pinch-driven cube suppress.</summary>
         public static bool CaretGesturesAllowedGlobally()
         {
+            // Intro and practice drills append at the end. A mid-string caret made the next
+            // correct letter insert early, so the drill rejected it.
+            if (TutorialPracticeSession.CaretControlBlocked)
+                return false;
             if (Lexting.assembler == null || Lexting.finalizer == null)
                 return false;
             if (Lexting.assembler.isWordAssemblyActive || Lexting.assembler.isWordScrollActive)

@@ -111,8 +111,11 @@ namespace SpatialGestureText.TwoZoneCube
         
         [HideInInspector]
         public TwoZoneCubeController[] controllers;
-        public TwoZoneCubeController right => controllers?[0];
-        public TwoZoneCubeController left => controllers?[1];
+        // controllers?[0] still throws when the array exists but is empty.
+        public TwoZoneCubeController right =>
+            controllers != null && controllers.Length > 0 ? controllers[0] : null;
+        public TwoZoneCubeController left =>
+            controllers != null && controllers.Length > 1 ? controllers[1] : null;
 
         [HideInInspector]
         public TwoZoneCubePositionController positionController;

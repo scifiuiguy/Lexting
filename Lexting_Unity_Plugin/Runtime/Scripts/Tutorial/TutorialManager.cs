@@ -25,6 +25,9 @@ namespace SpatialGestureText.Tutorial
 
         public const string PlayerPrefNeverShowKey = "Lexting_InAppTutorial_NeverShow";
 
+        /// <summary>Same grey as the intro <c>step1</c> body on TextOutputCanvas.</summary>
+        public static readonly Color PracticePromptGrey = new Color(0.19607843f, 0.19607843f, 0.19607843f, 1f);
+
         [Range(0, 1)]
         [SerializeField] public float tutorialOpacity = 0.4f;
 
@@ -62,6 +65,9 @@ namespace SpatialGestureText.Tutorial
 
         [Tooltip("Optional Text used for red error flash during typing steps. If empty, uses LextingOutputManager registered InputField/displays.")]
         [SerializeField] private Text outputFlashText;
+
+        [Tooltip("Alphabet Practice gaze slack past the output field edge, in degrees. Values above 8 are clamped so a leftover 30° cone cannot cover the hands.")]
+        [SerializeField] public float practiceGazeThresholdDegrees = 6f;
 
         public SpatialGestureEvent OnTutorialCompleted = new SpatialGestureEvent();
 
@@ -119,6 +125,7 @@ namespace SpatialGestureText.Tutorial
                 {
                     DismissImmediate();
                     OnTutorialCompleted.I();
+                    RevealWidgetThenShowReturningPractice();
                 });
                 return;
             }
@@ -130,6 +137,7 @@ namespace SpatialGestureText.Tutorial
                     tutorialCompleted = true;
                     DismissImmediate();
                     OnTutorialCompleted.I();
+                    RevealWidgetThenShowReturningPractice();
                 }
             });
 
@@ -942,7 +950,6 @@ namespace SpatialGestureText.Tutorial
         {
             if (_widgetRevealed)
                 return;
-            _widgetRevealed = true;
             _typingInsertLocked = false;
 
             if (Lexting.assembler != null
@@ -953,14 +960,49 @@ namespace SpatialGestureText.Tutorial
 
             if (Lexting.controllers != null)
             {
-                Lexting.controllers.gameObject.SetActive(true);
-                if (Lexting.controllers is TwoZoneCubeControllers twoZone && twoZone.positionController != null)
-                    twoZone.positionController.Calibrate();
-                Lexting.controllers.ControllerActivated?.I(true);
-                ShowSkipControls();
+                SummonWidget();
+                // Calibrate waits for the head, so SKIP must not sync against the origin pose.
+                this.Wait(WidgetIsCalibrated, ShowSkipControls);
             }
             else
                 ShowSkipControls();
+        }
+
+        /// <summary>
+        /// Later launches skip the intro, so step 3 never summons the cube.
+        /// Showing the practice row first left the keys at the origin under the floor.
+        /// </summary>
+        private void RevealWidgetThenShowReturningPractice()
+        {
+            if (Lexting.controllers == null)
+            {
+                TutorialPracticeMenu.ShowForReturningSession();
+                return;
+            }
+
+            SummonWidget();
+            this.Wait(WidgetIsCalibrated, () => TutorialPracticeMenu.ShowForReturningSession());
+        }
+
+        private void SummonWidget()
+        {
+            if (_widgetRevealed || Lexting.controllers == null)
+                return;
+            _widgetRevealed = true;
+
+            Lexting.controllers.gameObject.SetActive(true);
+            if (Lexting.controllers is TwoZoneCubeControllers twoZone && twoZone.positionController != null)
+                twoZone.positionController.Calibrate();
+            Lexting.controllers.ControllerActivated?.I(true);
+        }
+
+        private bool WidgetIsCalibrated()
+        {
+            return TutorialSkipZoneFactory.TryGetWidgetCenterMidpoint(out var mid)
+                   && Lexting.controllers != null
+                   && (mid - Lexting.controllers.transform.position).sqrMagnitude < 0.25f
+                   && Lexting.controllers.transform.position.sqrMagnitude > 0.01f
+                   && Lexting.controllers.transform.position.y > 0.5f;
         }
 
         private void FadeHandsAndCheckmarks()
@@ -1186,6 +1228,7 @@ namespace SpatialGestureText.Tutorial
             HideSkipControls();
             if (HighlightableZoneController._.Instance != null)
                 HighlightableZoneController._.Instance.Introduce();
+            this.WaitS(2f, () => TutorialPracticeMenu.ShowAfterIntro());
         }
 
         #endregion
@@ -1214,6 +1257,35 @@ namespace SpatialGestureText.Tutorial
             _leftHand?.Fade(false);
             _rightHand?.Fade(false);
             HideSkipControls();
+        }
+
+        /// <summary>Practice drills reuse the intro body label after the intro canvas has faded out.</summary>
+        public void ShowPracticePrompt(string body)
+        {
+            if (pageHandler == null)
+            {
+                pageHandler = GetComponentInChildren<TutorialPageHandler>(true);
+                pageHandler?.BindToExistingHierarchy();
+            }
+
+            pageHandler?.ApplyPracticeCopy(body);
+            if (canvasGroup != null)
+                canvasGroup.alpha = tutorialOpacity;
+            SetPracticePromptColor(PracticePromptGrey);
+        }
+
+        public void HidePracticePrompt()
+        {
+            if (canvasGroup != null)
+                canvasGroup.alpha = 0f;
+            SetPracticePromptColor(PracticePromptGrey);
+        }
+
+        public void SetPracticePromptColor(Color color)
+        {
+            var body = pageHandler != null ? pageHandler.BodyText : null;
+            if (body != null)
+                body.color = color;
         }
 
         private void StopStepCoroutine()

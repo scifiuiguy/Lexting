@@ -3,7 +3,7 @@
 
 [![OpenXR](https://img.shields.io/badge/OpenXR-00897B.svg)](https://www.khronos.org/openxr/)
 [![Unity](https://img.shields.io/badge/Unity-6000.0.60f1-black.svg)](Lexting_Unity/ProjectSettings/ProjectVersion.txt)
-[![Version](https://img.shields.io/badge/version-0.5.1-blue.svg)](docs/implementation_plan.md)
+[![Version](https://img.shields.io/badge/version-0.6.0-blue.svg)](docs/implementation_plan.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![Lexting matrix palm control — dual-hand typing volumes](images/header.png)
@@ -526,7 +526,7 @@ Bespoke non-OpenXR shims are **exception-only** (e.g. pre-OpenXR Specs). They be
 <summary><b>🎓 Tutorials</b></summary>
 <hr style="border: 1px solid gray;">
 
-The intro runs first. When it ends, **SKIP** hides, and two seconds later the three practice buttons appear in that same spot. They stay up during freestyle, and they come back on later launches even when the intro is skipped. The keys stay the same size as **SKIP**; the name and best time wrap inside, and the font can shrink if the words are too big. A running practice drill replaces them with **BACK**. Finishing one shows **BACK** on the left and **TRY AGAIN** on the right. A timer sits just above the top-right of the output, counts from **0:00**, and shows two-digit minutes after ten minutes. It stops at the end, and the fastest time is kept. After a drill has been finished once, that time appears under the button label as **XX:XX**, and the next attempt opens with **“Your previous best time was XX:XX. See if you can beat it!”** for 3 seconds.
+The intro runs first. When it ends, **SKIP** hides, and two seconds later the three practice buttons appear in that same spot. They stay up during freestyle, and they come back on later launches even when the intro is skipped. The keys stay the same size as **SKIP**. The three practice names print on two lines, the drill word and then **Practice**, and a best time sits under that. The font can shrink if the words are too big. A running practice drill replaces them with **BACK**. Finishing one shows **BACK** on the left and **TRY AGAIN** on the right. A timer sits just above the output, with its right edge aligned to the output’s right edge. It stays at **0:00** until the first grab, then counts up, and shows two-digit minutes after ten minutes. When a best time exists, a matching **Best: XX:XX** label sits above the timer on that same right edge and does not tick. The timer stops at the end, and the fastest time is kept. After a drill has been finished once, that time appears under the button label as **XX:XX**, and the next attempt opens with **“Your previous best time was XX:XX. See if you can beat it!”** for 3 seconds.
 
 <blockquote>
 <details>
@@ -547,7 +547,7 @@ You type **t**, turn the palm up to reach **h**, turn the palm down to reach **e
 
 **Alphabet Practice** asks for each letter in order, left hand then right hand, from **a** through **z**. The first messages are “Type the letter 'a' with the left hand.”, “Good, now type 'a' with the right hand.”, and “Good, now type 'b' with the left.” The same “Good, now type …” pattern continues through **z** with the right hand. Accepted letters stay in the output, so the field grows **a**, **aa**, **aab**, **aabb**, and so on.
 
-From **b** on, looking at the output is part of the drill. You may look down before you type, but the letter is printed only while you are looking at the output. If you type while looking away, the letter is not printed, the preview turns red and says **“Try without looking down”**, and an error sound plays. After **z** with both hands: “Great job! You finished the whole alphabet in XX:XX. Would you like to try again?”
+From **b** on, looking at the output is part of the drill. You may look down before you type, but the letter is printed only while you are looking at the output field. If you type while looking down at your hands, the letter is not printed, the preview turns red and says **“Try without looking down”**, and an error sound plays. After **z** with both hands: “Great job! You finished the whole alphabet in XX:XX. Would you like to try again?”
 
 </details>
 </blockquote>
@@ -558,9 +558,9 @@ From **b** on, looking at the output is part of the drill. You may look down bef
 
 **Word Practice** replaces the three buttons with **BACK**, **EASY**, **HARD**, and **RANDOM**. **BACK** returns to the three practice buttons without starting a mode. Easy and Hard show a previous best time under the label. Random does not, because each run is a new word and it does not keep a time.
 
-Easy teaches **“the quick brown fox jumped over the lazy dog”** one word at a time. Each message explains the grab and drag, and when to release both hands. **jumped** adds a follow-up on word choice, punctuation, and conjugation, because it is the only word in that sentence that uses finalization. Each word has to be typed correctly 10 times, and those entries are appended. The field clears when the next word starts. A mistake turns red, the same way the intro tutorial does.
+Easy teaches **“the quick brown fox jumped over the lazy dog”** one word at a time. Each message says **Type the word 'the' using word mode (grab w/ both hands together). Type 'the' 10 times to continue.**, with that word’s spelling in the quotes. Each word has to be typed correctly 10 times, and those entries are appended. The field clears when the next word starts. Letters inside a grab are not mistakes. A wrong finished word turns red, the same way the intro tutorial does.
 
-Hard is the same shape for **“The incredible feeling of entering ridiculously long words is exhilarating!”** Random picks one word from the longer-words dictionary and asks for it 10 times. The timer runs until every required word has been typed 10 times, then **BACK** and **TRY AGAIN** appear.
+Hard is the same shape for **“The incredible feeling of entering ridiculously long words is exhilarating!”**, and each message uses that same form, such as **Type the word 'the' using word mode (grab w/ both hands together). Type 'the' 10 times to continue.** The first word is **the**, so **CAPS_1ST** is not required. The last word is **exhilarating**, with no punctuation. Random picks one word from the longer-words dictionary and asks for it 10 times, with that same message form. Random has no timer. After those 10 entries, it clears the field and serves another word, and it keeps going until **BACK**. Easy and Hard run the timer until every required word has been typed 10 times, then **BACK** and **TRY AGAIN** appear. From Easy, Hard, or Random, **BACK** returns to **BACK**, **EASY**, **HARD**, and **RANDOM**.
 
 </details>
 </blockquote>
@@ -569,7 +569,7 @@ Hard is the same shape for **“The incredible feeling of entering ridiculously 
 <details>
 <summary><b>Sentence Practice</b></summary>
 
-**Sentence Practice** builds **“The quick brown fox jumped over the lazy dog.”** The messages show how to use **CAPS_1ST** so the sentence starts with **“The ”**, then how to type the rest in word mode, and how to end with a period. The letter **g** shares its slot with **.**, so you leave that slot and enter it again to type the period. It uses the same timer, best time under the button, and **TRY AGAIN** as Alphabet Practice.
+**Sentence Practice** builds **“The quick brown fox jumped over the lazy dog.”** one word at a time, once through. The first message says to grab **CAPS_1ST** so the sentence starts with **“The ”**. The last word message asks for **dog.** After **dog** is grabbed and Finalization Mode opens with **g** in the right hand, a second message says **g** shares its slot with **.**, so the right hand leaves that slot and enters it again to type the period. The sentence stays in the field. Letters inside a grab are not mistakes. A wrong finished word turns red. It uses the same timer, best time under the button, **BACK**, and **TRY AGAIN** as Alphabet Practice.
 
 </details>
 </blockquote>

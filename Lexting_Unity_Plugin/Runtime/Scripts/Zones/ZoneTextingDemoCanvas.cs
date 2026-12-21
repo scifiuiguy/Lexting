@@ -26,6 +26,9 @@ namespace SpatialGestureText.Zones
         private const float DepthArrivalSlack = 1.5f;
         //public UnityAction OnRefreshPosition;
         public SpatialGestureEvent OnRefreshPosition = new SpatialGestureEvent();
+
+        /// <summary>World root that follows the headset. Practice timer and gaze use this.</summary>
+        public Transform OutputRoot => _motionRoot != null ? _motionRoot : transform;
         #endregion vars
 
         private void OnEnable()

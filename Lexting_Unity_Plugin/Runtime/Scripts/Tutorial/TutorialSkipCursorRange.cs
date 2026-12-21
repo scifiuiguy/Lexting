@@ -1,4 +1,5 @@
 using SpatialGestureText.TwoZoneCube;
+using SpatialGestureText.Utilities;
 using UnityEngine;
 
 namespace SpatialGestureText.Tutorial
@@ -13,15 +14,38 @@ namespace SpatialGestureText.Tutorial
         private HandCursor[] _cursors;
         private float[] _savedOuter;
         private bool _extended;
+        private bool _waitingForCursors;
 
         private void OnEnable()
         {
             ApplyExtendedRange(true);
+            if (!_extended)
+                WaitForCursorsThenExtend();
         }
 
         private void OnDisable()
         {
+            _waitingForCursors = false;
             ApplyExtendedRange(false);
+        }
+
+        private void WaitForCursorsThenExtend()
+        {
+            if (_waitingForCursors)
+                return;
+            _waitingForCursors = true;
+            this.Wait(CursorsReady, () =>
+            {
+                _waitingForCursors = false;
+                if (isActiveAndEnabled)
+                    ApplyExtendedRange(true);
+            });
+        }
+
+        private bool CursorsReady()
+        {
+            CacheCursors();
+            return _cursors != null && _cursors.Length > 0;
         }
 
         private void ApplyExtendedRange(bool extend)
@@ -67,9 +91,13 @@ namespace SpatialGestureText.Tutorial
 
         private void CacheCursors()
         {
-            if (TwoZoneCubeControllers.Instance == null)
-                return;
-            _cursors = TwoZoneCubeControllers.Instance.GetComponentsInChildren<HandCursor>(true);
+            // Hand cursors live under [CONTROLLER], not under the TwoZoneCube prefab.
+            // Searching only the cube Instance left this range at the scene default 0.13.
+            if (TwoZoneCubeControllers.Instance != null)
+                _cursors = TwoZoneCubeControllers.Instance.GetComponentsInChildren<HandCursor>(true);
+
+            if (_cursors == null || _cursors.Length == 0)
+                _cursors = Object.FindObjectsByType<HandCursor>(FindObjectsInactive.Include);
         }
     }
 }

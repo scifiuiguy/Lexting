@@ -119,6 +119,12 @@ namespace SpatialGestureText.LetterCube
                     // here armed hotkeys on the press and left the release path able to kill this hand.
                     if (_right && LextingController.Instance.currentRightTrigger.IsHotkey) return;
                     if (!_right && LextingController.Instance.currentLeftTrigger.IsHotkey) return;
+                    // CAPS_1ST is a modifier grab, not a letter drag. A line started here let a slip
+                    // onto u or d queue that letter, and the next T/h grab wrote Thu or Thud.
+                    var capsTrigger = (_right
+                        ? LextingController.Instance.currentRightTrigger
+                        : LextingController.Instance.currentLeftTrigger) as TwoZoneTrigger;
+                    if (capsTrigger != null && capsTrigger.IsCapsFirst) return;
 
                     if (LextingHandGrabMetrics.IsCaretSecondaryPinchPose(
                             _right, LextingHandGrabMetrics.DefaultSecondaryPinchMaxDistance, allowDuringLineTrace: true))

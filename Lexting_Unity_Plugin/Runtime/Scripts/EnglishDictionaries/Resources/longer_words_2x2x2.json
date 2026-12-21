@@ -27539,6 +27539,17 @@
       "adv": "exhaustively"
     },
     {
+      "default": "exhilarate",
+      "verbSingular": "exhilarate",
+      "verbPlural": "exhilarates",
+      "verbParticiple": "exhilarating",
+      "verbPast": "exhilarated",
+      "nounSingular": "exhilaration",
+      "nounPlural": "exhilarations",
+      "adj": "exhilarating",
+      "adv": "exhilaratingly"
+    },
+    {
       "default": "exhibit",
       "verbSingular": "exhibit",
       "verbPlural": "exhibits",
@@ -34776,12 +34787,12 @@
       "adv": null
     },
     {
-      "default": "Harrison's",
+      "default": "Harrison",
       "verbSingular": null,
       "verbPlural": null,
       "verbParticiple": null,
       "verbPast": null,
-      "nounSingular": "Harrison's",
+      "nounSingular": "Harrison",
       "nounPlural": "Harrison's",
       "adj": null,
       "adv": null
@@ -49170,12 +49181,12 @@
       "adv": null
     },
     {
-      "default": "Morrison's",
+      "default": "Morrison",
       "verbSingular": null,
       "verbPlural": null,
       "verbParticiple": null,
       "verbPast": null,
-      "nounSingular": "Morrison's",
+      "nounSingular": "Morrison",
       "nounPlural": "Morrison's",
       "adj": null,
       "adv": null
@@ -54478,6 +54489,17 @@
       "verbPast": null,
       "nounSingular": "partnership",
       "nounPlural": "partnerships",
+      "adj": null,
+      "adv": null
+    },
+    {
+      "default": "party",
+      "verbSingular": "party",
+      "verbPlural": "parties",
+      "verbParticiple": "partying",
+      "verbPast": "partied",
+      "nounSingular": "party",
+      "nounPlural": "parties",
       "adj": null,
       "adv": null
     },

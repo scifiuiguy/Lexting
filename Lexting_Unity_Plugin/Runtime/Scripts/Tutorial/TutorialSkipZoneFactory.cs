@@ -37,14 +37,26 @@ namespace SpatialGestureText.Tutorial
             return true;
         }
 
-        public static GameObject TryCreateFromCenterTemplate(Transform parent)
+        public static GameObject TryCreateFromCenterTemplate(Transform parent) =>
+            TryCreateCell(parent, "Skip_Scaler", "Skip", "SKIP", attachSkipControls: true);
+
+        /// <summary>Same center-key mesh as Skip, with a wrapped caption and no skip-dismiss behaviour.</summary>
+        public static GameObject TryCreateLabeledCell(Transform parent, string scalerName, string label) =>
+            TryCreateCell(parent, scalerName, label, label, attachSkipControls: false);
+
+        private static GameObject TryCreateCell(
+            Transform parent,
+            string scalerName,
+            string zoneName,
+            string label,
+            bool attachSkipControls)
         {
             var zoneTemplate = FindWidgetCenterZone();
             if (zoneTemplate == null || parent == null)
                 return null;
 
             var scalerTemplate = zoneTemplate.parent;
-            var root = new GameObject("Skip_Scaler");
+            var root = new GameObject(scalerName);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = Vector3.zero;
             root.transform.localRotation = Quaternion.identity;
@@ -61,13 +73,13 @@ namespace SpatialGestureText.Tutorial
             }
 
             var zoneObject = Object.Instantiate(zoneTemplate.gameObject, root.transform, false);
-            zoneObject.name = "Skip";
+            zoneObject.name = zoneName;
             ApplyTemplateWorldScale(zoneTemplate, zoneObject.transform, root.transform);
             zoneObject.transform.localRotation = zoneTemplate.localRotation;
             zoneObject.transform.localPosition = zoneTemplate.localPosition;
 
             EnsureSkipLabelCanvas(zoneObject, zoneTemplate);
-            StripWidgetInteraction(zoneObject, zoneTemplate);
+            StripWidgetInteraction(zoneObject, zoneTemplate, label);
             foreach (var renderer in zoneObject.GetComponentsInChildren<Renderer>(true))
             {
                 renderer.enabled = true;
@@ -75,8 +87,12 @@ namespace SpatialGestureText.Tutorial
                     renderer.gameObject.layer = zoneTemplate.gameObject.layer;
             }
 
-            zoneObject.AddComponent<TutorialDismissControls>();
-            zoneObject.AddComponent<TutorialSkipGrabZone>();
+            if (attachSkipControls)
+            {
+                zoneObject.AddComponent<TutorialDismissControls>();
+                zoneObject.AddComponent<TutorialSkipGrabZone>();
+            }
+
             root.SetActive(true);
             zoneObject.SetActive(true);
             return root;
@@ -182,7 +198,7 @@ namespace SpatialGestureText.Tutorial
             text.rectTransform.SetParent(canvasGo.transform, true);
         }
 
-        private static void StripWidgetInteraction(GameObject clone, Transform zoneTemplate)
+        private static void StripWidgetInteraction(GameObject clone, Transform zoneTemplate, string label)
         {
             foreach (var trigger in clone.GetComponentsInChildren<TwoZoneTrigger>(true))
                 Object.Destroy(trigger);
@@ -196,7 +212,8 @@ namespace SpatialGestureText.Tutorial
             {
                 var skipLabel = letterDisplay.GetComponent<TutorialSkipCellLabel>()
                                 ?? letterDisplay.gameObject.AddComponent<TutorialSkipCellLabel>();
-                skipLabel.Configure(letterDisplay, templateSwitcher ?? cloneSwitcher);
+                var wrap = label.IndexOf(' ') >= 0 || label.IndexOf('\n') >= 0;
+                skipLabel.Configure(letterDisplay, templateSwitcher ?? cloneSwitcher, label, wrap);
             }
 
             if (cloneSwitcher != null)

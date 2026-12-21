@@ -234,7 +234,20 @@ namespace SpatialGestureText.Tutorial
                 _leftBlocksWidget = block;
         }
 
+        public static bool CursorOverCell(Bounds bounds, Vector3 cursorWorld) =>
+            CursorOverSkipCell(bounds, cursorWorld);
+
         private static bool CursorOverSkipCell(Bounds bounds, Vector3 cursorWorld)
+        {
+            if (!CursorWithinHitRange(bounds, cursorWorld))
+                return false;
+
+            // Touching 0.052 m keys share a 0.03 m hit slop, so a center hover used to
+            // claim every neighbor. Keep the SKIP reach, but only the nearest key wins.
+            return IsNearestActiveTutorialCell(bounds, cursorWorld);
+        }
+
+        private static bool CursorWithinHitRange(Bounds bounds, Vector3 cursorWorld)
         {
             if (cursorWorld.sqrMagnitude < 1e-8f)
                 return false;
@@ -249,6 +262,55 @@ namespace SpatialGestureText.Tutorial
 
             var closest = bounds.ClosestPoint(cursorWorld);
             return (cursorWorld - closest).sqrMagnitude <= CursorHitMaxDistance * CursorHitMaxDistance;
+        }
+
+        private static bool IsNearestActiveTutorialCell(Bounds bounds, Vector3 cursorWorld)
+        {
+            var selfDist = (cursorWorld - bounds.ClosestPoint(cursorWorld)).sqrMagnitude;
+            var selfCenterDist = (cursorWorld - bounds.center).sqrMagnitude;
+
+            foreach (var skip in Object.FindObjectsByType<TutorialSkipGrabZone>(FindObjectsInactive.Exclude))
+            {
+                if (skip == null || !skip.isActiveAndEnabled || skip._cellRenderer == null)
+                    continue;
+                if (BeatsThisCell(skip._cellRenderer.bounds, bounds, cursorWorld, selfDist, selfCenterDist))
+                    return false;
+            }
+
+            foreach (var button in Object.FindObjectsByType<TutorialPracticeButton>(FindObjectsInactive.Exclude))
+            {
+                if (button == null || !button.isActiveAndEnabled)
+                    continue;
+                var renderer = button.GetComponent<MeshRenderer>();
+                if (renderer == null || !renderer.enabled)
+                    continue;
+                if (BeatsThisCell(renderer.bounds, bounds, cursorWorld, selfDist, selfCenterDist))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private static bool BeatsThisCell(
+            Bounds other,
+            Bounds self,
+            Vector3 cursorWorld,
+            float selfDist,
+            float selfCenterDist)
+        {
+            if ((other.center - self.center).sqrMagnitude < 1e-10f)
+                return false;
+            if (!CursorWithinHitRange(other, cursorWorld))
+                return false;
+
+            var otherDist = (cursorWorld - other.ClosestPoint(cursorWorld)).sqrMagnitude;
+            if (otherDist < selfDist - 1e-8f)
+                return true;
+            if (otherDist > selfDist + 1e-8f)
+                return false;
+
+            var otherCenterDist = (cursorWorld - other.center).sqrMagnitude;
+            return otherCenterDist < selfCenterDist - 1e-8f;
         }
 
         private static void SuspendWidgetHoverForHand(bool right)

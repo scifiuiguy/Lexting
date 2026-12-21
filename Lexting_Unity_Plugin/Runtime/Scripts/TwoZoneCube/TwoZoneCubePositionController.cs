@@ -30,12 +30,12 @@ namespace SpatialGestureText.TwoZoneCube
         /// <summary>
         /// default distance between the cube and the user's chest
         /// </summary>
-        [SerializeField] private float _zDistance => _topController?.depthOffset ?? 0f;
+        private float _zDistance => _topController?.depthOffset ?? 0f;
 
         /// <summary>
         /// the interfaceOrigin's initial y offset from the height of the user's head
         /// </summary>
-        [SerializeField] private float _headHeightOffset => _topController?.heightOffset ?? 0f;
+        private float _headHeightOffset => _topController?.heightOffset ?? 0f;
 
         /// <summary>
         /// offset created by user dragging the X position handle
@@ -95,13 +95,22 @@ namespace SpatialGestureText.TwoZoneCube
         public void Calibrate()
         {
             _interfaceOrigin.transform.SetParent(null);
-            this.Wait(() => Lexting.head.Ready(), () => {
+            // Ready() can be true while the headset is still at the pre-tracking origin.
+            // Calibrating then parks the cube near y = -heightOffset and never moves it again.
+            this.Wait(HeadPoseReadyForCalibration, () => {
                 _interfaceOrigin.transform.position = Lexting.head.transform.position + Lexting.head.flatLookDirection * _zDistance + Vector3.down * _headHeightOffset;
                 transform.position = _interfaceOrigin.transform.position;
                 transform.rotation = Quaternion.LookRotation(Lexting.head.flatLookDirection);
                 Lexting.finalizer.UpdateTransform();
                 OnWidgetRepositioned?.I();
             });
+        }
+
+        private static bool HeadPoseReadyForCalibration()
+        {
+            return Lexting.head != null
+                   && Lexting.head.Ready()
+                   && Lexting.head.transform.position.y > 0.5f;
         }
 		#endregion helper methods
 		

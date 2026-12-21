@@ -167,9 +167,10 @@ namespace SpatialGestureText.TwoZoneCube
                         return;
 
                     if (positionController.hasHover || !Lexting.input.inputActive || _pcMouseActive) return;
-                    // Cursor direction can still name a letter (U) while the hand is on Skip.
-                    // That grab belongs to Skip: do not insert or bump the letter. Skip bumps itself on the close.
-                    if (TutorialSkipGrabZone.SuppressesCubeHover(right))
+                    // Cursor direction can still name a letter (U) while the hand is on Skip
+                    // or a practice key. That grab belongs to the key under the cursor.
+                    if (TutorialSkipGrabZone.SuppressesCubeHover(right)
+                        || TutorialPracticeMenu.SuppressesCubeHover(right))
                         return;
                     TwoZoneCubeControllers.Instance.currentTrigger =  (right) ? TwoZoneCubeController.currentRightTrigger : TwoZoneCubeController.currentLeftTrigger;
                     _currentHighlightedLetter = (right) ? TwoZoneTrigger.currentRightHighlightedLetter : TwoZoneTrigger.currentLeftHighlightedLetter;
@@ -334,6 +335,10 @@ namespace SpatialGestureText.TwoZoneCube
 
             var tutorial = TutorialManager.Instance;
             if (tutorial != null && !tutorial.TryConsumeTutorialTypingInsert())
+                return;
+            // Alphabet gaze / hand / letter gate. Must run before the letter is appended.
+            var practice = TutorialPracticeSession.Instance;
+            if (practice != null && !practice.TryAcceptLetterInsert(right, _currentHighlightedLetter))
                 return;
 
             var letter = _currentHighlightedLetter ?? "";

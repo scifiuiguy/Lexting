@@ -14,10 +14,9 @@ namespace SpatialGestureText.Tutorial
         [Tooltip("World-space meters below the TwoZoneCube origin (Unity world −Y).")]
         [SerializeField] private float marginBelowWidget = 0.12f;
 
-        [SerializeField] private float horizontalSpacing = 0.25f;
-
         private Transform _cubeRoot;
         private bool _hooksRegistered;
+        private bool _waitingForMidpoint;
 
         public float MarginBelowWidget
         {
@@ -36,6 +35,24 @@ namespace SpatialGestureText.Tutorial
             SyncToWidgetIfActive();
         }
 
+        private void LateUpdate()
+        {
+            // Calibrate can move the widget after the first sync, and the reposition
+            // event can fire before this layout has subscribed. Keep the row under the cube.
+            if (!isActiveAndEnabled)
+                return;
+            if (!TutorialSkipZoneFactory.TryGetWidgetCenterMidpoint(out var anchor))
+                return;
+            if (_cubeRoot == null)
+                ResolveCubeRoot();
+            if (_cubeRoot == null)
+                return;
+
+            var target = anchor + _cubeRoot.TransformDirection(Vector3.down) * marginBelowWidget;
+            if ((transform.position - target).sqrMagnitude > 1e-6f)
+                SyncToWidget();
+        }
+
         private void RegisterWidgetHooks()
         {
             if (_hooksRegistered)
@@ -47,6 +64,14 @@ namespace SpatialGestureText.Tutorial
 
             if (controllers.positionController != null)
                 this.Subscribe(controllers.positionController.OnWidgetRepositioned, SyncToWidgetIfActive);
+            else
+                this.Wait(() => controllers.positionController != null, () =>
+                {
+                    this.Subscribe(controllers.positionController.OnWidgetRepositioned, SyncToWidgetIfActive);
+                    SyncToWidgetIfActive();
+                });
+
+            SyncToWidgetIfActive();
         }
 
         private void OnControllerActivated(bool on)
@@ -77,7 +102,12 @@ namespace SpatialGestureText.Tutorial
 
             Vector3 anchor;
             if (!TutorialSkipZoneFactory.TryGetWidgetCenterMidpoint(out anchor))
-                anchor = _cubeRoot.position;
+            {
+                // Cube may still be at the origin, or the hand array may not be filled yet.
+                // Placing from the cube root here left SKIP on the floor until a later sync.
+                WaitForMidpointThenSync();
+                return;
+            }
 
             var down = _cubeRoot.TransformDirection(Vector3.down) * marginBelowWidget;
             transform.SetPositionAndRotation(anchor + down, _cubeRoot.rotation);
@@ -86,20 +116,87 @@ namespace SpatialGestureText.Tutorial
             LayoutDirectChildrenSideBySide();
         }
 
+        private void WaitForMidpointThenSync()
+        {
+            if (_waitingForMidpoint)
+                return;
+            _waitingForMidpoint = true;
+            this.Wait(
+                () => TutorialSkipZoneFactory.TryGetWidgetCenterMidpoint(out _),
+                () =>
+                {
+                    _waitingForMidpoint = false;
+                    SyncToWidgetIfActive();
+                });
+        }
+
         private void LayoutDirectChildrenSideBySide()
         {
-            var count = transform.childCount;
+            // A fixed 0.25 local step on the scaled controller parent spread this row
+            // about ten key-widths apart. Pitch is each key's own width so neighbors touch.
+            // Inactive keys stay out of the row. One active key (SKIP) stays at x = 0.
+            var count = 0;
+            var totalWidth = 0f;
+            for (var i = 0; i < transform.childCount; i++)
+            {
+                var child = transform.GetChild(i);
+                if (!child.gameObject.activeSelf)
+                    continue;
+                count++;
+                totalWidth += LocalKeyWidth(child);
+            }
+
             if (count == 0)
                 return;
 
-            for (var i = 0; i < count; i++)
+            var cursor = -totalWidth * 0.5f;
+            for (var i = 0; i < transform.childCount; i++)
             {
                 var child = transform.GetChild(i);
-                var x = (i - (count - 1) * 0.5f) * horizontalSpacing;
+                if (!child.gameObject.activeSelf)
+                    continue;
+
+                var width = LocalKeyWidth(child);
+                cursor += width * 0.5f;
                 var keepRotation = child.localRotation;
-                child.localPosition = new Vector3(x, 0f, 0f);
+                child.localPosition = new Vector3(cursor, 0f, 0f);
                 child.localRotation = keepRotation;
+                cursor += width * 0.5f;
             }
+        }
+
+        private float LocalKeyWidth(Transform child)
+        {
+            var renderer = child.GetComponentInChildren<Renderer>();
+            if (renderer != null)
+            {
+                var bounds = renderer.bounds;
+                var min = float.MaxValue;
+                var max = float.MinValue;
+                var center = bounds.center;
+                var ext = bounds.extents;
+                for (var ix = -1; ix <= 1; ix += 2)
+                {
+                    for (var iy = -1; iy <= 1; iy += 2)
+                    {
+                        for (var iz = -1; iz <= 1; iz += 2)
+                        {
+                            var localX = transform.InverseTransformPoint(center + Vector3.Scale(ext, new Vector3(ix, iy, iz))).x;
+                            if (localX < min)
+                                min = localX;
+                            if (localX > max)
+                                max = localX;
+                        }
+                    }
+                }
+
+                var width = max - min;
+                if (width > 0.001f)
+                    return width;
+            }
+
+            var parentScale = Mathf.Abs(transform.lossyScale.x);
+            return parentScale < 1e-4f ? 0.055f : 0.055f / parentScale;
         }
     }
 }

@@ -20,6 +20,13 @@ namespace SpatialGestureText.TwoZoneCube
 		Vector3 startingPosition;
 		Vector3 startingOffset;
 		private static readonly List<TwoZoneCubeWordDisplayHandler> LiveDisplays = new List<TwoZoneCubeWordDisplayHandler>();
+		private bool _errorPreviewActive;
+		private string _textBeforeError = "";
+		private Color _colorBeforeError = Color.white;
+		private bool _bestFitBeforeError;
+		private int _fontSizeBeforeError;
+		private HorizontalWrapMode _horizontalBeforeError;
+		private VerticalWrapMode _verticalBeforeError;
 		#endregion private vars
 		#endregion vars
 		
@@ -30,6 +37,8 @@ namespace SpatialGestureText.TwoZoneCube
 			this.Ch(ref currentWordDisplay);
 
 			this.Subscribe(TwoZoneGrabState.OnGrabStateChanged, () => {
+				if (_errorPreviewActive)
+					return;
 				if (!Lexting.finalizer.isSpatialListActive)
 				{
 					var literal = TwoZoneGrabState.compLiteral;
@@ -39,7 +48,11 @@ namespace SpatialGestureText.TwoZoneCube
 							? literal : honor;
 				}
 			});
-			this.Subscribe(Lexting.printer.OnBackWord, (numberOfCharsRemoved) =>currentWordDisplay.text = "");
+			this.Subscribe(Lexting.printer.OnBackWord, (numberOfCharsRemoved) =>
+			{
+				if (!_errorPreviewActive)
+					currentWordDisplay.text = "";
+			});
 
 			//CubeWordAssemblyController.Instance.ObserveEveryValueChanged(x => x.currentWord)
 			//	.Where(currentWord=>!TwoZoneWordListController.Instance.isSpatialListActive)
@@ -48,7 +61,11 @@ namespace SpatialGestureText.TwoZoneCube
 				.Where(wordAssemblyActive=>!wordAssemblyActive)
 				.Subscribe(wordAssemblyActive => AnimateDisplayOnWordSubmission());
 			
-			this.Subscribe(Lexting.finalizer.OnRefreshWord, word=>currentWordDisplay.text=word);
+			this.Subscribe(Lexting.finalizer.OnRefreshWord, word =>
+			{
+				if (!_errorPreviewActive)
+					currentWordDisplay.text = word;
+			});
 
 			Lexting.finalizer.transform.ObserveEveryValueChanged(x => x.position).Subscribe(newPos=>startingPosition = newPos + 0.1f*Vector3.up);
 		}
@@ -66,6 +83,21 @@ namespace SpatialGestureText.TwoZoneCube
 		}
 
 		/// <summary>
+		/// Gaze and other cube-side errors. The user is looking at the cube, not the output canvas.
+		/// </summary>
+		public static void ShowErrorPreview(string message, Color color)
+		{
+			for (int i = 0; i < LiveDisplays.Count; i++)
+				LiveDisplays[i].PlayErrorPreview(message, color);
+		}
+
+		public static void ClearErrorPreview()
+		{
+			for (int i = 0; i < LiveDisplays.Count; i++)
+				LiveDisplays[i].RestorePreviewAfterError();
+		}
+
+		/// <summary>
 		/// Shows <paramref name="label"/> in the word-mode preview and floats it up, same as a submitted word.
 		/// </summary>
 		public static void ShowSubmittedLabel(string label)
@@ -76,10 +108,51 @@ namespace SpatialGestureText.TwoZoneCube
 				LiveDisplays[i].PlaySubmittedLabel(label);
 		}
 
+		private void PlayErrorPreview(string message, Color color)
+		{
+			if (currentWordDisplay == null)
+				return;
+			if (!_errorPreviewActive)
+			{
+				_textBeforeError = currentWordDisplay.text;
+				_colorBeforeError = currentWordDisplay.color;
+				_bestFitBeforeError = currentWordDisplay.resizeTextForBestFit;
+				_fontSizeBeforeError = currentWordDisplay.fontSize;
+				_horizontalBeforeError = currentWordDisplay.horizontalOverflow;
+				_verticalBeforeError = currentWordDisplay.verticalOverflow;
+			}
+
+			_errorPreviewActive = true;
+			currentWordDisplay.text = message ?? "";
+			currentWordDisplay.color = color;
+			// The preview rect is sized for a word. The gaze sentence wraps and shrinks to stay on the cube.
+			currentWordDisplay.horizontalOverflow = HorizontalWrapMode.Wrap;
+			currentWordDisplay.verticalOverflow = VerticalWrapMode.Overflow;
+			currentWordDisplay.resizeTextForBestFit = true;
+			currentWordDisplay.resizeTextMaxSize = _fontSizeBeforeError;
+			currentWordDisplay.resizeTextMinSize = Mathf.Max(40, _fontSizeBeforeError / 4);
+		}
+
+		private void RestorePreviewAfterError()
+		{
+			if (!_errorPreviewActive || currentWordDisplay == null)
+				return;
+
+			currentWordDisplay.text = _textBeforeError ?? "";
+			currentWordDisplay.color = _colorBeforeError;
+			currentWordDisplay.resizeTextForBestFit = _bestFitBeforeError;
+			currentWordDisplay.fontSize = _fontSizeBeforeError;
+			currentWordDisplay.horizontalOverflow = _horizontalBeforeError;
+			currentWordDisplay.verticalOverflow = _verticalBeforeError;
+			_errorPreviewActive = false;
+		}
+
 		private void PlaySubmittedLabel(string label)
 		{
 			if (currentWordDisplay == null)
 				return;
+			if (_errorPreviewActive)
+				RestorePreviewAfterError();
 			currentWordDisplay.text = label;
 			transform.position = startingPosition;
 			AnimateDisplayOnWordSubmission();

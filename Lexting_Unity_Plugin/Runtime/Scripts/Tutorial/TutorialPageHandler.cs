@@ -51,6 +51,24 @@ namespace SpatialGestureText.Tutorial
             }
         }
 
+        /// <summary>Practice-drill prompt on the same body label the intro uses.</summary>
+        public void ApplyPracticeCopy(string body)
+        {
+            if (titleText != null)
+                titleText.gameObject.SetActive(false);
+
+            if (stepBodyText != null)
+            {
+                stepBodyText.gameObject.SetActive(true);
+                stepBodyText.text = body ?? "";
+                var stepGroup = stepBodyText.GetComponent<CanvasGroup>();
+                if (stepGroup != null)
+                    stepGroup.alpha = 1f;
+            }
+        }
+
+        public Text BodyText => stepBodyText;
+
         /// <summary>Swap step copy only; does not tween alpha (manager owns CanvasGroup fades).</summary>
         public void ApplyStepCopy(int stepIndex)
         {

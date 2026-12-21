@@ -33,8 +33,6 @@ namespace SpatialGestureText.LetterCube
         /// Actions that prevent race conditions during the addition of letters to the TwoZoneGrabState structure
         /// in a variety of sequences from user's hands
         /// </summary>
-        private UnityAction _initWordAssembly, _addLetter;
-
         /// <summary>
         /// index iterators, always reset upon use, cached to cut down on mem garbage 
         /// </summary>
@@ -42,6 +40,8 @@ namespace SpatialGestureText.LetterCube
 
         private string _previousComp = "";
         private string _previousCompLiteral = "";
+        private int _rightLetterEpoch;
+        private int _leftLetterEpoch;
 
         /// <summary>
         /// a cached reference of the word provided by the word list controller during final submission
@@ -119,18 +119,23 @@ namespace SpatialGestureText.LetterCube
             //    _leftDragHandler.isLineTracingActive,
             //    isWordAssemblyActive));
 
-            if (on)
+            if (!on)
             {
-                // A center-key tap used to start this line before the trigger was assigned.
-                var trigger = LextingController.Instance != null ? LextingController.Instance.currentRightTrigger : null;
-                if (trigger == null)
-                    return;
-                trigger.SetStartingIndex(true);
-                if (_leftDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
-                {
-                    isWordAssemblyActive = true;
-                    Lexting.printer.OnWordAssemblyBegan();
-                }
+                // Drop letters queued while this grab had no first letter yet. Those waits
+                // are not cancelled, and the next grab would otherwise apply them.
+                _rightLetterEpoch++;
+                return;
+            }
+
+            // A center-key tap used to start this line before the trigger was assigned.
+            var trigger = LextingController.Instance != null ? LextingController.Instance.currentRightTrigger : null;
+            if (trigger == null)
+                return;
+            trigger.SetStartingIndex(true);
+            if (_leftDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
+            {
+                isWordAssemblyActive = true;
+                Lexting.printer.OnWordAssemblyBegan();
             }
         }
 
@@ -142,18 +147,21 @@ namespace SpatialGestureText.LetterCube
             //    _rightDragHandler.isLineTracingActive,
             //    isWordAssemblyActive));
 
-            if (on)
+            if (!on)
             {
-                // Must set on the tracing hand's trigger; was wrongly using currentRightTrigger (QA-M3-050).
-                var trigger = LextingController.Instance != null ? LextingController.Instance.currentLeftTrigger : null;
-                if (trigger == null)
-                    return;
-                trigger.SetStartingIndex(false);
-                if (_rightDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
-                {
-                    isWordAssemblyActive = true;
-                    Lexting.printer.OnWordAssemblyBegan();
-                }
+                _leftLetterEpoch++;
+                return;
+            }
+
+            // Must set on the tracing hand's trigger; was wrongly using currentRightTrigger (QA-M3-050).
+            var trigger = LextingController.Instance != null ? LextingController.Instance.currentLeftTrigger : null;
+            if (trigger == null)
+                return;
+            trigger.SetStartingIndex(false);
+            if (_rightDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
+            {
+                isWordAssemblyActive = true;
+                Lexting.printer.OnWordAssemblyBegan();
             }
         }
 
@@ -168,7 +176,11 @@ namespace SpatialGestureText.LetterCube
             if (!Lexting.input.inputActive) return;
             if (IsSingleLetterTutorialTyping())
                 return;
-            _initWordAssembly = () => {
+            var epoch = right ? _rightLetterEpoch : _leftLetterEpoch;
+            // Local closure: a shared field let the second hand replace the first hand's pending init.
+            UnityAction init = () => {
+                if ((right ? _rightLetterEpoch : _leftLetterEpoch) != epoch)
+                    return;
                 _previousComp = TwoZoneGrabState.comp;
 
                 TwoZoneGrabState.SetCurrent(right, true, outputLetter);
@@ -183,8 +195,8 @@ namespace SpatialGestureText.LetterCube
             };
 
             if (right)
-                this.Wait(() => _rightDragHandler.isLineTracingActive, _initWordAssembly);
-            else this.Wait(() => _leftDragHandler.isLineTracingActive, _initWordAssembly);
+                this.Wait(() => _rightDragHandler.isLineTracingActive, init);
+            else this.Wait(() => _leftDragHandler.isLineTracingActive, init);
         }
 
         /// <summary>
@@ -670,7 +682,14 @@ namespace SpatialGestureText.LetterCube
         {
             if (newLetter.Equals(" ")) return;
 
-            _addLetter = () => {
+            var epoch = right ? _rightLetterEpoch : _leftLetterEpoch;
+            // Local closure: a shared field let one hand replace the other hand's pending letter.
+            UnityAction add = () => {
+                if ((right ? _rightLetterEpoch : _leftLetterEpoch) != epoch)
+                    return;
+                var line = right ? _rightDragHandler : _leftDragHandler;
+                if (line == null || !line.isLineTracingActive)
+                    return;
 
                 _previousComp = TwoZoneGrabState.comp;
                 _previousCompLiteral = TwoZoneGrabState.compLiteral;
@@ -693,7 +712,7 @@ namespace SpatialGestureText.LetterCube
             };
 
             // Schedule 2nd letter for this hand to be added only after first letter has been initialized by OnOutputBegan:
-            this.Wait(() => TwoZoneGrabState.firstReady(right), _addLetter);
+            this.Wait(() => TwoZoneGrabState.firstReady(right), add);
         }
 
 

@@ -12,6 +12,7 @@ using System.Runtime.InteropServices;
 using System.Diagnostics;
 using SpatialGestureText.Utilities;
 using SpatialGestureText.Interfaces;
+using SpatialGestureText.Tutorial;
 using SpatialGestureText.TwoZoneCube;
 //using System.Windows.Forms;
 //using UnityEngine.UI.Mod;
@@ -384,6 +385,8 @@ namespace SpatialGestureText.LetterCube
             RefreshCapsState(ref newOutput);
             CurrentOutputValue = newOutput;
             UpdateAllReceivers();
+            if (TutorialPracticeSession.CaretControlBlocked)
+                ResetTypingCaretToEnd();
         }
 
         public void ReplaceOutput(int numCharsToRemove, string newCharsToAppend, string currentWord)
@@ -459,8 +462,13 @@ namespace SpatialGestureText.LetterCube
             if (first && _wordModeSlotStart < 0 && !IsAssemblyOwningTail() && !HasGestureTypingTarget())
                 ResetTypingCaretToEnd();
 
+            if (TutorialPracticeSession.CaretControlBlocked)
+                HoldPracticeCaretAtEnd();
+
             AppendTypingOutput(newOutputAddon);
             UpdateAllReceivers();
+            if (TutorialPracticeSession.CaretControlBlocked)
+                HoldPracticeCaretAtEnd();
             if (isSendingKeysToWindows && !string.IsNullOrEmpty(newOutputAddon))
                 windowsKeySim.Keyboard.TextEntry(newOutputAddon);
 
@@ -534,7 +542,8 @@ namespace SpatialGestureText.LetterCube
         }
 
         private bool ShouldInsertAtGestureCaret() =>
-            !IsAssemblyOwningTail()
+            !TutorialPracticeSession.CaretControlBlocked
+            && !IsAssemblyOwningTail()
             && _caretPositionOwnedByUser
             && _caretPositionCache >= 0
             && _caretPositionCache < (CurrentOutputValue?.Length ?? 0);
@@ -914,7 +923,10 @@ namespace SpatialGestureText.LetterCube
                 return true;
             if (Lexting.finalizer != null && Lexting.finalizer.isSpatialListActive)
                 return true;
-            return Lexting.line(true).isLineTracingActive || Lexting.line(false).isLineTracingActive;
+            var rightLine = Lexting.controllers != null ? Lexting.rhLine : null;
+            var leftLine = Lexting.controllers != null ? Lexting.lhLine : null;
+            return (rightLine != null && rightLine.isLineTracingActive)
+                   || (leftLine != null && leftLine.isLineTracingActive);
         }
 
         /// <summary>True when caret gestures placed the caret off the append tail (or a selection exists).</summary>
@@ -943,6 +955,12 @@ namespace SpatialGestureText.LetterCube
 
         public void NotifyUserCaretEdit(int caretIndex, int selectionAnchor)
         {
+            if (TutorialPracticeSession.CaretControlBlocked)
+            {
+                HoldPracticeCaretAtEnd();
+                return;
+            }
+
             int len = CurrentOutputValue?.Length ?? 0;
             caretIndex = Mathf.Clamp(caretIndex, 0, len);
             selectionAnchor = Mathf.Clamp(selectionAnchor, 0, len);
@@ -1035,12 +1053,28 @@ namespace SpatialGestureText.LetterCube
 
         public void ResetTypingCaretToEnd()
         {
+            ApplyCaretAtEnd(closeWordSlot: true);
+        }
+
+        /// <summary>
+        /// Intro and practice keep the caret at the end. Word assembly replaces one slot,
+        /// so closing that slot on every hover appended each interim ("qu qui quic quick").
+        /// </summary>
+        public void HoldPracticeCaretAtEnd()
+        {
+            bool preserveSlot = _wordModeSlotStart >= 0 && IsAssemblyOwningTail();
+            ApplyCaretAtEnd(closeWordSlot: !preserveSlot);
+        }
+
+        private void ApplyCaretAtEnd(bool closeWordSlot)
+        {
             _outputInsertIndex = CurrentOutputValue.Length;
             _caretPositionOwnedByUser = false;
             _caretPositionCache = _outputInsertIndex;
             _selectionAnchorCache = _caretPositionCache;
             _gestureTypedRunStart = -1;
-            CloseWordModeSlot();
+            if (closeWordSlot)
+                CloseWordModeSlot();
             _lastAppliedCaretFocus = int.MinValue;
             _lastAppliedCaretAnchor = int.MinValue;
             if (!_syncingReceivers)
@@ -1069,6 +1103,8 @@ namespace SpatialGestureText.LetterCube
         private int CaretIndexForReceivers()
         {
             int len = CurrentOutputValue?.Length ?? 0;
+            if (TutorialPracticeSession.CaretControlBlocked)
+                return len;
             if (_wordModeSlotStart >= 0)
                 return Mathf.Clamp(_caretPositionCache, 0, len);
             if (_caretPositionOwnedByUser && !IsAssemblyOwningTail())

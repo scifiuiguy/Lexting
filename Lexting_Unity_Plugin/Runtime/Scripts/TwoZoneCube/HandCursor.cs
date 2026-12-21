@@ -89,6 +89,7 @@ namespace SpatialGestureText.TwoZoneCube
 
         private IDisposable handDirectionUpdate;
         private IDisposable handDistanceUpdate;
+        private bool _caughtUpToActiveWidget;
 
         private MeshRenderer[] vRenderers;
         private SkinnedMeshRenderer[] vSkinnedRenderers;
@@ -131,7 +132,10 @@ namespace SpatialGestureText.TwoZoneCube
         /// </summary>
         private void InitHandRef()
         {
-            this.Wait(() => (_controllers as TwoZoneCubeControllers).controllers.Length > 0, () => {
+            this.Wait(() => {
+                var cubes = _controllers as TwoZoneCubeControllers;
+                return cubes != null && cubes.controllers != null && cubes.controllers.Length > 1;
+            }, () => {
                 controller = (_right) ? (_controllers as TwoZoneCubeControllers).right
                                       : (_controllers as TwoZoneCubeControllers).left;
              });
@@ -143,6 +147,7 @@ namespace SpatialGestureText.TwoZoneCube
         private void RegisterEvents()
         {
             this.UpdateAsObservable().Subscribe(_ => {
+                CatchUpIfWidgetAlreadyActive();
                 //this.Wait(()=> Lexting.input.inputActive,()=> {
                 if (Lexting.inputManager.hasHead && Lexting.head.Ready())
                 {
@@ -170,61 +175,12 @@ namespace SpatialGestureText.TwoZoneCube
                // });
             });
             
-            this.Wait(() => _controllers.IsReady(), () =>
+            this.Wait(() => _controllers != null
+                            && _controllers.IsReady()
+                            && _controllers.ControllerActivated != null, () =>
             {
-                this.Subscribe(_controllers.ControllerActivated, (on) =>
-                {
-                    ToggleVisibility(on);
-
-                    // non-collider hover state analysis:
-                    if (on)
-                    {
-                        // Widget is summoned in front of the user; static flags must match the
-                        // boundary events (defaults are false while the rig sits at world origin).
-                        rightInBounds = true;
-                        leftInBounds = true;
-                        OnHoverBoundaryUpdate.I(true, true);
-                        OnHoverBoundaryUpdate.I(false, true);
-
-                        // set up distance check loop
-                        handDistanceUpdate = this.UpdateAsObservable().Subscribe(_ =>
-                        {
-                            if (_right) UpdateHandDistance(ref _previousRightHandDistance, ref _rightHandDistance);
-                            else UpdateHandDistance(ref _previousLeftHandDistance, ref _leftHandDistance);
-                        });
-                    }
-                    // turn off distance check loop
-                    else if (handDistanceUpdate != null)
-                    {
-                        handDistanceUpdate.Dispose();
-                        if (_right)
-                            rightInBounds = false;
-                        else
-                            leftInBounds = false;
-                        OnHoverBoundaryUpdate.I(_right, false);
-                    }
-
-                    if (on)
-                    {
-                        // set up direction check loop
-                        handDirectionUpdate = this.UpdateAsObservable().Subscribe(_ =>
-                        {
-                            if (_right && !_rightHandInCenter)
-                            {
-                                _rightHandDirection = _targetDirection;
-                                UpdateHandDirection(ref hoverDirectionRight);
-                            }
-                            else if (!_right && !_leftHandInCenter)
-                            {
-                                _leftHandDirection = _targetDirection;
-                                UpdateHandDirection(ref hoverDirectionLeft);
-                            }
-                        });
-                    }
-                    // turn off direction check loop
-                    else if (handDirectionUpdate != null)
-                        handDirectionUpdate.Dispose();
-                });
+                this.Subscribe(_controllers.ControllerActivated, OnControllerActivated);
+                CatchUpIfWidgetAlreadyActive();
             });
 
             transform.ObserveEveryValueChanged(x => x.position).Subscribe(x => {
@@ -254,6 +210,85 @@ namespace SpatialGestureText.TwoZoneCube
 
             worldPoint = marker.cursorAnchor.transform.position;
             return true;
+        }
+
+        private void CatchUpIfWidgetAlreadyActive()
+        {
+            // Subscribe() only hooks the next OnEnable, so a cursor that is already
+            // enabled can miss ControllerActivated. Start tracking if the widget is up.
+            if (_caughtUpToActiveWidget || handDistanceUpdate != null)
+                return;
+            if (Lexting.controllers != null && Lexting.controllers.gameObject.activeInHierarchy)
+            {
+                _caughtUpToActiveWidget = true;
+                OnControllerActivated(true);
+            }
+        }
+
+        private void OnControllerActivated(bool on)
+        {
+            ToggleVisibility(on);
+
+            // non-collider hover state analysis:
+            if (on)
+            {
+                // Widget is summoned in front of the user; static flags must match the
+                // boundary events (defaults are false while the rig sits at world origin).
+                rightInBounds = true;
+                leftInBounds = true;
+                OnHoverBoundaryUpdate.I(true, true);
+                OnHoverBoundaryUpdate.I(false, true);
+
+                // set up distance check loop
+                if (handDistanceUpdate == null)
+                {
+                    handDistanceUpdate = this.UpdateAsObservable().Subscribe(_ =>
+                    {
+                        if (controller == null)
+                            return;
+                        if (_right) UpdateHandDistance(ref _previousRightHandDistance, ref _rightHandDistance);
+                        else UpdateHandDistance(ref _previousLeftHandDistance, ref _leftHandDistance);
+                    });
+                }
+            }
+            // turn off distance check loop
+            else if (handDistanceUpdate != null)
+            {
+                handDistanceUpdate.Dispose();
+                handDistanceUpdate = null;
+                if (_right)
+                    rightInBounds = false;
+                else
+                    leftInBounds = false;
+                OnHoverBoundaryUpdate.I(_right, false);
+            }
+
+            if (on)
+            {
+                // set up direction check loop
+                if (handDirectionUpdate == null)
+                {
+                    handDirectionUpdate = this.UpdateAsObservable().Subscribe(_ =>
+                    {
+                        if (_right && !_rightHandInCenter)
+                        {
+                            _rightHandDirection = _targetDirection;
+                            UpdateHandDirection(ref hoverDirectionRight);
+                        }
+                        else if (!_right && !_leftHandInCenter)
+                        {
+                            _leftHandDirection = _targetDirection;
+                            UpdateHandDirection(ref hoverDirectionLeft);
+                        }
+                    });
+                }
+            }
+            // turn off direction check loop
+            else if (handDirectionUpdate != null)
+            {
+                handDirectionUpdate.Dispose();
+                handDirectionUpdate = null;
+            }
         }
 
         private void ToggleVisibility(bool on)
