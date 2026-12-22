@@ -8,12 +8,20 @@ Download **`tutorial_demo.apk`** from this folder or from the repo’s **GitHub 
 
 | Version | Date | Notes |
 |---------|------|--------|
+| **0.7.0** | 2026-12-21 | Quest build **189** — long-word drill-down so every headword under the nine overflow roots can be typed. |
 | **0.6.0** | 2026-12-20 | Quest build **186** — Alphabet, Word (Easy / Hard / Random), and Sentence practice after the intro. |
 | **0.5.1** | 2026-12-18 | Quest build **166** — intro hands close on an early grab; Skip bumps on that grab and does not also bump the letter under the cursor. |
 | **0.5.0** | 2026-12-16 | Quest build **163** — single-hand caret, cut / copy / paste, hotkey quick-tap space on release, hotkey name in the word preview. Previous demo kept as **`v0-4-0-release.apk`**. |
 | **0.4.0** | 2026-11-07 | Meta Start submission build — **22-step** in-app tutorial (`TutorialManager`), **SKIP**, checkmark stroke polish, speed-test menu hidden, hover letter display fix. Rebuild on greenfield host with `tools/build_quest.ps1` to refresh the APK after package **`0.4.0`**. |
 | **0.3.0** | 2026-11-04 | Greenfield build **005** — OpenXR-first path, **`OpenXRHandInput`**. |
 | **0.2.0** | 2026-11-03 | Greenfield build **001** — first package-only Quest APK. |
+
+## 0.7.0
+
+- **Unity:** 6000.7.1f1 (IL2CPP, Android).
+- **Package id:** `com.lexting.spatialgesturetext` (Player / UPM **`0.7.0`**).
+- **Build:** **189** (`lexting_189.apk`), published as **`tutorial_demo.apk`**.
+- **Content:** Word-mode finalization groups the nine roots that have more than eight headwords (**comp**, **comm**, **cons**, **cont**, **disc**, **inte**, **port**, **reco**, **tran**). A fifth letter with one headword shows that word. A fifth letter with several shows the stem plus **`...`**. Grab and release the open hand to drill into the left-hand hover. **`inte`** uses **inter...**, and **`intx`** holds the other **inter** headwords, including **intern...**.
 
 ## 0.6.0
 

@@ -66,6 +66,16 @@ namespace SpatialGestureText.LetterCube
 
         private const float QuickFinalizationCommitWindowSeconds = 0.2f;
 
+        /// <summary>
+        /// True from the grab of a drill-down until the frame after its release.
+        /// That release is the drill, so it must not also cycle conjugation.
+        /// </summary>
+        public bool DrillDownHoldsCycle { get; private set; }
+
+        private bool _drillGrabArmed;
+        private bool _drillGrabHandIsRight;
+        private int _drillHoldEpoch;
+
         public SpatialGestureEvent OnWordAssemblyBecameInactive = new SpatialGestureEvent();
 
 
@@ -211,6 +221,7 @@ namespace SpatialGestureText.LetterCube
             LextingWordListController.Instance.ShowList(true);
             _leadingController.ToggleCharDisplay(false);
             timeSinceListDisplayBegan = Time.time;
+            ResetDrillDownState();
             _leftDragHandler.ResetStateToIdle(true);
             _rightDragHandler.ResetStateToIdle(true);
         }
@@ -323,9 +334,66 @@ namespace SpatialGestureText.LetterCube
 
            // Debug.Log("FullWordSubmission executed.");
 
+            ResetDrillDownState();
             UpdateFullWord(true);
             DeactivateWordAssembler();
             _leadingController.FlashCubeHighlight(true);
+        }
+
+        /// <summary>
+        /// The open hand has closed while the other stays closed. Remember a drill if the
+        /// left hand is on a stem. The drill itself waits for the matching release.
+        /// </summary>
+        public void BeginDrillGrab(bool right)
+        {
+            if (Lexting.finalizer == null || !Lexting.finalizer.isSpatialListActive || Lexting.finalizer.isMacroFinalization)
+                return;
+
+            var node = Lexting.finalizer.currentWordObject.wordNode;
+            if (!IsDrillable(node))
+                return;
+            if (_drillGrabArmed)
+                return;
+
+            _drillGrabArmed = true;
+            _drillGrabHandIsRight = right;
+            DrillDownHoldsCycle = true;
+            AcknowledgeDrillGrab();
+        }
+
+        /// <summary>
+        /// The stem under the left hover shows "...". Bump that node and play the
+        /// selection cue so the grab is acknowledged before the release drills.
+        /// </summary>
+        private static void AcknowledgeDrillGrab()
+        {
+            Lexting.audio?.Play("SelectionClick");
+            TwoZoneCubeController.currentLeftTrigger?.Bump(() => { });
+        }
+
+        /// <summary>
+        /// Grab-release of the same hand, with the other still closed. Drill into the
+        /// current left-hand hover and leave that hand open so a later cycle tap is separate.
+        /// </summary>
+        public void CompleteDrillRelease(bool right)
+        {
+            if (!_drillGrabArmed)
+                return;
+            if (right != _drillGrabHandIsRight)
+            {
+                ReleaseDrillHoldNextFrame();
+                return;
+            }
+            if (Lexting.finalizer == null || !Lexting.finalizer.isSpatialListActive || Lexting.finalizer.isMacroFinalization)
+            {
+                ReleaseDrillHoldNextFrame();
+                return;
+            }
+
+            var node = Lexting.finalizer.currentWordObject.wordNode;
+            if (IsDrillable(node))
+                EnterDrillDown(node);
+            ReleaseDrillHoldNextFrame();
         }
 
         private void OnIndexPointing(bool right)
@@ -365,6 +433,7 @@ namespace SpatialGestureText.LetterCube
             if (_leadingController != null)
                 _leadingController.ToggleCharDisplay(true);
             timeSinceListDisplayBegan = 0;
+            ResetDrillDownState();
             OnWordAssemblyBecameInactive?.I();
         }
 
@@ -460,8 +529,32 @@ namespace SpatialGestureText.LetterCube
         /// <returns></returns>
         private bool RefreshWordList(string word)
         {
+            // intx is not a dictionary prefix. It opens the second inter page, with normal punctuation.
+            if (string.Equals(word, "intx", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!LoadPreparedWords("inte"))
+                    return false;
+                ReplaceWordListWithDrillPage(BuildIntxFinalizationPage(tempWordList));
+                return tempWordList.Count > 0;
+            }
+
+            if (!LoadPreparedWords(word))
+                return false;
+
+            // inte does not use fifth-letter grouping. inter... holds only the words that stay on this path.
+            if (string.Equals(word, "inte", StringComparison.OrdinalIgnoreCase))
+                ReplaceWordListWithDrillPage(BuildInteFinalizationPage(tempWordList));
+            else if (word.Length >= 4 && tempWordList.Count > 8)
+                ReplaceWordListWithDrillPage(BuildGroupedDrillPage(tempWordList, 5));
+            return tempWordList.Count > 0;
+        }
+
+        private bool LoadPreparedWords(string word)
+        {
             tempWordList.Clear();
-            int limit = 8;
+            // Four-letter overflow roots need the full set so drill-down can group them.
+            // Shorter comps keep the eight-result cap used by the live list.
+            int limit = word.Length >= 4 ? 256 : 8;
 
             if (word.Length == 2)
                 LextingDictionary.GetTwoLetterWords(ref tempWordList, word, limit);
@@ -535,6 +628,10 @@ namespace SpatialGestureText.LetterCube
             var parts = new List<string>();
             foreach (var key in LemmaConjugationKeys)
                 CollectLemmaForms(node[key], parts);
+            // Bare headwords with no conjugation slots used to share one empty fingerprint,
+            // so interstate was dropped as a duplicate of interim and never reached intx.
+            if (parts.Count == 0)
+                CollectLemmaForms(node["default"], parts);
             parts.Sort(StringComparer.OrdinalIgnoreCase);
             return string.Join("\0", parts);
         }
@@ -801,6 +898,218 @@ namespace SpatialGestureText.LetterCube
         {
             var tm = TutorialManager.Instance;
             return tm != null && tm.IsSingleLetterTutorialTypingStep;
+        }
+
+        private void ResetDrillDownState()
+        {
+            _drillHoldEpoch++;
+            _drillGrabArmed = false;
+            DrillDownHoldsCycle = false;
+        }
+
+        /// <summary>
+        /// Keep the cycle hold through the release frame. CycleWord and this method can
+        /// run in either order on the same gesture.
+        /// </summary>
+        private void ReleaseDrillHoldNextFrame()
+        {
+            var epoch = ++_drillHoldEpoch;
+            _drillGrabArmed = false;
+            this.WaitF(1, () =>
+            {
+                if (epoch != _drillHoldEpoch)
+                    return;
+                DrillDownHoldsCycle = false;
+            });
+        }
+
+        private static bool IsDrillable(JSONNode node)
+        {
+            return node != null
+                && node["drillMembers"] != null
+                && node["drillMembers"].IsArray
+                && node["drillMembers"].Count > 0;
+        }
+
+        private void EnterDrillDown(JSONNode node)
+        {
+            var members = new List<JSONNode>();
+            foreach (JSONNode member in node["drillMembers"].AsArray)
+                members.Add(member);
+
+            List<JSONNode> page;
+            if (node["drillContinue"] != null && node["drillContinue"].AsBool)
+                page = PageDrillNodes(members);
+            else if (node["drillFlat"] != null && node["drillFlat"].AsBool)
+                page = PageDrillNodes(members);
+            else if (string.Equals(node["drillStem"]?.Value, "inter", StringComparison.OrdinalIgnoreCase))
+                page = BuildGroupedDrillPage(members, 6);
+            else
+                page = PageDrillNodes(members);
+
+            ReplaceWordListWithDrillPage(page);
+            Lexting.finalizer.UpdateWordList(tempWordList);
+            Lexting.finalizer.SelectWord(TwoZoneCubeController.currentLeftTriggerIndex);
+            // A dual open after drill-down must commit the hovered word, not list index 0.
+            timeSinceListDisplayBegan = 0f;
+        }
+
+        private void ReplaceWordListWithDrillPage(List<JSONNode> page)
+        {
+            tempWordList.Clear();
+            tempWordList.AddRange(page);
+        }
+
+        /// <summary>
+        /// Group headwords by the next letter. One word shows in full. Several show the stem plus "...".
+        /// A page that still exceeds eight nodes keeps seven and puts the rest behind "...".
+        /// </summary>
+        private List<JSONNode> BuildGroupedDrillPage(List<JSONNode> words, int stemLen)
+        {
+            var order = new List<string>();
+            var groups = new Dictionary<string, List<JSONNode>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var word in words)
+            {
+                var key = DrillGroupKey(word, stemLen);
+                if (!groups.TryGetValue(key, out var bucket))
+                {
+                    bucket = new List<JSONNode>();
+                    groups[key] = bucket;
+                    order.Add(key);
+                }
+                bucket.Add(word);
+            }
+
+            order.Sort(StringComparer.OrdinalIgnoreCase);
+            var nodes = new List<JSONNode>();
+            foreach (var key in order)
+            {
+                var bucket = groups[key];
+                nodes.Add(bucket.Count == 1 ? bucket[0] : MakeStemNode(key, bucket));
+            }
+            return PageDrillNodes(nodes);
+        }
+
+        private static string DrillGroupKey(JSONNode node, int stemLen)
+        {
+            var word = (node["default"]?.Value ?? "").ToLowerInvariant();
+            if (word.Length <= stemLen)
+                return word;
+            return word.Substring(0, stemLen);
+        }
+
+        private static JSONNode MakeStemNode(string stem, List<JSONNode> members)
+        {
+            members.Sort(CompareWordListDisplayOrder);
+            return MakeStemNodeInOrder(stem, members, false);
+        }
+
+        /// <summary>
+        /// inte keeps integer, integration, intel, intend, and intense on the first page.
+        /// inter... opens only the inter words that are not moved to intx.
+        /// </summary>
+        private static List<JSONNode> BuildInteFinalizationPage(List<JSONNode> prepared)
+        {
+            var page = new List<JSONNode>();
+            AddHeadword(page, prepared, "integer");
+            AddHeadword(page, prepared, "integration");
+            AddHeadword(page, prepared, "intel");
+            AddHeadword(page, prepared, "intend");
+            AddHeadword(page, prepared, "intense");
+            page.Add(MakeFlatStem(prepared, "inter",
+                "interact", "interest", "interim", "interior", "intermediate", "interpret", "interracial"));
+            return page;
+        }
+
+        /// <summary>
+        /// intx is the second inter page. intern... is the only stem. Punctuation stays the normal right-hand set.
+        /// </summary>
+        private static List<JSONNode> BuildIntxFinalizationPage(List<JSONNode> prepared)
+        {
+            var page = new List<JSONNode>();
+            AddHeadword(page, prepared, "interface");
+            AddHeadword(page, prepared, "interfere");
+            page.Add(MakeFlatStem(prepared, "intern", "intern", "internal", "international", "internet"));
+            AddHeadword(page, prepared, "intersect");
+            AddHeadword(page, prepared, "interstate");
+            AddHeadword(page, prepared, "interval");
+            AddHeadword(page, prepared, "intervene");
+            AddHeadword(page, prepared, "interview");
+            return page;
+        }
+
+        private static void AddHeadword(List<JSONNode> page, List<JSONNode> prepared, string headword)
+        {
+            var node = FindHeadword(prepared, headword);
+            if (node != null)
+                page.Add(node);
+            else
+                Debug.LogWarning("Finalization page is missing headword " + headword);
+        }
+
+        private static JSONNode FindHeadword(List<JSONNode> prepared, string headword)
+        {
+            foreach (var node in prepared)
+            {
+                if (string.Equals(node["default"]?.Value, headword, StringComparison.OrdinalIgnoreCase))
+                    return node;
+            }
+            return null;
+        }
+
+        private static JSONNode MakeFlatStem(List<JSONNode> prepared, string stem, params string[] headwords)
+        {
+            var members = new List<JSONNode>();
+            foreach (var headword in headwords)
+            {
+                var node = FindHeadword(prepared, headword);
+                if (node != null)
+                    members.Add(node);
+                else
+                    Debug.LogWarning("Drill-down stem " + stem + " is missing headword " + headword);
+            }
+            return MakeStemNodeInOrder(stem, members, true);
+        }
+
+        private static JSONNode MakeStemNodeInOrder(string stem, List<JSONNode> members, bool flat)
+        {
+            var node = JSON.Parse(members[0].ToString());
+            node["drillLabel"] = stem + "...";
+            node["drillStem"] = stem;
+            if (flat)
+                node["drillFlat"] = true;
+            var arr = new JSONArray();
+            foreach (var member in members)
+                arr.Add(member);
+            node["drillMembers"] = arr;
+            return node;
+        }
+
+        private static List<JSONNode> PageDrillNodes(List<JSONNode> nodes)
+        {
+            if (nodes == null || nodes.Count <= 8)
+                return nodes ?? new List<JSONNode>();
+
+            var page = nodes.GetRange(0, 7);
+            var rest = nodes.GetRange(7, nodes.Count - 7);
+            var source = FirstCommitNode(rest[0]);
+            var cont = JSON.Parse(source.ToString());
+            cont["default"] = source["default"];
+            cont["drillLabel"] = "...";
+            cont["drillContinue"] = true;
+            var arr = new JSONArray();
+            foreach (var node in rest)
+                arr.Add(node);
+            cont["drillMembers"] = arr;
+            page.Add(cont);
+            return page;
+        }
+
+        private static JSONNode FirstCommitNode(JSONNode node)
+        {
+            if (IsDrillable(node))
+                return FirstCommitNode(node["drillMembers"][0]);
+            return node;
         }
         #endregion helper methods
 

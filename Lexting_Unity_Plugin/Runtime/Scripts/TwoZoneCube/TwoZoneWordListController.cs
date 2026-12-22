@@ -195,7 +195,8 @@ namespace SpatialGestureText.TwoZoneCube
                         
 
                         if (current == HandGestureState.Neutral && previous == HandGestureState.Insert 
-                            && _cycleTriggerConditions(right) && !isMacroFinalization)
+                            && _cycleTriggerConditions(right) && !isMacroFinalization
+                            && (Lexting.assembler == null || !Lexting.assembler.DrillDownHoldsCycle))
                             CycleWord();
 
                     }
@@ -261,7 +262,8 @@ namespace SpatialGestureText.TwoZoneCube
                     else
                     {
                         Lexting.printer.EndFinalizationPreview();
-                        var defaultWord = GetDefaultFirstWord();
+                        // Opening preview shows the node text. A stem keeps its "..." until release.
+                        var defaultWord = GetInterimPreview();
                         Lexting.printer.SubtractWord(false);
                         Lexting.printer.AppendOutputs(defaultWord, true);
                         OnRefreshWord?.I(_fullyRefreshedWord);
@@ -458,7 +460,10 @@ namespace SpatialGestureText.TwoZoneCube
             {
                 if (list.Count > i)
                 {
-                    _wordListUILabels[i].text = list[i]["default"];
+                    var drillLabel = list[i]["drillLabel"];
+                    _wordListUILabels[i].text = drillLabel != null && !drillLabel.IsNull && !string.IsNullOrEmpty(drillLabel.Value)
+                        ? drillLabel.Value
+                        : list[i]["default"];
                     wordList.Add(new WordMetaData(_wordListUILabels[i], list[i]));
                 }
                 else _wordListUILabels[i].text = "";
@@ -532,7 +537,7 @@ namespace SpatialGestureText.TwoZoneCube
         /// </summary>
         public string GetConjugatedPunctuatedWord()
         {
-            _fullyRefreshedWord = Get();
+            _fullyRefreshedWord = GetInterimPreview();
             OnRefreshWord?.I(_fullyRefreshedWord);
             return _fullyRefreshedWord;
         }
@@ -543,7 +548,8 @@ namespace SpatialGestureText.TwoZoneCube
         /// <param name="final">if true, this is the final retrieval before word assembly deactivates</param>
         public string GetConjugatedPunctuatedWord(bool final)
         {
-            _fullyRefreshedWord = Get();
+            // Release commits the first headword of a stem. Hover keeps the node text, including "...".
+            _fullyRefreshedWord = final ? Get() : GetInterimPreview();
             if (final && !isMacroFinalization)
             {
                 // conditional single caps if punctuation calls for a new sentence to begin
@@ -566,8 +572,33 @@ namespace SpatialGestureText.TwoZoneCube
         }
 
         /// <summary>
-        /// A helper for the various overloads of the GetConjugatedPunctuatedWord method
+        /// Live finalization text. A drill node shows the same string as the node, such as "cons...".
         /// </summary>
+        private string GetInterimPreview()
+        {
+            SyncMacroFinalizationWithCurrentWord();
+            if (!isMacroFinalization)
+            {
+                var drillLabel = DrillPreviewLabel(currentWordObject.wordNode);
+                if (drillLabel != null)
+                {
+                    _fullyRefreshedWord = drillLabel + GetPunctuation();
+                    return _fullyRefreshedWord;
+                }
+            }
+            return Get();
+        }
+
+        private static string DrillPreviewLabel(JSONNode node)
+        {
+            if (node == null)
+                return null;
+            var drillLabel = node["drillLabel"];
+            if (drillLabel == null || drillLabel.IsNull || string.IsNullOrEmpty(drillLabel.Value))
+                return null;
+            return drillLabel.Value;
+        }
+
         private string Get()
         {
             try

@@ -3,7 +3,7 @@
 
 [![OpenXR](https://img.shields.io/badge/OpenXR-00897B.svg)](https://www.khronos.org/openxr/)
 [![Unity](https://img.shields.io/badge/Unity-6000.0.60f1-black.svg)](Lexting_Unity/ProjectSettings/ProjectVersion.txt)
-[![Version](https://img.shields.io/badge/version-0.6.0-blue.svg)](docs/implementation_plan.md)
+[![Version](https://img.shields.io/badge/version-0.7.0-blue.svg)](docs/implementation_plan.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![Lexting matrix palm control — dual-hand typing volumes](images/header.png)
@@ -361,7 +361,78 @@ The **Unity SDK** is avaialble in 1.0. **Unreal SDK** and **OpenXR Direct SDK** 
 <details>
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Long-Word Drill-Down</span></summary>
 
-A small number of words have more than eight potential results once the first four characters are selected, but they don't have more than eight different options for the 5th letter, so if there is only one option for a given 5th letter, then that full word will display in the UI during Finalization. If there is more than one remaining option for that 5th letter, then the first five letters plus "..." will be displayed. If the user hovers on that node and releases Finalization, the first of that group will print, but if the user wants to drill down to other options, they can grab-hold that node to display all the options and move to a different option. The current 1.0 Beta build has no drill-down support yet, so only the first eight options will appear, which means a small number of English words may be impossible to type using Word Mode until Lexting is out of Beta.
+A small number of words have more than eight potential results once the first four characters are selected. If there is only one option for a given 5th letter, that full word displays in the UI during Finalization. If there is more than one remaining option for that 5th letter, the first five letters plus "..." display. The left hand hovers the node. While a stem is hovered, the interim output shows that node text, such as **cons...**. Releasing Finalization on a stem prints the first headword of that group. To drill down, grab and release the hand that is still open, whether that hand is the left or the right. That is the same grab-release as a cycle tap, and the drill follows the left-hand hover. The release leaves that hand open, so another cycle tap can follow. **intern...** uses that same grab-release. A page that still has more than eight choices shows seven nodes and a final **...** node for the rest.
+
+Nine roots still have more than eight headwords. Each dropdown lists those headwords.
+
+<blockquote>
+
+<details>
+<summary><b>comp</b></summary>
+
+comp, compact, company, Compaq, compare, compatible, compensate, compete, competition, compile, complain, complement, complete, complex, complicate, compliment, comply, component, compose, compound, comprehend, compress, compromise, compute, computer
+
+</details>
+
+<details>
+<summary><b>comm</b></summary>
+
+comm, command, commandment, commemorate, comment, commerce, commit, commodity, common, communicate, communication
+
+</details>
+
+<details>
+<summary><b>cons</b></summary>
+
+conscientious, conscious, consecutive, consent, consequence, conserve, consider, consist, console, consolidate, consort, consortium, conspire, constant, constitute, constrain, construct, consult, consultant, consume
+
+</details>
+
+<details>
+<summary><b>cont</b></summary>
+
+contact, contain, contaminate, contemplate, contemporary, content, contest, context, continent, continue, contract, contrary, contrast, contribute, contributor, control, controversy
+
+</details>
+
+<details>
+<summary><b>disc</b></summary>
+
+discharge, discipline, disclaim, disclose, disco, discount, discover, discrete, discriminate, discuss
+
+</details>
+
+<details>
+<summary><b>inte</b></summary>
+
+integer, integration, intel, intend, intense, interact, interest, interface, interfere, interim, interior, intermediate, intern, internal, international, internet, interpret, interracial, intersect, interstate, interval, intervene, interview
+
+</details>
+
+<details>
+<summary><b>port</b></summary>
+
+port, portable, portal, porter, portfolio, portion, Portland, portrait, Portsmouth, Portugal
+
+</details>
+
+<details>
+<summary><b>reco</b></summary>
+
+recognize, recommendation, recon, reconnaissance, reconsolidate, reconstruct, record, recover, recoverer
+
+</details>
+
+<details>
+<summary><b>tran</b></summary>
+
+trance, trans, transact, transcribe, transexual, transfer, transferal, transform, transition, translate, transmit, transparent, transport
+
+</details>
+
+</blockquote>
+
+**inte** does not use a sixth letter. Finalization shows **integer**, **integration**, **intel**, **intend**, **intense**, and **inter...**. Drilling **inter...** shows **interact**, **interest**, **interim**, **interior**, **intermediate**, **interpret**, and **interracial**. The remaining **inter** headwords are on **intx**: **interface**, **interfere**, **intern...**, **intersect**, **interstate**, **interval**, **intervene**, and **interview**. Drilling **intern...** shows **intern**, **internal**, **international**, and **internet**. **intx** uses the normal right-hand punctuation, not the macro **+** / **-** set. **port** is nine choices, and **trans** is twelve headwords, so each of those pages uses a final **...** node for the rest.
 
 </details>
 

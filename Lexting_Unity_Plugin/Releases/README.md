@@ -8,6 +8,7 @@ Download **`tutorial_demo.apk`** from this folder or from the repo’s **GitHub 
 
 | Version | Date | Notes |
 |---------|------|--------|
+| **0.7.0** | 2026-12-21 | Quest build **189** — long-word drill-down (see repo-root **`Releases/README.md`**). |
 | **0.6.0** | 2026-12-20 | Quest build **186** — alphabet, word, and sentence practice (see repo-root **`Releases/README.md`**). |
 | **0.5.1** | 2026-12-18 | Quest build **166** — intro hand close and Skip grab (see repo-root **`Releases/README.md`**). |
 | **0.5.0** | 2026-12-16 | Quest build **163** — caret, cut / copy / paste (see repo-root **`Releases/README.md`**). |

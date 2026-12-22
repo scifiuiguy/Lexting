@@ -192,6 +192,17 @@ namespace SpatialGestureText.TwoZoneCube
                             Lexting.assembler.DeactivateWordAssembler();
                             return;
                         }
+
+                        // Drill-down is a grab-release of the open hand, same shape as a cycle tap.
+                        // The left-hand hover chooses the stem. Either hand may be the one that taps.
+                        if (Lexting.finalizer.isSpatialListActive)
+                        {
+                            var otherClosed = Lexting.handState(!right) == HandGestureState.Insert;
+                            if (current == HandGestureState.Insert && previous != HandGestureState.Insert && otherClosed)
+                                Lexting.assembler.BeginDrillGrab(right);
+                            else if (current != HandGestureState.Insert && previous == HandGestureState.Insert && otherClosed)
+                                Lexting.assembler.CompleteDrillRelease(right);
+                        }
                     }
                     
                     RefreshHotkeyQuickPressChord(right);
