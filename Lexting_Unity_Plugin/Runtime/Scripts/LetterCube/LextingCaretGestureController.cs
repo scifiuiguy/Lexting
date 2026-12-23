@@ -1,4 +1,5 @@
 using SpatialGestureText.LetterCube;
+using SpatialGestureText.Streaming;
 using SpatialGestureText.Tutorial;
 using SpatialGestureText.TwoZoneCube;
 using SpatialGestureText.Utilities;
@@ -38,6 +39,7 @@ namespace SpatialGestureText
         private CubeRotationState _pinchPose;
         private bool _bilateralDeleteLatched;
         private float _ignorePinchUntil;
+        private bool _letterGrabHeld;
 
         /// <summary>Cube insert/audio must not fire while caret secondary-pinch is active (non-grab).</summary>
         public static bool SuppressesCubeLetterInsert(bool right)
@@ -70,6 +72,9 @@ namespace SpatialGestureText
             // correct letter insert early, so the drill rejected it.
             if (TutorialPracticeSession.CaretControlBlocked)
                 return false;
+            // Pairing is a short code. A stray caret insert scrambled the digits.
+            if (StreamRuntime.IsPairing)
+                return false;
             if (Lexting.assembler == null || Lexting.finalizer == null)
                 return false;
             if (Lexting.assembler.isWordAssemblyActive || Lexting.assembler.isWordScrollActive)
@@ -83,13 +88,26 @@ namespace SpatialGestureText
 
         private void Frame()
         {
+            // Single-letter grab release still looks like a caret pinch, same as word commit.
+            // Without this, the caret jumped behind the last digit and the next number inserted in front.
+            bool letterGrab = LextingHandGrabMetrics.IsLetterGrabActive(true)
+                || LextingHandGrabMetrics.IsLetterGrabActive(false);
+            if (_letterGrabHeld && !letterGrab)
+                CancelDragAfterWordCommit();
+            _letterGrabHeld = letterGrab;
+
             bool globalAllowed = CaretGesturesAllowedGlobally();
             // Classify pinch even when OpenXR grab started a letter drag line — CancelFalseGrabLineTrace clears it below.
             bool pinchAllowed = globalAllowed && Time.time >= _ignorePinchUntil;
             bool rightPinch = pinchAllowed && MatchesCaretPinch(true) && !ThumbMiddleReleased(true);
             bool leftPinch = pinchAllowed && MatchesCaretPinch(false) && !ThumbMiddleReleased(false);
-            CancelFalseGrabLineTrace(true, rightPinch);
-            CancelFalseGrabLineTrace(false, leftPinch);
+            // Pairing blocks caret moves, and grab release starts the pinch-ignore window. Still tear
+            // down a false line on that release so the assembler cannot delete the digit just typed.
+            bool pairing = StreamRuntime.IsPairing;
+            bool rightCancel = rightPinch || (pairing && MatchesCaretPinch(true) && !ThumbMiddleReleased(true));
+            bool leftCancel = leftPinch || (pairing && MatchesCaretPinch(false) && !ThumbMiddleReleased(false));
+            CancelFalseGrabLineTrace(true, rightCancel);
+            CancelFalseGrabLineTrace(false, leftCancel);
             _cubeSuppressRight = rightPinch;
             _cubeSuppressLeft = leftPinch;
 
@@ -143,7 +161,7 @@ namespace SpatialGestureText
             _pinchWasDown = true;
         }
 
-        /// <summary>Word-mode release often still looks like a pinch. Ignore it so the caret stays after the word.</summary>
+        /// <summary>Grab release often still looks like a pinch. Ignore it so the caret stays after the letter or word.</summary>
         public void CancelDragAfterWordCommit()
         {
             _ignorePinchUntil = Time.time + 0.45f;
@@ -356,6 +374,13 @@ namespace SpatialGestureText
         private bool TryBilateralMiddleCharDelete()
         {
             if (!CaretGesturesAllowed())
+                return false;
+            // Dual-hand letter grabs can read as middle tips touching. That deleted "t" and
+            // then "h" while the fists were still closed, before word mode could start.
+            if (LextingHandGrabMetrics.IsLetterGrabActive(true)
+                || LextingHandGrabMetrics.IsLetterGrabActive(false)
+                || Lexting.handState(true) == HandGestureState.Insert
+                || Lexting.handState(false) == HandGestureState.Insert)
                 return false;
             var r = Lexting.input.rightHand;
             var l = Lexting.input.leftHand;

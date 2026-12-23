@@ -75,6 +75,11 @@ Lexting_Unity_Sample_*/
 # Unity Pipeline local port file (sometimes outside Library during dev)
 **/.unity-pipeline-port
 
+# Windows streaming service project (Unity ignores all *.csproj)
+!LextingBackgroundService/*.csproj
+LextingBackgroundService/bin/
+LextingBackgroundService/obj/
+
 # Secrets
 .env
 .env.*

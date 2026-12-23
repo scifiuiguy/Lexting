@@ -87,7 +87,7 @@ namespace SpatialGestureText.TwoZoneCube
                     MatrixDisplayState.special => 6,
                     _=>throw new NotImplementedException()
                 };
-                _letterDisplay.text = letters[(int)_currentRotationState + _indexOffset];
+                RefreshDisplayedLetter(_currentRotationState);
             });
 
             this.GetGestures(
@@ -101,10 +101,8 @@ namespace SpatialGestureText.TwoZoneCube
                     // rotation state
                     if (right != controller.IsRight || (int)current > 3) return;
 
-                    if (letters.Count > 9 && current == CubeRotationState.forward)
-                        _letterDisplay.text = letters[9];
-                    else if (current == CubeRotationState.forward) return;
-                    else _letterDisplay.text = letters[(int)current + _indexOffset];
+                    if (current == CubeRotationState.forward && letters.Count <= 9) return;
+                    RefreshDisplayedLetter(current);
                     //_letterDisplay.fontSize = _letterDisplay.text.Equals("SPACE") ? _spaceFont : _defaultFont;                    
                 }
             );
@@ -128,6 +126,35 @@ namespace SpatialGestureText.TwoZoneCube
             if (_letterDisplay == null || mat == null)
                 return;
             _letterDisplay.material = mat;
+        }
+
+        /// <summary>
+        /// Alpha overflow is X/Z at index 9. Numbers overflow is 8/9 at index 10.
+        /// </summary>
+        public string LetterForRotation(CubeRotationState rotation)
+        {
+            return LetterForRotation(rotation, _indexOffset);
+        }
+
+        public string LetterForRotation(CubeRotationState rotation, int matrixOffset)
+        {
+            if (rotation == CubeRotationState.forward && letters.Count > 9)
+            {
+                // Index 9 is alpha X/Z. Index 10 is numbers 8/9.
+                int overflowIndex = matrixOffset == 0 || letters.Count <= 10 ? 9 : 10;
+                return letters[overflowIndex];
+            }
+            int index = (int)rotation + matrixOffset;
+            if (index < 0 || index >= letters.Count)
+                return _letterDisplay != null ? _letterDisplay.text : "";
+            return letters[index];
+        }
+
+        void RefreshDisplayedLetter(CubeRotationState rotation)
+        {
+            if (_letterDisplay == null)
+                return;
+            _letterDisplay.text = LetterForRotation(rotation);
         }
 		#endregion helper methods
 		

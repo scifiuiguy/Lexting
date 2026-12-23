@@ -3,6 +3,7 @@ using SpatialGestureText.Hotkeys;
 using SpatialGestureText.Input;
 using SpatialGestureText.Interfaces;
 using SpatialGestureText.LetterCube;
+using SpatialGestureText.Streaming;
 using SpatialGestureText.Tutorial;
 using SpatialGestureText.Utilities;
 using System;
@@ -217,7 +218,7 @@ namespace SpatialGestureText.TwoZoneCube
                         EnsureViewComponents();
                         if (_letterSwitcher == null) return;
                         if (current == CubeRotationState.forward && _hasOverflow)
-                            _currentHighlightedLetter = _letterSwitcher.letters[(_matrixStateIndexOffset==0)?9:10];
+                            _currentHighlightedLetter = _letterSwitcher.LetterForRotation(current, _matrixStateIndexOffset);
                         else
                         {
                             if (IsHotkey)
@@ -227,9 +228,9 @@ namespace SpatialGestureText.TwoZoneCube
                             else if (IsMatrixState)
                                 _currentHighlightedLetter = matrixDisplayState;
                             else if ((int)current <= 3)
-                                _currentHighlightedLetter = "";
-                            if ((int)current <= 3 && IsAlpha)
-                                _currentHighlightedLetter = _letterSwitcher.letters[(int)current + _matrixStateIndexOffset];
+                                // Numbers/special used to blank the highlight here because IsAlpha is false.
+                                // A grab that also rotates then inserted "" and the pairing digit never stuck.
+                                _currentHighlightedLetter = _letterSwitcher.LetterForRotation(current, _matrixStateIndexOffset);
                         }
                         UpdateWordAssembler();
                     }
@@ -333,7 +334,7 @@ namespace SpatialGestureText.TwoZoneCube
             else if (IsMatrixState)
                 _currentHighlightedLetter = matrixDisplayState;
             else if (_currentRotationState == CubeRotationState.forward && _hasOverflow)
-                _currentHighlightedLetter = _letterSwitcher.letters[9];
+                _currentHighlightedLetter = _letterSwitcher.LetterForRotation(_currentRotationState, _matrixStateIndexOffset);
             else _currentHighlightedLetter = 
                     _letterSwitcher.letters[((int)_currentRotationState <= 2) ? (int)_currentRotationState + _matrixStateIndexOffset : 1 ];
              
@@ -403,6 +404,9 @@ namespace SpatialGestureText.TwoZoneCube
         {
             var tm = TutorialManager.Instance;
             if (tm != null && tm.IsSingleLetterTutorialTypingStep)
+                return;
+            // Pairing is a digit code. Return-to-start would delete the digit that was just typed.
+            if (StreamRuntime.IsPairing)
                 return;
 
             if (_dragLine.isLineTracingActive && _currentHighlightedLetter.Length == 1)

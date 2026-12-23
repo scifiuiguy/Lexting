@@ -441,12 +441,14 @@ trance, trans, transact, transcribe, transexual, transfer, transferal, transform
 
 Control of the 2D caret in a future version of Lexting will turn Lexting into a full-blown word-processing tool rather than just a rapid text input tool. The Caret Control is accessed via Hotkey, and while some of the other Hotkeys e.g. COPY are quite easy to implement, they will not be very useful without a Caret Control to highlight text to copy first. Therefore, most of the Hotkey systems are considered Pending in Beta as they await Caret Control. Horizontal caret motion maps hand travel to the **width of the focused output receiver** (the subscribed **`InputField`** text area), not a fixed character count—so font and wrap changes do not change how far the hand must move across a line.
 
+* Caret Control now included as of v0.6.0
+
 </details>
 
 <details>
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">PC Streaming</span></summary>
 
-There is an operational PC streaming service but it hasn't been debugged in several years so it is not yet published in the open-source project. The Streaming Service itself is in Alpha regardless. It will be thoroughly tested before Lexting comes out of Beta.
+PC streaming sends Quest text to `LextingBackgroundService` on a paired Windows PC. The public tutorial APK leaves streaming off. Setup, pairing, and the UDP port are in [`docs/pc_streaming.md`](docs/pc_streaming.md).
 
 </details>
 
@@ -475,6 +477,14 @@ When Lexting graduates out of Beta, it will have a toggleable option to use Seco
 <summary style="font-size: 1.15em; display: list-item;"><span style="font-weight: 600;">Macros</span></summary>
 
 Grab-time macro finalization (e.g. **`ii`** with group/`+`/`−` tables) is implemented in the plugin via **`macro_groups.json`**; the hotkey **Macros & Emojis** menu remains stubbed. See [Macros (planned)](#typing-workflow) under Word Mode & Finalization for lookup order and UI layout.
+
+* Macros are implemented as of v0.6.0
+* Included Macros:
+  * ii = "I ", "I can ", "I do ", "I should ", "I could ", "I will ", I would ", "I am ", "I am going to ", "I'm going to ", plus all past tense and negative forms of the same
+  * hh = "he ", "he can ", etc.
+  * ss = "she ", "she can ", etc.
+  * tt = "they ", "they can ", etc.
+  * ww = "we ", "we can ", etc.
 
 </details>
 
@@ -866,7 +876,7 @@ Input Streaming Passthrough is intended for an XR client that drives text entry 
 
 Although Lexting is in Beta, the Streaming Service is brand new in Alpha. It is experimental and not to be relied upon for real productive work yet.
 
-For PC-side reception, install the Streaming Service on a PC on the same network as the HMD. You can manually assign that PC's IP and port in Unity Editor, and vice versa for the serivce on PC. The complete version of this service will feature automatic punchtrough. The PC and HMD will communicate over UDP.
+For PC-side reception, run `LextingBackgroundService` on a PC on the same network as the HMD. The headset discovers that PC, pairs with the code or QR code on the PC, and sends text over UDP. Details are in [`docs/pc_streaming.md`](docs/pc_streaming.md).
 
 </details>
 </blockquote>

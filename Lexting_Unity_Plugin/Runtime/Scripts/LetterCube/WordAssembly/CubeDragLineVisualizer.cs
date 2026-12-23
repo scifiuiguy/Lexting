@@ -33,6 +33,7 @@ namespace SpatialGestureText.LetterCube
         
         public bool isLineTracingActive;
         public static bool isEitherHandTracing;
+        private bool _dragListenArmed;
 
         public SpatialGestureEvent<bool> LineTracingActivated = new SpatialGestureEvent<bool>();
         
@@ -71,11 +72,15 @@ namespace SpatialGestureText.LetterCube
                 this.Subscribe(LextingController.Instance.ControllerActivated, (on) => this.WaitS(1, () => {
                         //Debug.Log($"CubeDragLineViz isListeningForDrag? {isListeningForDrag}");
                         isListeningForDrag = on;
-                        _otherHand = (_right) ? LextingController.Instance.leftDragLineHandler : LextingController.Instance.rightDragLineHandler;
+                        BindOtherHand();
                     })
                 );
 
                 this.Subscribe(Lexting.input.OnIndexPointing, (right) => ResetStateToIdle(true));
+                // Subscribe only hears the next activation. The streaming scene leaves the cube
+                // on screen, HandCursor already catch-up tracks, and letters type, but drag lines
+                // stayed deaf so a dual grab never entered word mode.
+                CatchUpIfWidgetAlreadyActive();
             });
         }
         #endregion event handlers
@@ -163,6 +168,26 @@ namespace SpatialGestureText.LetterCube
             }
             currentTwoZoneIndex = zoneIndex;
             SetLineTracingActive();
+        }
+
+        private void CatchUpIfWidgetAlreadyActive()
+        {
+            if (_dragListenArmed || isListeningForDrag)
+                return;
+            if (Lexting.controllers == null || !Lexting.controllers.gameObject.activeInHierarchy)
+                return;
+            _dragListenArmed = true;
+            isListeningForDrag = true;
+            BindOtherHand();
+        }
+
+        private void BindOtherHand()
+        {
+            if (LextingController.Instance == null)
+                return;
+            _otherHand = _right
+                ? LextingController.Instance.leftDragLineHandler
+                : LextingController.Instance.rightDragLineHandler;
         }
 
         private void SetLineTracingActive()

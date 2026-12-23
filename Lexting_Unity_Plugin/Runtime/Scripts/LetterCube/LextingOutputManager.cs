@@ -14,6 +14,7 @@ using SpatialGestureText.Utilities;
 using SpatialGestureText.Interfaces;
 using SpatialGestureText.Tutorial;
 using SpatialGestureText.TwoZoneCube;
+using SpatialGestureText.Streaming;
 //using System.Windows.Forms;
 //using UnityEngine.UI.Mod;
 
@@ -61,6 +62,14 @@ namespace SpatialGestureText.LetterCube
         /// </summary>
         private float _timeSinceLastBackWord = 0;
         private float _backWordMinRepeatInterval = 0.2f;
+        private string _backWordRestoreBefore = "";
+        private string _backWordRestoreAfter = "";
+        private float _backWordRestoreUntil;
+        private float _pairingAppendTime = -999f;
+        private float _pairingGrabReleaseTime = -999f;
+        private float _pairingHandsOpenSince = -999f;
+        private bool _pairingLetterGrabHeld;
+        private const float PairingBackWordSettleSeconds = 0.75f;
 
         /// <summary>
         /// Macro (and other multi-space) finalization previews must be replaced by exact length;
@@ -118,6 +127,12 @@ namespace SpatialGestureText.LetterCube
         /// output manually to receiving displays and fields
         /// </summary>
         public bool isSendingKeysToWindows;
+
+        /// <summary>
+        /// When true, this build streams text-entry events to a paired Windows PC and hides the output canvas.
+        /// Leave false for the public tutorial APK.
+        /// </summary>
+        public bool streamTextToPc;
 
         /// <summary>
         /// An API used to submit Windows ASCII keyboard invocation commands when broadcasting to a Windows PC via LAN or PC app
@@ -236,6 +251,60 @@ namespace SpatialGestureText.LetterCube
 
             //UnitTest_ReplaceAcrossLan();
         }
+
+        private void Start()
+        {
+            if (streamTextToPc)
+                StreamRuntime.Begin(this);
+        }
+
+        public void ClearOutputBuffer()
+        {
+            CurrentOutputValue = "";
+            ResetFinalizationPreviewTracking();
+            ResetTypingCaretToEnd();
+            UpdateAllReceivers();
+        }
+
+        void NotifyStreamOutput()
+        {
+            if (!streamTextToPc || StreamRuntime.Instance == null)
+                return;
+            RejectBackWordRestore();
+            StreamRuntime.Instance.NotifyOutput(CurrentOutputValue, EffectiveCaretIndex(), _selectionAnchorCache);
+        }
+
+        /// <summary>
+        /// Back-word deleted the PC text, then the same pre-delete string came back and was typed
+        /// again. Keep the shortened buffer when that exact snapshot returns with no new insert.
+        /// </summary>
+        private void ArmBackWordRestoreGuard(string before)
+        {
+            before ??= "";
+            var after = CurrentOutputValue ?? "";
+            if (after == before)
+                return;
+            _backWordRestoreBefore = before;
+            _backWordRestoreAfter = after;
+            _backWordRestoreUntil = Time.time + 0.35f;
+        }
+
+        private void RejectBackWordRestore()
+        {
+            if (Time.time > _backWordRestoreUntil)
+                return;
+            if ((CurrentOutputValue ?? "") != _backWordRestoreBefore)
+                return;
+            CurrentOutputValue = _backWordRestoreAfter;
+        }
+
+        bool StreamHotkey(StreamEventType type)
+        {
+            if (!streamTextToPc || !StreamRuntime.CanSend)
+                return false;
+            StreamRuntime.Instance.NotifyHotkey(type);
+            return true;
+        }
         /// <summary>Scene has no prefab for caret gestures; attach next to output manager (Singleton does not auto-spawn).</summary>
         private void EnsureCaretGestureController()
         {
@@ -280,6 +349,8 @@ namespace SpatialGestureText.LetterCube
 
             //if (_lookConfidence < 0)
             //    _isMoving = true;
+
+            NotePairingLetterGrab();
 
             //if (_isMoving)
             //{
@@ -334,9 +405,12 @@ namespace SpatialGestureText.LetterCube
         public void RegisterOutput(ref InputField _field)
         {
             fields?.Add(_field);
-            EventSystem.current.SetSelectedGameObject(_field.gameObject, null);
-            _field.OnPointerClick(new PointerEventData(EventSystem.current));
-            _field.ActivateInputField();
+            if (!streamTextToPc)
+            {
+                EventSystem.current.SetSelectedGameObject(_field.gameObject, null);
+                _field.OnPointerClick(new PointerEventData(EventSystem.current));
+                _field.ActivateInputField();
+            }
             _field.MoveTextEnd(false);
             _field.lineType = InputField.LineType.MultiLineNewline;
             _field.readOnly = false;
@@ -455,6 +529,13 @@ namespace SpatialGestureText.LetterCube
             if (first || capsState == CapsState.CapsAll)
                 RefreshCapsState(ref newOutputAddon);
 
+            // Pairing digits must stay in typed order. A leftover mid-string caret reversed the code.
+            if (StreamRuntime.IsPairing)
+            {
+                ResetTypingCaretToEnd();
+                _pairingAppendTime = Time.time;
+            }
+
             // First letter of a cube word stays on the tail unless the user has placed the caret
             // or word mode already opened a gap for it. Resetting every first letter sent that key to the end.
             // Once assembly is active, resetting also closed the gap and appended a spare copy of the
@@ -465,6 +546,7 @@ namespace SpatialGestureText.LetterCube
             if (TutorialPracticeSession.CaretControlBlocked)
                 HoldPracticeCaretAtEnd();
 
+            _backWordRestoreUntil = 0f;
             AppendTypingOutput(newOutputAddon);
             UpdateAllReceivers();
             if (TutorialPracticeSession.CaretControlBlocked)
@@ -978,6 +1060,7 @@ namespace SpatialGestureText.LetterCube
             }
             if (moved)
                 PushReceiverCaretVisual();
+            NotifyStreamOutput();
         }
 
         private static void PlayCaretStepAudio() => Lexting.audio?.Play(CaretStepHoverAudio);
@@ -1168,6 +1251,7 @@ namespace SpatialGestureText.LetterCube
 
         private void UpdateAllReceivers()
         {
+            RejectBackWordRestore();
             _syncingReceivers = true;
             try
             {
@@ -1183,7 +1267,7 @@ namespace SpatialGestureText.LetterCube
                         _caretPositionCache = caret;
                         _selectionAnchorCache = caret;
                     }
-                    if (EventSystem.current != null)
+                    if (!streamTextToPc && EventSystem.current != null)
                         EventSystem.current.SetSelectedGameObject(field.gameObject, null);
                 }
             }
@@ -1194,6 +1278,7 @@ namespace SpatialGestureText.LetterCube
             }
             if (_caretPositionOwnedByUser)
                 StartCoroutine(ReapplyCaretVisualAfterUnityTextSync());
+            NotifyStreamOutput();
         }
 
         private int _receiverEchoIgnoreUntilFrame;
@@ -1212,6 +1297,13 @@ namespace SpatialGestureText.LetterCube
 
         public void OnReceiverTextChangedFromUi()
         {
+            // The streaming canvas is hidden. A Quest InputField echo must not wipe the pairing code.
+            if (StreamRuntime.IsPairing)
+                return;
+            // Hidden streaming field can echo the pre-delete string. Copying that back made
+            // back-word restore the PC text a moment after the delete landed.
+            if (streamTextToPc)
+                return;
             if (Time.frameCount <= _receiverEchoIgnoreUntilFrame)
                 return;
             if (IsPrinterDrivingWordOutput())
@@ -1219,6 +1311,7 @@ namespace SpatialGestureText.LetterCube
             if (!TryGetPrimaryField(out var field))
                 return;
             CurrentOutputValue = field.text ?? "";
+            RejectBackWordRestore();
         }
 
         /// <summary>
@@ -1270,6 +1363,9 @@ namespace SpatialGestureText.LetterCube
         /// <summary>Word assembly tail trim — no user backspace audio (avoid false positives while dragging).</summary>
         public void RemoveLastTypedCharacterForAssembly()
         {
+            // Pairing digits are committed on grab. A return-to-start trim would erase that digit.
+            if (StreamRuntime.IsPairing)
+                return;
             if (string.IsNullOrEmpty(CurrentOutputValue))
                 return;
             if (_wordModeSlotStart >= 0 && _wordModeSlotEnd > _wordModeSlotStart)
@@ -1313,7 +1409,7 @@ namespace SpatialGestureText.LetterCube
         {
             //ReplaceOutput(1, "", "");
 
-            if (isSendingKeysToWindows)
+            if (isSendingKeysToWindows && !streamTextToPc)
                 windowsKeySim.Keyboard.KeyPress(VirtualKeyCode.BACK);
             else if (!string.IsNullOrEmpty(CurrentOutputValue))
             {
@@ -1325,15 +1421,22 @@ namespace SpatialGestureText.LetterCube
         public void BackWord()
         {
             this.TLock(ref _timeSinceLastBackWord, _backWordMinRepeatInterval, () => {
+                if (TryPairingBackWord())
+                    return;
                 PlayBackspaceClickAudio();
+                var before = CurrentOutputValue ?? "";
                 SubtractWord(true);
+                ArmBackWordRestoreGuard(before);
             });
         }
 
         public void BackWordGesture()
         {
             this.TLock(ref _timeSinceLastBackWord, _backWordMinRepeatInterval, () => {
+                if (TryPairingBackWord())
+                    return;
                 PlayBackspaceClickAudio();
+                var before = CurrentOutputValue ?? "";
                 if (Lexting.assembler.isWordAssemblyActive || Lexting.finalizer.isSpatialListActive)
                     SubtractWord(true);
                 else if (TryGetOwnedSelection(out _, out _))
@@ -1342,7 +1445,55 @@ namespace SpatialGestureText.LetterCube
                     BackWordAtCaret();
                 else
                     SubtractWord(true);
+                ArmBackWordRestoreGuard(before);
             });
+        }
+
+        /// <summary>
+        /// Pairing codes have no spaces, so a normal BackWord would wipe the whole entry.
+        /// Grab release can also look like BackWord. Build 193 cleared because the ignore window
+        /// started at append. Build 195 still cleared after the 0.45s release window: Quest keeps
+        /// opening the fist after Insert ends, and that late BackWord deleted the digit.
+        /// Ignore BackWord until both hands have been open for 0.75s.
+        /// </summary>
+        private bool TryPairingBackWord()
+        {
+            if (!StreamRuntime.IsPairing)
+                return false;
+            NotePairingLetterGrab();
+            if (_pairingLetterGrabHeld
+                || Time.time - _pairingGrabReleaseTime < PairingBackWordSettleSeconds
+                || Time.time - _pairingAppendTime < PairingBackWordSettleSeconds
+                || _pairingHandsOpenSince < 0f
+                || Time.time - _pairingHandsOpenSince < PairingBackWordSettleSeconds)
+                return true;
+            BackSpace();
+            return true;
+        }
+
+        private void NotePairingLetterGrab()
+        {
+            if (!StreamRuntime.IsPairing)
+            {
+                _pairingLetterGrabHeld = false;
+                _pairingHandsOpenSince = -999f;
+                return;
+            }
+            bool grab = LextingHandGrabMetrics.IsLetterGrabActive(true)
+                || LextingHandGrabMetrics.IsLetterGrabActive(false)
+                || Lexting.handState(true) == HandGestureState.Insert
+                || Lexting.handState(false) == HandGestureState.Insert;
+            if (grab)
+            {
+                _pairingLetterGrabHeld = true;
+                _pairingHandsOpenSince = -999f;
+                return;
+            }
+            if (_pairingLetterGrabHeld)
+                _pairingGrabReleaseTime = Time.time;
+            _pairingLetterGrabHeld = false;
+            if (_pairingHandsOpenSince < 0f)
+                _pairingHandsOpenSince = Time.time;
         }
 
         /// <summary>Quest InputField often leaves <see cref="InputField.caretPosition"/> at 0 when text is set from code; use this for gestures.</summary>
@@ -1410,6 +1561,10 @@ namespace SpatialGestureText.LetterCube
 
         public void SubtractWord(bool withRefresh)
         {
+            // Pairing codes have no spaces, so the no-space branch below would wipe the digit
+            // that was just typed. BackWord already deletes one digit through TryPairingBackWord.
+            if (StreamRuntime.IsPairing)
+                return;
             if (_wordModeSlotStart >= 0 && IsAssemblyOwningTail())
             {
                 if (withRefresh)
@@ -1523,9 +1678,12 @@ namespace SpatialGestureText.LetterCube
 
         public void Enter()
         {
-            if (isSendingKeysToWindows)
+            if (isSendingKeysToWindows && !streamTextToPc)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.RETURN);
+            }
+            else if (streamTextToPc && StreamHotkey(StreamEventType.Enter))
+            {
             }
             else if (fields.Count > 0 || displays.Count > 0)
                 AppendOutputs("\n",false);
@@ -1533,6 +1691,8 @@ namespace SpatialGestureText.LetterCube
 
         public void Undo()
         {
+            if (StreamHotkey(StreamEventType.Undo))
+                return;
             if (isSendingKeysToWindows)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.VK_Z);
@@ -1541,6 +1701,8 @@ namespace SpatialGestureText.LetterCube
 
         public void Redo()
         {
+            if (StreamHotkey(StreamEventType.Redo))
+                return;
             if (isSendingKeysToWindows)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.VK_Y);
@@ -1630,6 +1792,8 @@ namespace SpatialGestureText.LetterCube
 
         public void Copy()
         {
+            if (StreamHotkey(StreamEventType.Copy))
+                return;
             if (isSendingKeysToWindows)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.VK_C);
@@ -1645,6 +1809,8 @@ namespace SpatialGestureText.LetterCube
 
         public void Paste()
         {
+            if (StreamHotkey(StreamEventType.Paste))
+                return;
             if (isSendingKeysToWindows)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.VK_V);
@@ -1659,11 +1825,24 @@ namespace SpatialGestureText.LetterCube
 
         public void Cut()
         {
+            if (streamTextToPc && StreamRuntime.CanSend)
+            {
+                StreamRuntime.Instance.SetSuppressMirror(true);
+                CutLocal();
+                StreamRuntime.Instance.SetSuppressMirror(false);
+                StreamRuntime.Instance.NotifyHotkey(StreamEventType.Cut);
+                return;
+            }
             if (isSendingKeysToWindows)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.VK_X);
                 return;
             }
+            CutLocal();
+        }
+
+        void CutLocal()
+        {
             if (!TryGetSelectionForEdit(out var selected, out int anchor, out int focus))
                 return;
             StoreClipboard(selected);
@@ -1707,6 +1886,15 @@ namespace SpatialGestureText.LetterCube
 
         public void SelectAll()
         {
+            if (StreamHotkey(StreamEventType.SelectAll))
+            {
+                if (!TryGetPrimaryField(out var streamField))
+                    return;
+                int streamLen = streamField.text?.Length ?? 0;
+                LextingCaretLayout.SetSelection(streamField, 0, streamLen);
+                NotifyUserCaretEdit(streamLen, 0);
+                return;
+            }
             if (isSendingKeysToWindows)
             {
                 windowsKeySim.Keyboard.ModifiedKeyStroke(VirtualKeyCode.CONTROL, VirtualKeyCode.VK_A);

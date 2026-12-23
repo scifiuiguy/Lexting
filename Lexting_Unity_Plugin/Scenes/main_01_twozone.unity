@@ -696,6 +696,7 @@ MonoBehaviour:
   displays: []
   fields: []
   isSendingKeysToWindows: 0
+  streamTextToPc: 0
   prefix: 
   shift: 0
   alt: 0

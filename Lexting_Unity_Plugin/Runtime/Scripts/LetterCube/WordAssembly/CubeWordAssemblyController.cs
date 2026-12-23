@@ -4,6 +4,7 @@ using SpatialGestureText.EnglishDictionaries;
 using SpatialGestureText.Hotkeys;
 using SpatialGestureText.Input;
 using SpatialGestureText.Interfaces;
+using SpatialGestureText.Streaming;
 using SpatialGestureText.Tutorial;
 using SpatialGestureText.TwoZoneCube;
 using SpatialGestureText.Utilities;
@@ -142,7 +143,8 @@ namespace SpatialGestureText.LetterCube
             if (trigger == null)
                 return;
             trigger.SetStartingIndex(true);
-            if (_leftDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
+            if (_leftDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping()
+                && !StreamRuntime.IsPairing)
             {
                 isWordAssemblyActive = true;
                 Lexting.printer.OnWordAssemblyBegan();
@@ -168,7 +170,8 @@ namespace SpatialGestureText.LetterCube
             if (trigger == null)
                 return;
             trigger.SetStartingIndex(false);
-            if (_rightDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping())
+            if (_rightDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping()
+                && !StreamRuntime.IsPairing)
             {
                 isWordAssemblyActive = true;
                 Lexting.printer.OnWordAssemblyBegan();
@@ -185,6 +188,9 @@ namespace SpatialGestureText.LetterCube
 
             if (!Lexting.input.inputActive) return;
             if (IsSingleLetterTutorialTyping())
+                return;
+            // Pairing appends digits at the tail. Assembler return-to-start would erase them.
+            if (StreamRuntime.IsPairing)
                 return;
             var epoch = right ? _rightLetterEpoch : _leftLetterEpoch;
             // Local closure: a shared field let the second hand replace the first hand's pending init.
