@@ -50,10 +50,15 @@ namespace SpatialGestureText.TwoZoneCube
 			Lexting.finalizer.ObserveEveryValueChanged(x => x.isSpatialListActive)
 				.Subscribe(active => _group.alpha = active ? 0 : 1);
 
-			// Trigger ref updates before deferred TwoZoneTrigger.HandleTriggerEnter sets current*HighlightedLetter.
+			// Hover enter now sets current*HighlightedLetter immediately. Refresh now, then
+			// once more next frame in case a pose change lands after the trigger swap.
 			Lexting.controllers
 				.ObserveEveryValueChanged(x => _right ? x.currentRightTrigger : x.currentLeftTrigger)
-				.Subscribe(_ => this.WaitF(1, RefreshDisplayedLetter));
+				.Subscribe(_ =>
+				{
+					RefreshDisplayedLetter();
+					this.WaitF(1, RefreshDisplayedLetter);
+				});
 
             //Lexting.controllers.lastCurrentTrigger(_right)
             //	.ObserveEveryValueChanged(x => x.matrixDisplayState).Subscribe(state=>_text.text=state);
@@ -68,6 +73,7 @@ namespace SpatialGestureText.TwoZoneCube
 
             this.GetGestures((right, current, previous) => { }, (right, current, previous) => {
 				if (right != _right) return;
+				RefreshDisplayedLetter();
 				this.WaitF(1, RefreshDisplayedLetter);
 			});
 		}

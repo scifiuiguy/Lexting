@@ -141,6 +141,11 @@ namespace SpatialGestureText.TwoZoneCube
 
         private static int _currentLeftStartingIndex;
 
+        /// <summary>Pose letter on the grab-start cell, captured when tracing begins.</summary>
+        private static string _currentRightStartingLetter = "";
+
+        private static string _currentLeftStartingLetter = "";
+
         /// <summary>
         /// if right hand just activated this trigger, this is currentRightHighlightedLetter, otherwise currentLeftHighlightedLetter
         /// </summary>
@@ -210,6 +215,9 @@ namespace SpatialGestureText.TwoZoneCube
                 (right, current, previous) =>
                 {// rotation state
                     if (right != _right || !_isHovered) return;
+                    // A cell that missed HandleExit can stay hovered. Pronating for L then
+                    // also ran the U cell and wrote P, so toll previewed as topl/tolp.
+                    if (!IsCurrentTriggerForHand()) return;
 
                     if (current == CubeRotationState.forward && !_hasOverflow)
                         return;
@@ -268,7 +276,9 @@ namespace SpatialGestureText.TwoZoneCube
             //    return; // skip center zone if dragging into it from elsewhere
             //}
 
-            this.Wait(() => subcontroller != null, () =>
+            // WaitUntil always slips a frame, even when the parent already assigned this cube.
+            // Fast drags then released before the 3rd/4th letter landed in the grab.
+            WhenSubcontrollerReady(() =>
             {
                 if (right != subcontroller.IsRight) return;
                 EnsureViewComponents();
@@ -288,10 +298,12 @@ namespace SpatialGestureText.TwoZoneCube
         /// <param name="right">if true, right hand just exited this zone, otherwise left did</param>
         public void HandleExit(bool right)
         {
-            this.Wait(() => subcontroller != null, () =>
+            WhenSubcontrollerReady(() =>
             {
                 if (right != subcontroller.IsRight) return;
-                if (!_isHovered || !_isHighlighted) return;
+                // Hover can remain after highlight was cleared. Returning here left U hovered,
+                // and the next pronate wrote P into a word that never visited that node.
+                if (!_isHovered && !_isHighlighted) return;
 
                 // Line trace: leaving drag-start for another cell — keep start highlight (destinations clear on exit).
                 // Applies to single- and two-hand drags; do not require the other hand idle (that broke two-hand).
@@ -303,9 +315,11 @@ namespace SpatialGestureText.TwoZoneCube
                     return;
                 }
 
+                bool wasCurrent = IsCurrentTriggerForHand();
                 ResetProperties();
                 UpdateHoverExitState();
-                _currentHighlightedLetter = "";
+                if (wasCurrent)
+                    _currentHighlightedLetter = "";
             });
         }
         #endregion event handlers
@@ -327,16 +341,7 @@ namespace SpatialGestureText.TwoZoneCube
                 isHoveredByLeft = true;
             }
 
-            if (IsHotkey)
-                _currentHighlightedLetter = "HotKey";
-            else if (IsCapsFirst)
-                _currentHighlightedLetter = "Caps_1st";
-            else if (IsMatrixState)
-                _currentHighlightedLetter = matrixDisplayState;
-            else if (_currentRotationState == CubeRotationState.forward && _hasOverflow)
-                _currentHighlightedLetter = _letterSwitcher.LetterForRotation(_currentRotationState, _matrixStateIndexOffset);
-            else _currentHighlightedLetter = 
-                    _letterSwitcher.letters[((int)_currentRotationState <= 2) ? (int)_currentRotationState + _matrixStateIndexOffset : 1 ];
+            _currentHighlightedLetter = LetterForCurrentPose() ?? "";
              
            // Debug.Log($"TwoZoneTrigger {_right} _currentHighlightedLetter: {_currentHighlightedLetter}");
             //if (right && (int)SpatialGestureInput.Instance.currentRightRotationState <= 2)
@@ -358,7 +363,10 @@ namespace SpatialGestureText.TwoZoneCube
 
         public void ResetTrigger(bool forceClearVisuals)
         {
-            this.Wait(() => subcontroller != null, () =>
+            // WaitUntil always slips a frame. Drag-end re-hover then ran first, and this
+            // reset landed afterward and cleared the node the hand was still on. The next
+            // grab could print o, but o→c on that same node never reached the preview.
+            WhenSubcontrollerReady(() =>
             {
                 var controllers = LextingController.Instance as TwoZoneCubeControllers;
                 if (controllers == null || !controllers.isActiveAndEnabled)
@@ -393,6 +401,18 @@ namespace SpatialGestureText.TwoZoneCube
             _letterSwitcher?.ToggleMaterial(false);
             isHighlightedByRight = false;
             isHighlightedByLeft = false;
+            // Reset used to clear highlight only. Hover stayed true, so a later pronate
+            // still treated this cell as live and could overwrite the current letter.
+            isHoveredByRight = false;
+            isHoveredByLeft = false;
+        }
+
+        private bool IsCurrentTriggerForHand()
+        {
+            var current = _right
+                ? TwoZoneCubeController.currentRightTrigger
+                : TwoZoneCubeController.currentLeftTrigger;
+            return current == this;
         }
 
         #region Word Assembly Helpers
@@ -409,20 +429,27 @@ namespace SpatialGestureText.TwoZoneCube
             if (StreamRuntime.IsPairing)
                 return;
 
-            if (_dragLine.isLineTracingActive && _currentHighlightedLetter.Length == 1)
+            if (!IsCurrentTriggerForHand())
+                return;
+
+            // Use this cell's pose, not the shared hand letter. A stale hovered cell
+            // could rewrite that shared letter after this cell had already chosen L.
+            var letter = LetterForCurrentPose() ?? "";
+            if (_dragLine.isLineTracingActive && letter.Length == 1)
             {
+                _currentHighlightedLetter = letter;
                 if (TwoZoneGrabState.firstReady(_right)) // Is this not the first letter to be submitted for this hand?
                 {
-                    if (!TwoZoneGrabState.first(_right).Equals(_currentHighlightedLetter)) // if the next letter isn't the same...
-                        Lexting.assembler.AddLetter(_right, _currentHighlightedLetter);
+                    if (!TwoZoneGrabState.first(_right).Equals(letter)) // if the next letter isn't the same...
+                        Lexting.assembler.AddLetter(_right, letter);
                     else if (TwoZoneGrabState.compSingleReady(_right))                     // if it is, the hand just returned to start...
                         Lexting.assembler.SubtractLetter(_right);
                     else if (Lexting.assembler.isWordAssemblyActive
                         && TwoZoneGrabState.firstReady(!_right)
                         && TwoZoneGrabState.secondReady(!_right))
-                        Lexting.assembler.AddLetter(_right, _currentHighlightedLetter);
+                        Lexting.assembler.AddLetter(_right, letter);
                 }
-                else Lexting.assembler.AddLetter(_right, _currentHighlightedLetter);
+                else Lexting.assembler.AddLetter(_right, letter);
 
                 _dragLine.currentTwoZoneIndex = index;
             }
@@ -445,16 +472,60 @@ namespace SpatialGestureText.TwoZoneCube
 
         public void SetStartingIndex(bool right)
         {
+            // Capture the grab-time letter now. Release flush used to re-read this cell's
+            // pose later, so a CAPS_1ST palm recovery that left the cursor on U wrote Uh.
+            var startLetter = LetterForCurrentPose() ?? "";
             if (right)
             {
                 _currentRightStartingIndex = TwoZoneCubeController.currentRightTriggerIndex;
                 _dragStartTwoZoneIndexRight = _currentRightStartingIndex;
+                _currentRightStartingLetter = startLetter;
             }
             else
             {
                 _currentLeftStartingIndex = TwoZoneCubeController.currentLeftTriggerIndex;
                 _dragStartTwoZoneIndexLeft = _currentLeftStartingIndex;
+                _currentLeftStartingLetter = startLetter;
             }
+        }
+
+        public static int StartingIndex(bool right) =>
+            right ? _currentRightStartingIndex : _currentLeftStartingIndex;
+
+        public static string StartingLetter(bool right) =>
+            right ? _currentRightStartingLetter : _currentLeftStartingLetter;
+
+        /// <summary>Letter under this cell for the current wrist pose, without waiting for hover enter.</summary>
+        public string LetterForCurrentPose()
+        {
+            EnsureViewComponents();
+            if (IsHotkey)
+                return "HotKey";
+            if (IsCapsFirst)
+                return "Caps_1st";
+            if (IsMatrixState)
+                return matrixDisplayState;
+            if (_letterSwitcher == null)
+                return _currentHighlightedLetter ?? "";
+            if (_currentRotationState == CubeRotationState.forward && _hasOverflow)
+                return _letterSwitcher.LetterForRotation(_currentRotationState, _matrixStateIndexOffset);
+            var letters = _letterSwitcher.letters;
+            if (letters == null || letters.Count == 0)
+                return _currentHighlightedLetter ?? "";
+            int slot = (int)_currentRotationState <= 2
+                ? (int)_currentRotationState + _matrixStateIndexOffset
+                : 1;
+            if (slot < 0 || slot >= letters.Count)
+                return _currentHighlightedLetter ?? "";
+            return letters[slot];
+        }
+
+        private void WhenSubcontrollerReady(UnityAction action)
+        {
+            if (subcontroller != null)
+                action();
+            else
+                this.Wait(() => subcontroller != null, action);
         }
 
         public void ToggleHighlightOn(bool right)

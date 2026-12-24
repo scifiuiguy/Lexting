@@ -132,6 +132,9 @@ namespace SpatialGestureText.LetterCube
 
             if (!on)
             {
+                // Apply the cell this hand is still on before dropping queued waits. Release
+                // used to increment the epoch first, so a fast 3rd/4th letter never entered the grab.
+                FlushLiveLetterIntoGrab(true);
                 // Drop letters queued while this grab had no first letter yet. Those waits
                 // are not cancelled, and the next grab would otherwise apply them.
                 _rightLetterEpoch++;
@@ -161,6 +164,7 @@ namespace SpatialGestureText.LetterCube
 
             if (!on)
             {
+                FlushLiveLetterIntoGrab(false);
                 _leftLetterEpoch++;
                 return;
             }
@@ -210,9 +214,9 @@ namespace SpatialGestureText.LetterCube
                 }
             };
 
-            if (right)
-                this.Wait(() => _rightDragHandler.isLineTracingActive, init);
-            else this.Wait(() => _leftDragHandler.isLineTracingActive, init);
+            // Insert already chose this letter. Waiting for the drag line left firstReady
+            // false for a frame, so the 3rd/4th letter wait missed a fast release.
+            init();
         }
 
         /// <summary>
@@ -221,6 +225,9 @@ namespace SpatialGestureText.LetterCube
         /// </summary>
         public void HandleFourLetterSubmission(bool right)
         {
+            // Hover and AddLetter can still be a frame behind the hands. Read the live cells
+            // before the dictionary rebuild, including a 3rd/4th swap such as quci → quic.
+            FlushLiveGrabLetters();
             // Cube label uses grab comp; list may be stale from flip-path dictionary (e.g. look → loog/loogie).
             RebuildWordListFromGrabComp();
             isWordScrollActive = true;
@@ -794,28 +801,114 @@ namespace SpatialGestureText.LetterCube
                 if (line == null || !line.isLineTracingActive)
                     return;
 
-                _previousComp = TwoZoneGrabState.comp;
-                _previousCompLiteral = TwoZoneGrabState.compLiteral;
-                if (TwoZoneGrabState.returned(right, newLetter))
-                {
-                    // Same cell as start counts as second letter when the other hand already has its second (LOKO left O).
-                    if (isWordAssemblyActive
-                        && TwoZoneGrabState.firstReady(!right)
-                        && TwoZoneGrabState.secondReady(!right))
-                        TwoZoneGrabState.SetCurrent(right, false, newLetter);
-                    else
-                        TwoZoneGrabState.SetCurrent(right, false, "");
-                }
-                else {
-                    if (TwoZoneGrabState.compSingleReady(right))
-                        TwoZoneGrabState.currentReloaded = true;
-                    TwoZoneGrabState.SetCurrent(right, false, newLetter);
-                }
-                RefreshInProgressWordOutput(right);
+                ApplySecondLetter(right, newLetter);
             };
 
-            // Schedule 2nd letter for this hand to be added only after first letter has been initialized by OnOutputBegan:
-            this.Wait(() => TwoZoneGrabState.firstReady(right), add);
+            var drag = right ? _rightDragHandler : _leftDragHandler;
+            // WaitUntil always slips a frame. Apply now when this grab already has its first letter.
+            if (TwoZoneGrabState.firstReady(right) && drag != null && drag.isLineTracingActive)
+                add();
+            else
+                this.Wait(() => TwoZoneGrabState.firstReady(right), add);
+        }
+
+        private void ApplySecondLetter(bool right, string newLetter)
+        {
+            _previousComp = TwoZoneGrabState.comp;
+            _previousCompLiteral = TwoZoneGrabState.compLiteral;
+            if (TwoZoneGrabState.returned(right, newLetter))
+            {
+                // Same cell as start counts as second letter when the other hand already has its second (LOKO left O).
+                if (isWordAssemblyActive
+                    && TwoZoneGrabState.firstReady(!right)
+                    && TwoZoneGrabState.secondReady(!right))
+                    TwoZoneGrabState.SetCurrent(right, false, newLetter);
+                else
+                    TwoZoneGrabState.SetCurrent(right, false, "");
+            }
+            else {
+                if (TwoZoneGrabState.compSingleReady(right))
+                    TwoZoneGrabState.currentReloaded = true;
+                TwoZoneGrabState.SetCurrent(right, false, newLetter);
+            }
+            RefreshInProgressWordOutput(right);
+        }
+
+        /// <summary>
+        /// Copy each hand's current cell into the grab. Used at release so a letter the
+        /// cursor already reached is not lost to a pending hover or AddLetter wait.
+        /// Skip once finalization is open: a later flush would undo a 3rd/4th flip.
+        /// </summary>
+        public void FlushLiveGrabLetters()
+        {
+            FlushLiveLetterIntoGrab(false);
+            FlushLiveLetterIntoGrab(true);
+        }
+
+        private void FlushLiveLetterIntoGrab(bool right)
+        {
+            if (!isWordAssemblyActive || isWordScrollActive)
+                return;
+            if (Lexting.finalizer != null && Lexting.finalizer.isSpatialListActive)
+                return;
+            if (IsSingleLetterTutorialTyping() || StreamRuntime.IsPairing)
+                return;
+
+            var live = LiveLetter(right);
+            if (string.IsNullOrEmpty(live) || live.Length != 1)
+                return;
+
+            if (!TwoZoneGrabState.firstReady(right))
+            {
+                // First letter is the grab-start cell, not wherever the cursor sat at release.
+                // Falling back to the live cell after CAPS_1ST turned a missed T into U.
+                var start = StartLetter(right);
+                if (string.IsNullOrEmpty(start) || start.Length != 1)
+                    start = live;
+                TwoZoneGrabState.SetCurrent(right, true, start);
+                if (!string.IsNullOrEmpty(TwoZoneGrabState.comp))
+                    ConstructWordList();
+            }
+
+            if (!TwoZoneGrabState.firstReady(right))
+                return;
+            if (string.Equals(live, TwoZoneGrabState.second(right), StringComparison.Ordinal))
+                return;
+            // Sitting on the start cell is not a 4th letter. Dual-release fox used to
+            // append f because the F hand never left F while the other hand already had x.
+            // LOKO still records a return-to-start during the drag in UpdateWordAssembler.
+            if (string.Equals(live, TwoZoneGrabState.first(right), StringComparison.Ordinal)
+                && !TwoZoneGrabState.secondReady(right))
+                return;
+
+            ApplySecondLetter(right, live);
+        }
+
+        private static string LiveLetter(bool right)
+        {
+            var trigger = (right
+                ? TwoZoneCubeController.currentRightTrigger
+                : TwoZoneCubeController.currentLeftTrigger) as TwoZoneTrigger;
+            if (trigger != null)
+            {
+                var pose = trigger.LetterForCurrentPose();
+                if (!string.IsNullOrEmpty(pose))
+                    return pose;
+            }
+
+            return TwoZoneTrigger.currentHighlightedLetter(right) ?? "";
+        }
+
+        private static string StartLetter(bool right)
+        {
+            var recorded = TwoZoneTrigger.StartingLetter(right);
+            if (!string.IsNullOrEmpty(recorded) && recorded.Length == 1)
+                return recorded;
+
+            var roots = Lexting.controllers;
+            var cube = roots == null ? null : (right ? roots.right : roots.left);
+            var trigger = cube != null ? cube.TriggerAt(TwoZoneTrigger.StartingIndex(right)) : null;
+            return trigger != null ? trigger.LetterForCurrentPose() : "";
         }
 
 

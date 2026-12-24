@@ -48,6 +48,8 @@ namespace SpatialGestureText.TwoZoneCube
         [SerializeField] public float outerHoverDistanceThreshold;
 
         public static Vector3 rightPosition, leftPosition;
+
+        private static readonly List<HandCursor> _cursors = new List<HandCursor>();
         #endregion public vars
         #region private vars
         [SerializeField] private bool _right;
@@ -122,6 +124,8 @@ namespace SpatialGestureText.TwoZoneCube
             vRenderers = GetComponentsInChildren<MeshRenderer>();
             vSkinnedRenderers = GetComponentsInChildren<SkinnedMeshRenderer>();
             RegisterEvents();
+            if (!_cursors.Contains(this))
+                _cursors.Add(this);
 
             //if (Lexting.inputManager.isDesktop)
             //    _handMarkerOffset = new Vector3((_right)?-0.07f:0.07f, _handMarkerOffset.y, _handMarkerOffset.z);
@@ -130,6 +134,41 @@ namespace SpatialGestureText.TwoZoneCube
         /// <summary>
         /// Get a reference to the right hand if this is the right cursor or left hand if this is the left cursor
         /// </summary>
+        private void OnDestroy()
+        {
+            _cursors.Remove(this);
+        }
+
+        /// <summary>
+        /// Re-sample this hand's cube cell from the current cursor pose.
+        /// CAPS_1ST leaves the palm down, so the first outer hover can land on U
+        /// until the wrist returns to relax and the cursor rises onto T.
+        /// </summary>
+        public static void PulseHover(bool right)
+        {
+            for (int i = 0; i < _cursors.Count; i++)
+            {
+                var cursor = _cursors[i];
+                if (cursor != null && cursor._right == right)
+                    cursor.PulseHoverNow();
+            }
+        }
+
+        private void PulseHoverNow()
+        {
+            if (!handCursorActive || controller == null)
+                return;
+
+            if (_right)
+                UpdateHandDistance(ref _previousRightHandDistance, ref _rightHandDistance);
+            else
+                UpdateHandDistance(ref _previousLeftHandDistance, ref _leftHandDistance);
+
+            if (!_inCenter(_right))
+                RefreshHoverDirectionAfterLeavingCenter();
+            OnHoverUpdate.I(_right, _inCenter(_right));
+        }
+
         private void InitHandRef()
         {
             this.Wait(() => {

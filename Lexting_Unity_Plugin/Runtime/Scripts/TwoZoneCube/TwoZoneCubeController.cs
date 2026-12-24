@@ -173,7 +173,7 @@ namespace SpatialGestureText.TwoZoneCube
                         || TutorialPracticeMenu.SuppressesCubeHover(right))
                         return;
                     TwoZoneCubeControllers.Instance.currentTrigger =  (right) ? TwoZoneCubeController.currentRightTrigger : TwoZoneCubeController.currentLeftTrigger;
-                    _currentHighlightedLetter = (right) ? TwoZoneTrigger.currentRightHighlightedLetter : TwoZoneTrigger.currentLeftHighlightedLetter;
+                    _currentHighlightedLetter = LiveLetterForGrab(right);
                     _currentDragLineVisualizer = (right) ? Lexting.rhLine : Lexting.lhLine;
                     _otherDragLineVisualizer = (right) ? Lexting.lhLine : Lexting.rhLine;
 
@@ -184,6 +184,14 @@ namespace SpatialGestureText.TwoZoneCube
                     {
                         if (CheckFourLetterActivation(right, current, previous))
                             Lexting.assembler.HandleFourLetterSubmission(right);
+                        else if (CheckSimultaneousWordCommit(right, current, previous))
+                        {
+                            // Both hands opened together. The other fist is already open, so
+                            // four-letter entry cannot wait for a still-closed hand. Cancelling
+                            // here left "quic " in the slot and sentence practice rejected it.
+                            Lexting.assembler.HandleFourLetterSubmission(right);
+                            Lexting.assembler.HandleFullWordSubmission();
+                        }
                         else if (CheckFullWordSubmission(right, current, previous))
                             Lexting.assembler.HandleFullWordSubmission();
                         else if (CheckAssemblyCancellation())
@@ -212,7 +220,15 @@ namespace SpatialGestureText.TwoZoneCube
                     else if (CheckTwoCharacterSubmission(right, current, previous))
                         HandleTwoCharacterSubmission(right, current, previous);
                 },
-                (right, current, previous) => { /*rotation state changes*/ }
+                (right, current, previous) =>
+                {
+                    if (right != _right) return;
+                    // CAPS_1ST is a palm-down grab on center. Immediate hover can lock the
+                    // lower cell (U) while the palm recovers; resampling on relax lands T.
+                    if (Lexting.printer != null
+                        && Lexting.printer.capsState == LextingOutputManager.CapsState.CapsOne)
+                        HandCursor.PulseHover(right);
+                }
             );
 
             // the cursor moved from one zone to another
@@ -318,13 +334,59 @@ namespace SpatialGestureText.TwoZoneCube
             if (right) currentRightTrigger?.HandleExit(right);
             else currentLeftTrigger?.HandleExit(right);
 
+            ITrigger chosen = null;
             foreach (var trigger in _triggers)
-                if ((trigger as TwoZoneTrigger).index == index)
+            {
+                var zone = trigger as TwoZoneTrigger;
+                if (zone == null)
+                    continue;
+                // Exit every other cell, not only the previous current. A missed exit
+                // left U hovered while the cursor was on L, so toll previewed as topl.
+                if (zone.index != index)
+                    zone.HandleExit(right);
+                else
+                    chosen = zone;
+            }
+            if (chosen != null)
+            {
+                if (right) currentRightTrigger = chosen;
+                else currentLeftTrigger = chosen;
+            }
+            return chosen;
+        }
+
+        /// <summary>Letter the current cell would type for this wrist pose.</summary>
+        private static string LiveLetterForGrab(bool right)
+        {
+            var trigger = (right
+                ? currentRightTrigger
+                : currentLeftTrigger) as TwoZoneTrigger;
+            if (trigger != null)
+            {
+                var pose = trigger.LetterForCurrentPose();
+                if (!string.IsNullOrEmpty(pose))
                 {
-                    if (right) currentRightTrigger = trigger;
-                    else currentLeftTrigger = trigger;
-                    return trigger;
+                    if (right) TwoZoneTrigger.currentRightHighlightedLetter = pose;
+                    else TwoZoneTrigger.currentLeftHighlightedLetter = pose;
+                    return pose;
                 }
+            }
+
+            return (right
+                ? TwoZoneTrigger.currentRightHighlightedLetter
+                : TwoZoneTrigger.currentLeftHighlightedLetter) ?? "";
+        }
+
+        public TwoZoneTrigger TriggerAt(int index)
+        {
+            if (_triggers == null)
+                return null;
+            foreach (var trigger in _triggers)
+            {
+                var zone = trigger as TwoZoneTrigger;
+                if (zone != null && zone.index == index)
+                    return zone;
+            }
             return null;
         }
         #endregion hover helpers
@@ -349,6 +411,7 @@ namespace SpatialGestureText.TwoZoneCube
                 return;
             // Alphabet gaze / hand / letter gate. Must run before the letter is appended.
             var practice = TutorialPracticeSession.Instance;
+            _currentHighlightedLetter = LiveLetterForGrab(right);
             if (practice != null && !practice.TryAcceptLetterInsert(right, _currentHighlightedLetter))
                 return;
 
@@ -362,11 +425,14 @@ namespace SpatialGestureText.TwoZoneCube
             _insertDedupeLetter = letter;
 
             Lexting.audio.Play("SelectionClick");
-            if (_currentHighlightedLetter.Equals("Caps_1st"))
+            if (string.Equals(_currentHighlightedLetter, "Caps_1st", StringComparison.Ordinal))
+            {
                 Lexting.printer.CapitalizeNextLetter();
+                HandCursor.PulseHover(right);
+            }
             else if (_isMatrixState)
                 Lexting.hotkeys.CycleMatrix();
-            else if (_currentHighlightedLetter.Equals("[ENTER]"))
+            else if (string.Equals(_currentHighlightedLetter, "[ENTER]", StringComparison.Ordinal))
                 Lexting.printer.Enter();
             else if (TryArmCenterHotkeyGrab(right))
             {
@@ -557,6 +623,14 @@ namespace SpatialGestureText.TwoZoneCube
                     !Lexting.finalizer.isSpatialListActive;
         }
 
+        private bool CheckSimultaneousWordCommit(bool right, HandGestureState newState, HandGestureState previousState)
+        {
+            return previousState == HandGestureState.Insert && newState != HandGestureState.Insert &&
+                    Lexting.handState(!right) != HandGestureState.Insert &&
+                    Lexting.assembler.isWordAssemblyActive &&
+                    !Lexting.finalizer.isSpatialListActive;
+        }
+
         private bool CheckFullWordSubmission(bool right, HandGestureState newState, HandGestureState previousState)
         {
             //Debug.Log($"Checking full word submission: isSpatialListActive? {Lexting.finalizer.isSpatialListActive}" +
@@ -586,6 +660,10 @@ namespace SpatialGestureText.TwoZoneCube
         {
             foreach (var trigger in _triggers)
                 trigger.ResetTrigger();
+            // QA-M3-046: after release, every node unhovers except the one still under the cursor.
+            // Skipping the current cell is not enough if a prior reset already cleared its hover.
+            int idx = _right ? currentRightTriggerIndex : currentLeftTriggerIndex;
+            SelectTriggerByIndex(_right, idx);
         }
 
         /// <summary>

@@ -148,7 +148,7 @@ namespace SpatialGestureText.Tutorial
         {
             EnsureDictionary();
             var words = new List<string>();
-            CollectLongerDefaults(words);
+            CollectLongerPracticeWords(words);
             if (words.Count == 0)
                 return "practice";
             return words[UnityEngine.Random.Range(0, words.Count)];
@@ -195,7 +195,18 @@ namespace SpatialGestureText.Tutorial
             return best ?? "";
         }
 
-        private static void CollectLongerDefaults(List<string> words)
+        private static readonly string[] LongerPracticeKeys =
+        {
+            "default",
+            "verbSingular", "verbPlural", "verbParticiple", "verbPast",
+            "nounSingular", "nounPlural", "adj", "adv",
+        };
+
+        /// <summary>
+        /// Random practice used to draw only headwords, so a family such as help never
+        /// asked for helping, helped, or helpful. Include every letter-only conjugation.
+        /// </summary>
+        private static void CollectLongerPracticeWords(List<string> words)
         {
             var asset = Resources.Load<TextAsset>("longer_words_2x2x2");
             if (asset == null)
@@ -203,12 +214,46 @@ namespace SpatialGestureText.Tutorial
             var array = JSON.Parse(asset.text)?["longerWords"];
             if (array == null)
                 return;
+
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (var i = 0; i < array.Count; i++)
             {
-                var lemma = array[i]?["default"]?.Value;
-                if (!string.IsNullOrEmpty(lemma) && lemma.Length >= 4)
-                    words.Add(lemma);
+                var entry = array[i];
+                if (entry == null)
+                    continue;
+                for (var k = 0; k < LongerPracticeKeys.Length; k++)
+                    CollectPracticeForms(entry[LongerPracticeKeys[k]], seen, words);
             }
+        }
+
+        private static void CollectPracticeForms(JSONNode field, HashSet<string> seen, List<string> words)
+        {
+            if (field == null || field.IsNull)
+                return;
+            if (field.IsArray)
+            {
+                foreach (JSONNode child in field.AsArray)
+                    CollectPracticeForms(child, seen, words);
+                return;
+            }
+
+            var form = field.Value;
+            if (string.IsNullOrEmpty(form) || form.Length < 4 || !IsLetterOnly(form))
+                return;
+            if (!seen.Add(form))
+                return;
+            words.Add(form);
+        }
+
+        private static bool IsLetterOnly(string value)
+        {
+            for (var i = 0; i < value.Length; i++)
+            {
+                if (!char.IsLetter(value[i]))
+                    return false;
+            }
+
+            return true;
         }
 
         private static void EnsureDictionary()

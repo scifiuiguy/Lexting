@@ -17009,11 +17009,11 @@
       "adv": null
     },
     {
-      "default": "derheve",
-      "verbSingular": "derheve",
-      "verbPlural": "derheves",
-      "verbParticiple": "derheving",
-      "verbPast": "derheved",
+      "default": "derive",
+      "verbSingular": "derive",
+      "verbPlural": "derives",
+      "verbParticiple": "deriving",
+      "verbPast": "derived",
       "nounSingular": [
         "derivation",
         "derivative"
@@ -17022,41 +17022,8 @@
         "derivations",
         "derivatives"
       ],
-      "adj": "derhevative",
-      "adv": "derhevatively"
-    },
-    {
-      "default": "derivation",
-      "verbSingular": null,
-      "verbPlural": null,
-      "verbParticiple": null,
-      "verbPast": null,
-      "nounSingular": "derivation",
-      "nounPlural": "derivations",
-      "adj": null,
-      "adv": null
-    },
-    {
-      "default": "derivative",
-      "verbSingular": null,
-      "verbPlural": null,
-      "verbParticiple": null,
-      "verbPast": null,
-      "nounSingular": "derivative",
-      "nounPlural": "derivatives",
-      "adj": null,
-      "adv": null
-    },
-    {
-      "default": "derive",
-      "verbSingular": "derive",
-      "verbPlural": "derives",
-      "verbParticiple": "deriving",
-      "verbPast": "derived",
-      "nounSingular": null,
-      "nounPlural": null,
-      "adj": null,
-      "adv": null
+      "adj": "derivative",
+      "adv": "derivatively"
     },
     {
       "default": "descend",
@@ -28246,23 +28213,14 @@
       "verbPast": "helped",
       "nounSingular": [
         "help",
-        "helper"
+        "helper",
+        "helpfulness"
       ],
       "nounPlural": [
         "help",
-        "helpers"
+        "helpers",
+        "helpfulnesses"
       ],
-      "adj": "hellish",
-      "adv": "hellishly"
-    },
-    {
-      "default": "helpful",
-      "verbSingular": null,
-      "verbPlural": null,
-      "verbParticiple": null,
-      "verbPast": null,
-      "nounSingular": "helpfulness",
-      "nounPlural": "helpfulnesses",
       "adj": "helpful",
       "adv": "helpfully"
     },
