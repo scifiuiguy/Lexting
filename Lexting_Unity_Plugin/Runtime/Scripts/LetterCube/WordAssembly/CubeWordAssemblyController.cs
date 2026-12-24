@@ -422,14 +422,18 @@ namespace SpatialGestureText.LetterCube
         #region helper methods
         public void DeactivateWordAssembler()
         {
-            _leadingController.ResetAllTriggers();
+            // Close finalization before restoring hover. ResetAllTriggers re-enters the
+            // current left node, and SelectWord while the list is still open replaced the
+            // just-committed default with the word on that letter node (an → ant, all → Allah).
+            // Hover still has to come back afterward so a same-node rotation can type (ouch).
             FinishDeactivation();
+            _leadingController.ResetAllTriggers();
         }
 
         public void DeactivateWordAssembler(bool right)
         {
-            _leadingController.ResetAllTriggers(right);
             FinishDeactivation();
+            _leadingController.ResetAllTriggers(right);
         }
 
         private void FinishDeactivation()
