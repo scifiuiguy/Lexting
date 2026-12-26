@@ -76,6 +76,7 @@ namespace SpatialGestureText.LetterCube
         private bool _drillGrabArmed;
         private bool _drillGrabHandIsRight;
         private int _drillHoldEpoch;
+        private Coroutine _streamingPointCancel;
 
         public SpatialGestureEvent OnWordAssemblyBecameInactive = new SpatialGestureEvent();
 
@@ -149,8 +150,7 @@ namespace SpatialGestureText.LetterCube
             if (_leftDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping()
                 && !StreamRuntime.IsPairing)
             {
-                isWordAssemblyActive = true;
-                Lexting.printer.OnWordAssemblyBegan();
+                BeginWordAssembly();
             }
         }
 
@@ -177,9 +177,34 @@ namespace SpatialGestureText.LetterCube
             if (_rightDragHandler.isLineTracingActive && !isWordAssemblyActive && !IsSingleLetterTutorialTyping()
                 && !StreamRuntime.IsPairing)
             {
-                isWordAssemblyActive = true;
-                Lexting.printer.OnWordAssemblyBegan();
+                BeginWordAssembly();
             }
+        }
+
+        /// <summary>
+        /// Second-hand insert can land before that hand's drag line starts. Begin assembly
+        /// here so the letter is written into the word slot instead of after it.
+        /// </summary>
+        public void TryBeginWordAssemblyFromGrab(bool right)
+        {
+            if (isWordAssemblyActive || IsSingleLetterTutorialTyping() || StreamRuntime.IsPairing)
+                return;
+
+            var otherLine = right ? _leftDragHandler : _rightDragHandler;
+            if (otherLine == null || !otherLine.isLineTracingActive)
+                return;
+
+            var trigger = LextingController.Instance != null
+                ? (right ? LextingController.Instance.currentRightTrigger : LextingController.Instance.currentLeftTrigger) as TwoZoneTrigger
+                : null;
+            trigger?.SetStartingIndex(right);
+            BeginWordAssembly();
+        }
+
+        private void BeginWordAssembly()
+        {
+            isWordAssemblyActive = true;
+            Lexting.printer.OnWordAssemblyBegan();
         }
 
         /// <summary>
@@ -411,11 +436,40 @@ namespace SpatialGestureText.LetterCube
 
         private void OnIndexPointing(bool right)
         {
-            if (isWordAssemblyActive)
+            if (!isWordAssemblyActive)
+                return;
+
+            // 216 skipped this cancel only after both fists had opened. The first hand
+            // opening still matched pointing while the other fist stayed closed, and
+            // BackWord deleted the word that release was keeping. Wait to see whether
+            // the other hand also opens. A real cancel leaves that fist closed.
+            if (Lexting.printer != null && Lexting.printer.streamTextToPc)
             {
-                Lexting.printer.BackWord();
-                DeactivateWordAssembler();
+                if (_streamingPointCancel != null)
+                    StopCoroutine(_streamingPointCancel);
+                _streamingPointCancel = StartCoroutine(ConfirmStreamingPointCancel());
+                return;
             }
+
+            Lexting.printer.BackWord();
+            DeactivateWordAssembler();
+        }
+
+        private IEnumerator ConfirmStreamingPointCancel()
+        {
+            yield return new WaitForSeconds(0.75f);
+            _streamingPointCancel = null;
+            if (!isWordAssemblyActive)
+                yield break;
+            bool otherStillGrabbing =
+                LextingHandGrabMetrics.IsLetterGrabActive(true)
+                || LextingHandGrabMetrics.IsLetterGrabActive(false)
+                || Lexting.handState(true) == HandGestureState.Insert
+                || Lexting.handState(false) == HandGestureState.Insert;
+            if (!otherStillGrabbing)
+                yield break;
+            Lexting.printer.BackWord();
+            DeactivateWordAssembler();
         }
         #endregion event handlers
 
@@ -438,6 +492,11 @@ namespace SpatialGestureText.LetterCube
 
         private void FinishDeactivation()
         {
+            if (_streamingPointCancel != null)
+            {
+                StopCoroutine(_streamingPointCancel);
+                _streamingPointCancel = null;
+            }
             TwoZoneGrabState.Clear();
             tempWordList.Clear();
             isWordAssemblyActive = false;

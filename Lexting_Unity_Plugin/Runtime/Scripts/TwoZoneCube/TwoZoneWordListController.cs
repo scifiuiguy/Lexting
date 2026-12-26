@@ -224,6 +224,10 @@ namespace SpatialGestureText.TwoZoneCube
                 });
 
             this.Subscribe(Lexting.input.OnIndexPointing, (right)=> {
+                // Fist-open during word mode matches pointing. Closing the list here
+                // made the later release miss commit, and streaming then showed the loss.
+                if (Lexting.printer != null && Lexting.printer.StreamingReleaseSettling())
+                    return;
                 if (isSpatialListActive) ShowList(false);
             });
         }

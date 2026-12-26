@@ -30,7 +30,8 @@ namespace SpatialGestureText.Tutorial
             get
             {
                 var tutorial = TutorialManager.Instance;
-                if (tutorial != null && !tutorial.tutorialCompleted)
+                if (tutorial != null && !tutorial.tutorialCompleted
+                    && !TutorialManager.StreamingSuppressesTutorial)
                     return true;
                 return Instance != null && (Instance._alphabetActive || Instance._wordActive);
             }

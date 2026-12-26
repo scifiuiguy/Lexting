@@ -49,7 +49,15 @@ namespace SpatialGestureText.Tutorial
         /// </summary>
         public bool IsSingleLetterTutorialTypingStep =>
             !tutorialCompleted
+            && !StreamingSuppressesTutorial
             && (currentStep == 3 || currentStep == 5 || currentStep == 7 || currentStep == 10);
+
+        /// <summary>
+        /// Streaming hides the output canvas, so the intro cannot run. Leaving it active
+        /// kept tutorial hands, SKIP, and the 0.25s typing revert on the PC.
+        /// </summary>
+        public static bool StreamingSuppressesTutorial =>
+            Lexting.printer != null && Lexting.printer.streamTextToPc;
 
         [Tooltip("World-space meters below the TwoZoneCube origin for Skip (~0.12 m ≈ 4.7 in).")]
         [SerializeField] private float skipControlsMarginBelowWidget = 0.12f;
@@ -103,6 +111,7 @@ namespace SpatialGestureText.Tutorial
         private GameObject _skipControlsRoot;
         private TutorialSkipControlsLayout _skipControlsLayout;
         private bool _tutorialUiBegun;
+        private bool _streamingTutorialBypassed;
 
         private void Awake()
         {
@@ -117,6 +126,19 @@ namespace SpatialGestureText.Tutorial
                 Debug.LogWarning($"{nameof(TutorialManager)}: no {nameof(TutorialPageHandler)} under Pages.", this);
 
             this.GetGestures(OnGestureChanged);
+
+            if (StreamingSuppressesTutorial)
+            {
+                BypassTutorialForStreaming();
+                return;
+            }
+
+            // Printer Awake can land after this one. Catch streaming before the intro starts.
+            this.Wait(() => Lexting.printer != null, () =>
+            {
+                if (StreamingSuppressesTutorial)
+                    BypassTutorialForStreaming();
+            });
 
             if (PlayerPrefs.GetInt(PlayerPrefNeverShowKey, 0) != 0)
             {
@@ -149,13 +171,29 @@ namespace SpatialGestureText.Tutorial
 
         private void Start()
         {
+            if (StreamingSuppressesTutorial)
+            {
+                BypassTutorialForStreaming();
+                return;
+            }
+
             if (tutorialCompleted)
                 return;
 
-            this.Wait(CanBeginTutorialUi, BeginTutorialUi);
+            this.Wait(() => Lexting.printer != null && CanBeginTutorialUi(), () =>
+            {
+                if (StreamingSuppressesTutorial)
+                    BypassTutorialForStreaming();
+                else
+                    BeginTutorialUi();
+            });
             this.WaitS(5f, () =>
             {
-                if (!tutorialCompleted && !_tutorialUiBegun)
+                if (Lexting.printer == null)
+                    return;
+                if (StreamingSuppressesTutorial)
+                    BypassTutorialForStreaming();
+                else if (!tutorialCompleted && !_tutorialUiBegun)
                     BeginTutorialUi();
             });
         }
@@ -169,6 +207,12 @@ namespace SpatialGestureText.Tutorial
 
         private void BeginTutorialUi()
         {
+            if (StreamingSuppressesTutorial)
+            {
+                BypassTutorialForStreaming();
+                return;
+            }
+
             if (_tutorialUiBegun || tutorialCompleted)
                 return;
             _tutorialUiBegun = true;
@@ -181,6 +225,13 @@ namespace SpatialGestureText.Tutorial
 
         private void Update()
         {
+            if (StreamingSuppressesTutorial)
+            {
+                if (!tutorialCompleted || !_streamingTutorialBypassed)
+                    BypassTutorialForStreaming();
+                return;
+            }
+
             if (tutorialCompleted || !_outputWatchActive)
                 return;
 
@@ -194,7 +245,7 @@ namespace SpatialGestureText.Tutorial
 
         private void OnGestureChanged(bool right, HandGestureState current, HandGestureState previous)
         {
-            if (tutorialCompleted)
+            if (tutorialCompleted || StreamingSuppressesTutorial)
                 return;
 
             if (IsSingleLetterTutorialTypingStep
@@ -961,10 +1012,12 @@ namespace SpatialGestureText.Tutorial
             if (Lexting.controllers != null)
             {
                 SummonWidget();
-                // Calibrate waits for the head, so SKIP must not sync against the origin pose.
-                this.Wait(WidgetIsCalibrated, ShowSkipControls);
+                // Streaming has no intro to skip. Local play still waits for calibrate
+                // so SKIP does not sync against the origin pose.
+                if (!StreamingSuppressesTutorial)
+                    this.Wait(WidgetIsCalibrated, ShowSkipControls);
             }
-            else
+            else if (!StreamingSuppressesTutorial)
                 ShowSkipControls();
         }
 
@@ -974,6 +1027,13 @@ namespace SpatialGestureText.Tutorial
         /// </summary>
         private void RevealWidgetThenShowReturningPractice()
         {
+            if (StreamingSuppressesTutorial)
+            {
+                if (Lexting.controllers != null)
+                    SummonWidget();
+                return;
+            }
+
             if (Lexting.controllers == null)
             {
                 TutorialPracticeMenu.ShowForReturningSession();
@@ -1053,6 +1113,8 @@ namespace SpatialGestureText.Tutorial
 
         private void FlashOutputErrorAndRevert(string revertTo)
         {
+            if (StreamingSuppressesTutorial)
+                return;
             if (_flashOutputCoroutine != null)
                 return;
             _flashOutputCoroutine = StartCoroutine(FlashOutputErrorRoutine(revertTo));
@@ -1228,7 +1290,40 @@ namespace SpatialGestureText.Tutorial
             HideSkipControls();
             if (HighlightableZoneController._.Instance != null)
                 HighlightableZoneController._.Instance.Introduce();
-            this.WaitS(2f, () => TutorialPracticeMenu.ShowAfterIntro());
+            if (!StreamingSuppressesTutorial)
+                this.WaitS(2f, () => TutorialPracticeMenu.ShowAfterIntro());
+        }
+
+        /// <summary>
+        /// Streaming has no output panel for the intro, SKIP, or practice row.
+        /// Summon the cube and leave local tutorial prefs untouched.
+        /// </summary>
+        public void BypassTutorialForStreaming()
+        {
+            if (!StreamingSuppressesTutorial)
+                return;
+
+            tutorialCompleted = true;
+            _tutorialUiBegun = true;
+            _outputWatchActive = false;
+            _typingInsertLocked = false;
+            StopStepCoroutine();
+            CancelOutputFlash();
+            ResolveTutorialChrome();
+            DismissImmediate();
+            HideSkipControls();
+            TutorialPracticeMenu.HideForStreaming();
+
+            if (!_streamingTutorialBypassed)
+            {
+                _streamingTutorialBypassed = true;
+                OnTutorialCompleted.I();
+            }
+
+            if (Lexting.controllers != null)
+                SummonWidget();
+            else
+                this.Wait(() => Lexting.controllers != null, SummonWidget);
         }
 
         #endregion
@@ -1617,6 +1712,12 @@ namespace SpatialGestureText.Tutorial
 
         private void ShowSkipControls()
         {
+            if (StreamingSuppressesTutorial)
+            {
+                HideSkipControls();
+                return;
+            }
+
             TutorialSkipGrabZone.ReleaseAllWidgetBlocks();
             EnsureSkipControlsRoot();
 

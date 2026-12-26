@@ -215,10 +215,20 @@ namespace SpatialGestureText.TwoZoneCube
                     
                     RefreshHotkeyQuickPressChord(right);
 
-                    if (Lexting.controllers.currentTrigger != null && current == HandGestureState.Insert)
+                    // Insert only on the grab edge. A repeated Insert event used to type the
+                    // same cell again after word mode had already committed.
+                    if (Lexting.controllers.currentTrigger != null
+                        && current == HandGestureState.Insert
+                        && previous != HandGestureState.Insert)
                         InsertNewLetter(right, current, previous);
                     else if (CheckTwoCharacterSubmission(right, current, previous))
+                    {
+                        // Single-letter release never cleared the grab. The next grab then
+                        // looked like a return-to-start and trimmed the new streamed key
+                        // while that fist was still closed.
+                        TwoZoneGrabState.Clear();
                         HandleTwoCharacterSubmission(right, current, previous);
+                    }
                 },
                 (right, current, previous) =>
                 {
@@ -448,6 +458,12 @@ namespace SpatialGestureText.TwoZoneCube
                 //    $"L rot state: {Lexting.lhRotState} R rot state: {Lexting.rhRotState}");
                 if (Lexting.printer.isActive)
                 {
+                    // The second grab can insert before this hand's drag line starts assembly.
+                    // Open the word slot first so that letter joins the chord. Otherwise it
+                    // stays a plain tail letter, the aa macro rewrites the slot to "a ", and
+                    // the stray "a" is still sitting after it.
+                    if (_otherDragLineVisualizer != null && _otherDragLineVisualizer.isLineTracingActive)
+                        Lexting.assembler?.TryBeginWordAssemblyFromGrab(right);
                     Lexting.printer.AppendOutputs(
                         _currentHighlightedLetter, !_otherDragLineVisualizer.isLineTracingActive);
                     tutorial?.ConfirmTutorialTypingInsertCommitted();

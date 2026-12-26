@@ -1,5 +1,6 @@
 using System.Collections;
 using SpatialGestureText.LetterCube;
+using SpatialGestureText.Tutorial;
 using SpatialGestureText.Zones;
 using UnityEngine;
 
@@ -170,6 +171,7 @@ namespace SpatialGestureText.Streaming
         void EnterStreaming()
         {
             _ready = true;
+            TutorialManager.Instance?.BypassTutorialForStreaming();
             // Adopt the live headset buffer without sending it. An empty snapshot here made the
             // next edit treat the whole hidden buffer as new text for the focused PC field.
             var text = _printer != null ? (_printer.CurrentOutputValue ?? "") : "";

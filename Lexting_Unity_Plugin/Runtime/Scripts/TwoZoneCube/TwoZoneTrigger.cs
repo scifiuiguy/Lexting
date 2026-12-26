@@ -443,7 +443,17 @@ namespace SpatialGestureText.TwoZoneCube
                     if (!TwoZoneGrabState.first(_right).Equals(letter)) // if the next letter isn't the same...
                         Lexting.assembler.AddLetter(_right, letter);
                     else if (TwoZoneGrabState.compSingleReady(_right))                     // if it is, the hand just returned to start...
-                        Lexting.assembler.SubtractLetter(_right);
+                    {
+                        // A one-character streamed key has no second letter to take back.
+                        // Return-to-start here deleted that key while the fist was still closed.
+                        // A real one-hand drag has already appended the second letter.
+                        var streamed = Lexting.printer != null ? Lexting.printer.CurrentOutputValue : null;
+                        if (Lexting.printer == null
+                            || !Lexting.printer.streamTextToPc
+                            || (streamed?.Length ?? 0) > 1
+                            || (Lexting.assembler != null && Lexting.assembler.isWordAssemblyActive))
+                            Lexting.assembler.SubtractLetter(_right);
+                    }
                     else if (Lexting.assembler.isWordAssemblyActive
                         && TwoZoneGrabState.firstReady(!_right)
                         && TwoZoneGrabState.secondReady(!_right))

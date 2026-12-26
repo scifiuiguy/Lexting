@@ -69,6 +69,8 @@ namespace SpatialGestureText.LetterCube
         private float _pairingGrabReleaseTime = -999f;
         private float _pairingHandsOpenSince = -999f;
         private bool _pairingLetterGrabHeld;
+        private float _streamTextGrewAt = -999f;
+        private int _streamTrackedLength;
         private const float PairingBackWordSettleSeconds = 0.75f;
 
         /// <summary>
@@ -271,7 +273,18 @@ namespace SpatialGestureText.LetterCube
             if (!streamTextToPc || StreamRuntime.Instance == null)
                 return;
             RejectBackWordRestore();
-            StreamRuntime.Instance.NotifyOutput(CurrentOutputValue, EffectiveCaretIndex(), _selectionAnchorCache);
+            var text = CurrentOutputValue ?? "";
+            if (text.Length > _streamTrackedLength)
+                _streamTextGrewAt = Time.time;
+            else if (text.Length < _streamTrackedLength)
+            {
+                // 216 and 217 ignored the fist-open gestures and the PC still lost the key.
+                // 218's growth window still left the shorten itself unguarded. Keep the stack
+                // so a later miss names the caller instead of another gesture guess.
+                UnityEngine.Debug.Log($"Stream shortened {_streamTrackedLength}->{text.Length} '{text}'\n{StackTraceUtility.ExtractStackTrace()}");
+            }
+            _streamTrackedLength = text.Length;
+            StreamRuntime.Instance.NotifyOutput(text, EffectiveCaretIndex(), _selectionAnchorCache);
         }
 
         /// <summary>
@@ -350,7 +363,7 @@ namespace SpatialGestureText.LetterCube
             //if (_lookConfidence < 0)
             //    _isMoving = true;
 
-            NotePairingLetterGrab();
+            NoteLetterGrabForBackWord();
 
             //if (_isMoving)
             //{
@@ -496,6 +509,8 @@ namespace SpatialGestureText.LetterCube
         /// <param name="charsToRemove">the number of characters to remove from CurrentOutputValue</param>
         public void RemoveOutput(int charsToRemove)
         {
+            if (StreamingHoldShortenBlocked())
+                return;
             if (CurrentOutputValue.Length < charsToRemove)
             {
                 CurrentOutputValue = "";
@@ -547,7 +562,12 @@ namespace SpatialGestureText.LetterCube
                 HoldPracticeCaretAtEnd();
 
             _backWordRestoreUntil = 0f;
+            int lengthBeforeAppend = CurrentOutputValue?.Length ?? 0;
             AppendTypingOutput(newOutputAddon);
+            // Stamp growth here as well as in NotifyStreamOutput. A streamed key that never
+            // reached the notify path still has to open the post-release shorten window.
+            if (streamTextToPc && (CurrentOutputValue?.Length ?? 0) > lengthBeforeAppend)
+                _streamTextGrewAt = Time.time;
             UpdateAllReceivers();
             if (TutorialPracticeSession.CaretControlBlocked)
                 HoldPracticeCaretAtEnd();
@@ -1093,6 +1113,14 @@ namespace SpatialGestureText.LetterCube
         /// <summary>Called when dual-hand word assembly begins.</summary>
         public void OnWordAssemblyBegan()
         {
+            // The second grab may already have opened the slot so its letter would not
+            // land after the chord. Seating again would pull that slot apart.
+            if (_wordModeSlotStart >= 0)
+            {
+                UpdateAllReceivers();
+                return;
+            }
+
             // Letters already typed at the caret become the slot, including a tail "th".
             // The slot is "th ", so the finished word replaces it. Putting "th" back and then
             // opening a gap after it left "th the ".
@@ -1366,6 +1394,13 @@ namespace SpatialGestureText.LetterCube
             // Pairing digits are committed on grab. A return-to-start trim would erase that digit.
             if (StreamRuntime.IsPairing)
                 return;
+            // A one-hand drag still trims the second letter on return-to-start. A one-character
+            // buffer has no second letter, and that trim deleted the streamed key while the
+            // fist was still closed. Pairing already skips this path for the same reason.
+            if (StreamingHoldShortenBlocked()
+                && (CurrentOutputValue?.Length ?? 0) <= 1
+                && _wordModeSlotStart < 0)
+                return;
             if (string.IsNullOrEmpty(CurrentOutputValue))
                 return;
             if (_wordModeSlotStart >= 0 && _wordModeSlotEnd > _wordModeSlotStart)
@@ -1413,6 +1448,8 @@ namespace SpatialGestureText.LetterCube
                 windowsKeySim.Keyboard.KeyPress(VirtualKeyCode.BACK);
             else if (!string.IsNullOrEmpty(CurrentOutputValue))
             {
+                if (StreamingHoldShortenBlocked())
+                    return;
                 PlayBackspaceClickAudio(CharBackspaceClickVolume);
                 RemoveOutput(1);
             }
@@ -1421,6 +1458,8 @@ namespace SpatialGestureText.LetterCube
         public void BackWord()
         {
             this.TLock(ref _timeSinceLastBackWord, _backWordMinRepeatInterval, () => {
+                // Point-to-cancel still calls this while the other fist is closed. The
+                // streaming grab-release settle belongs on the BackWord gesture only.
                 if (TryPairingBackWord())
                     return;
                 PlayBackspaceClickAudio();
@@ -1433,7 +1472,7 @@ namespace SpatialGestureText.LetterCube
         public void BackWordGesture()
         {
             this.TLock(ref _timeSinceLastBackWord, _backWordMinRepeatInterval, () => {
-                if (TryPairingBackWord())
+                if (TryConsumeBackWordDuringGrabSettle())
                     return;
                 PlayBackspaceClickAudio();
                 var before = CurrentOutputValue ?? "";
@@ -1455,25 +1494,80 @@ namespace SpatialGestureText.LetterCube
         /// started at append. Build 195 still cleared after the 0.45s release window: Quest keeps
         /// opening the fist after Insert ends, and that late BackWord deleted the digit.
         /// Ignore BackWord until both hands have been open for 0.75s.
+        /// After pairing the same fist-open used to BackWord the word that word-mode release
+        /// had just committed, and streaming showed that deletion on the PC.
         /// </summary>
+        private bool TryConsumeBackWordDuringGrabSettle()
+        {
+            if (StreamRuntime.IsPairing)
+                return TryPairingBackWord();
+            if (!streamTextToPc)
+                return false;
+            NoteLetterGrabForBackWord();
+            return GrabReleaseBackWordSettling() || RecentStreamGrowth();
+        }
+
+        /// <summary>
+        /// Pairing ignores BackWord for 0.75s after the last character, not only while the
+        /// grab flag is set. Streaming dropped that window in 216, so a release that never
+        /// looked like Insert still deleted the key on the PC.
+        /// </summary>
+        private bool RecentStreamGrowth() =>
+            streamTextToPc && Time.time - _streamTextGrewAt < PairingBackWordSettleSeconds;
+
+        /// <summary>True while a letter grab is held or the fists are still opening after one.</summary>
+        private bool GrabReleaseBackWordSettling()
+        {
+            if (!streamTextToPc && !StreamRuntime.IsPairing)
+                return false;
+            return _pairingLetterGrabHeld
+                || Time.time - _pairingGrabReleaseTime < PairingBackWordSettleSeconds
+                || _pairingHandsOpenSince < 0f
+                || Time.time - _pairingHandsOpenSince < PairingBackWordSettleSeconds;
+        }
+
+        /// <summary>
+        /// Streaming hides the headset canvas, so a grab-release delete shows up on the PC.
+        /// Point-to-cancel, list close, and bilateral delete all consult this same window.
+        /// </summary>
+        public bool StreamingReleaseSettling()
+        {
+            if (!streamTextToPc || StreamRuntime.IsPairing)
+                return false;
+            NoteLetterGrabForBackWord();
+            return GrabReleaseBackWordSettling() || RecentStreamGrowth();
+        }
+
+        /// <summary>
+        /// Streamed keys vanished while the fist was still closed, and again after it opened.
+        /// A live drag line is not permission to shorten: pairing already skips return-to-start
+        /// for that reason. Assembly, scroll, or the word list still rewrite the tail for
+        /// preview, aa, point-to-cancel, and dual-release commit.
+        /// </summary>
+        private bool StreamingHoldShortenBlocked()
+        {
+            if (!StreamingReleaseSettling())
+                return false;
+            return !IsAssemblyOwningTail();
+        }
+
         private bool TryPairingBackWord()
         {
             if (!StreamRuntime.IsPairing)
                 return false;
-            NotePairingLetterGrab();
-            if (_pairingLetterGrabHeld
-                || Time.time - _pairingGrabReleaseTime < PairingBackWordSettleSeconds
-                || Time.time - _pairingAppendTime < PairingBackWordSettleSeconds
-                || _pairingHandsOpenSince < 0f
-                || Time.time - _pairingHandsOpenSince < PairingBackWordSettleSeconds)
+            NoteLetterGrabForBackWord();
+            if (GrabReleaseBackWordSettling()
+                || Time.time - _pairingAppendTime < PairingBackWordSettleSeconds)
                 return true;
             BackSpace();
             return true;
         }
 
-        private void NotePairingLetterGrab()
+        private void NoteLetterGrabForBackWord()
         {
-            if (!StreamRuntime.IsPairing)
+            // Pairing used to be the only grab-release BackWord guard. After the code
+            // landed, word-mode release opened both fists and BackWord deleted the commit.
+            if (!StreamRuntime.IsPairing && !streamTextToPc)
             {
                 _pairingLetterGrabHeld = false;
                 _pairingHandsOpenSince = -999f;
@@ -1565,6 +1659,8 @@ namespace SpatialGestureText.LetterCube
             // that was just typed. BackWord already deletes one digit through TryPairingBackWord.
             if (StreamRuntime.IsPairing)
                 return;
+            if (StreamingHoldShortenBlocked())
+                return;
             if (_wordModeSlotStart >= 0 && IsAssemblyOwningTail())
             {
                 if (withRefresh)
@@ -1654,6 +1750,8 @@ namespace SpatialGestureText.LetterCube
 
         public void Delete()
         {
+            if (StreamingHoldShortenBlocked())
+                return;
             if (isSendingKeysToWindows)
             {
                 // invoke DELETE key
@@ -1910,6 +2008,8 @@ namespace SpatialGestureText.LetterCube
         public void DeleteSelectionOrBackspaceChar()
         {
             if (IsWordModeEditingActive())
+                return;
+            if (StreamingHoldShortenBlocked())
                 return;
             // A real highlight deletes that span only. A collapsed caret still deletes the one
             // character before the bar — a stale anchor used to eat a different span in the middle.

@@ -105,6 +105,8 @@ namespace SpatialGestureText.Tutorial
         /// <summary>2 seconds after the intro has dismissed.</summary>
         public static void ShowAfterIntro()
         {
+            if (TutorialManager.StreamingSuppressesTutorial)
+                return;
             TutorialPracticeSession.Ensure();
             Ensure().RequestShow();
         }
@@ -112,8 +114,19 @@ namespace SpatialGestureText.Tutorial
         /// <summary>Later launch whose intro is already skipped.</summary>
         public static void ShowForReturningSession()
         {
+            if (TutorialManager.StreamingSuppressesTutorial)
+                return;
             TutorialPracticeSession.Ensure();
             Ensure().RequestShow();
+        }
+
+        /// <summary>Streaming has no output panel, so the practice row must stay down.</summary>
+        public static void HideForStreaming()
+        {
+            if (Instance == null)
+                return;
+            Instance._showRequested = false;
+            Instance.gameObject.SetActive(false);
         }
 
         /// <summary>Drill code, or a debug call, asks for the BACK / TRY AGAIN row.</summary>
@@ -226,6 +239,8 @@ namespace SpatialGestureText.Tutorial
 
         private void RequestShow()
         {
+            if (TutorialManager.StreamingSuppressesTutorial)
+                return;
             if (_showRequested && _built && gameObject.activeSelf)
                 return;
             _showRequested = true;

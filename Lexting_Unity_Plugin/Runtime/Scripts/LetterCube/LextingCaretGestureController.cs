@@ -382,6 +382,16 @@ namespace SpatialGestureText
                 || Lexting.handState(true) == HandGestureState.Insert
                 || Lexting.handState(false) == HandGestureState.Insert)
                 return false;
+            // Insert can drop for a few frames while the fist still looks closed. The drag
+            // line is still the letter grab, and 202 kept that key by blocking this delete.
+            if ((Lexting.rhLine != null && Lexting.rhLine.isLineTracingActive)
+                || (Lexting.lhLine != null && Lexting.lhLine.isLineTracingActive))
+                return false;
+            // 216 ignored BackWord after release, and each key still vanished on the PC.
+            // Opening the fists can bring the middle tips together and delete that character.
+            // Keep the during-grab block above; this only covers the opening after it.
+            if (Lexting.printer != null && Lexting.printer.StreamingReleaseSettling())
+                return false;
             var r = Lexting.input.rightHand;
             var l = Lexting.input.leftHand;
             // A dropped joint read must not clear the latch. That retriggered delete on the next frame
